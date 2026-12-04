@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- **Studio-grade 3D ABS brickfilm visual overhaul (`scripts/render_preview.mjs`)**:
+  - Added glossy injection-molded ABS PBR shader with analytical overhead/side studio softbox reflections, dual-lobe clearcoat highlights, colored baseplate bounce GI, 2-tap crease AO, exposure-calibrated ACES filmic tone mapping, and subtle tabletop vignette.
+  - Added edge-aware adaptive supersampling anti-aliasing (SSAA), smooth anti-aliased 2D pad-printed minifigure faces & torso prints, and 50mm f/2.8 macro depth-of-field bokeh on distant background studs.
+  - Fixed minifigure foot sole alignment (`y = -0.860`) and oriented foot-zone stud occlusion so baseplate studs never clip through rotated toes; added pitch-compensated 3.18mm C-claw prop alignment (mug, wrench, Bright Orange Brick Separator, cleaver, broadsword, heraldic castle shield, victory flag, crystal, 6-brick yellow duck).
+  - Upgraded `scripts/compose_boards.ps1` with drop-shadowed comic bubbles, Floyd-Steinberg 160-color GIF palettes, and CRF-18 H.264 MP4 output.
+- **Replaced examples with 7 authentic AFOL / LEGO community brickfilm showcases**:
+  - `stepping-on-a-brick` (midnight 2×4 red brick meme), `brick-separator-rescue` (Bright Orange Brick Separator popping stuck 2×4 plates), `brick-ramen-cooking` (stop-motion brick food ASMR), `leftover-piece-panic` (speed-build sports car + leftover cyan 1×2 brick), `classic-space-mission` (1979 Classic Space wing-jet spaceship liftoff), `castle-dragon-siege` (sword-and-shield Castle Knight + catapult boulder vs. facing brick-built dragon), and `missing-last-piece-ab` (AFOL workbench A/B acting study).
+
 ## 1.0.0
 
 - Initial release of `lego-style-video`, an independent open-source Agent Skill and zero-dependency Node.js 18+ 3D brickfilm stop-motion renderer and prompt toolkit.

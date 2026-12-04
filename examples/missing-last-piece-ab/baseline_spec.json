@@ -1,0 +1,92 @@
+{
+  "slug": "missing_last_piece_baseline",
+  "titleEn": "The Last Missing 2x2 Brick (Geometry-Only Baseline)",
+  "titleZh": "拼装最后一块关键积木（纯几何基线版）",
+  "rig": "classic-minifig",
+  "material": "stopmotion-studio",
+  "aspect": "9:16",
+  "durationSeconds": 15,
+  "backdrop": "build_table",
+  "cast": [
+    { "id": "builder", "name": "Master Bob", "archetype": "classic-builder", "rig": "classic-minifig", "face": "smile", "theme3d": "builder" },
+    { "id": "smiley", "name": "Smiley", "archetype": "classic-smiley", "rig": "classic-minifig", "face": "deadpan", "noAccessories": true, "theme3d": "smiley" }
+  ],
+  "shots": [
+    {
+      "role": "Hook",
+      "durationSec": 3.5,
+      "actionEn": "Master Bob stands next to Classic Smiley behind the green studded build table near a cyan 2x2 brick",
+      "actionZh": "Bob与经典黄人仔站在绿色凸粒拼装台后",
+      "faceEn": "pad-printed smile on Master Bob and Deadpan (-_-) on Smiley",
+      "faceZh": "Bob微笑，黄人仔死鱼眼",
+      "cameraEn": "Macro push-in medium two-shot",
+      "cameraZh": "微距推镜中景双人镜头",
+      "chatEn": "LAST PIECE!",
+      "sfxCue": "chime",
+      "camera": { "preset": "push_in" },
+      "actors": [
+        { "castId": "builder", "pos": [-0.42, 0.04, -0.06], "yaw": 0.24, "pose": "idle", "expression": "smile" },
+        { "castId": "smiley", "pos": [0.42, 0.04, -0.06], "yaw": -0.24, "pose": "idle", "expression": "deadpan" }
+      ],
+      "props": [
+        { "id": "last_brick", "type": "brick", "pos": [0.02, -0.21, 0.48], "size": [0.16, 0.075, 0.16], "color": [14, 165, 233], "roughness": 0.10 }
+      ]
+    },
+    {
+      "role": "Escalation 1",
+      "durationSec": 4.0,
+      "actionEn": "Master Bob reaches across the studded green workbench toward the cyan 2x2 brick beside Smiley",
+      "actionZh": "Bob越过拼装台伸向青蓝积木",
+      "faceEn": "pad-printed smile on Bob and Deadpan (-_-) on Smiley",
+      "faceZh": "Bob微笑，黄人仔死鱼眼",
+      "cameraEn": "Static macro medium shot",
+      "cameraZh": "固定微距中景",
+      "chatEn": "MY ROCKET!!",
+      "sfxCue": "snap",
+      "camera": { "preset": "medium" },
+      "actors": [
+        { "castId": "builder", "fromPos": [-0.42, 0.04, -0.06], "toPos": [-0.26, 0.04, 0.02], "yaw": 0.34, "pose": "reach", "expression": "smile" },
+        { "castId": "smiley", "fromPos": [0.42, 0.04, -0.06], "toPos": [0.28, 0.04, 0.0], "yaw": -0.26, "pose": "present", "expression": "deadpan" }
+      ],
+      "props": [
+        { "id": "last_brick", "type": "brick", "pos": [0.02, -0.21, 0.48], "size": [0.16, 0.075, 0.16], "color": [14, 165, 233], "roughness": 0.10 }
+      ]
+    },
+    {
+      "role": "Escalation 2",
+      "durationSec": 4.0,
+      "actionEn": "Classic Smiley holds up a yellow brick duck wearing the cyan brick beside Bob",
+      "actionZh": "黄人仔举起戴青蓝砖的小黄鸭",
+      "faceEn": "pad-printed Deadpan (-_-) on Smiley and shocked face on Bob",
+      "faceZh": "黄人仔死鱼眼，Bob震惊",
+      "cameraEn": "Static macro medium shot",
+      "cameraZh": "固定微距中景",
+      "chatEn": "Duck hat.",
+      "sfxCue": "click",
+      "camera": { "preset": "medium" },
+      "actors": [
+        { "castId": "builder", "pos": [-0.42, 0.04, -0.06], "yaw": 0.30, "pose": "idle", "expression": "shocked" },
+        { "castId": "smiley", "pos": [0.38, 0.04, -0.02], "yaw": -0.18, "pose": "present", "expression": "deadpan", "handPropR": "brick_duck" }
+      ],
+      "props": []
+    },
+    {
+      "role": "Payoff",
+      "durationSec": 3.5,
+      "actionEn": "Master Bob slumps on the studded workbench beside Smiley holding the brick duck",
+      "actionZh": "Bob趴在拼装台上，黄人仔举着小黄鸭",
+      "faceEn": "pad-printed Deadpan (-_-) on Bob and Classic Smile on Smiley",
+      "faceZh": "Bob死鱼眼，黄人仔经典微笑",
+      "cameraEn": "Static wide two-shot",
+      "cameraZh": "固定双人中全景",
+      "chatEn": "BrickLink order...",
+      "sfxCue": "drop",
+      "camera": { "preset": "wide_two_shot" },
+      "actors": [
+        { "castId": "builder", "pos": [-0.42, 0.04, -0.06], "yaw": 0.24, "pose": "slump", "expression": "deadpan" },
+        { "castId": "smiley", "pos": [0.38, 0.04, -0.02], "yaw": -0.10, "pose": "present", "expression": "smile", "handPropR": "brick_duck" }
+      ],
+      "props": []
+    }
+  ]
+}

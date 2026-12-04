@@ -52,10 +52,14 @@ $pBubbleBorder = New-Object System.Drawing.Pen((New-Color 217 119 6), 2.0)
 function Draw-BrickComicBubble($g, [float]$cx, [float]$topY, [string]$text, $font) {
   if (-not $text) { return }
   $sz = $g.MeasureString($text, $font)
-  $bw = [Math]::Max(68, [Math]::Ceiling($sz.Width) + 22)
+  $bw = [Math]::Max(70, [Math]::Ceiling($sz.Width) + 22)
   $bh = 28
   $bx = $cx - ($bw / 2)
   $by = $topY
+
+  $bShadow = New-Object System.Drawing.SolidBrush((New-Color 15 23 42 52))
+  Fill-RoundedRect $g $bShadow ($bx + 2) ($by + 3) $bw $bh 10
+  $bShadow.Dispose()
 
   Fill-RoundedRect $g $bBubbleFill $bx $by $bw $bh 10
   Draw-RoundedRect $g $pBubbleBorder $bx $by $bw $bh 10
@@ -394,14 +398,18 @@ foreach ($case in $manifest.cases) {
       $by = if ($sh.bubbleY) { [float]$sh.bubbleY } else { 38.0 }
       $fname = $case.prefix + "_anim_" + $f.ToString($padFmt) + ".png"
       $srcImg = [System.Drawing.Image]::FromFile((Join-Path $rawDir $fname))
-      $frameBmp = New-Object System.Drawing.Bitmap(270, 480)
+      $fw = $srcImg.Width
+      $fh = $srcImg.Height
+      $scaleX = $fw / 324.0
+      $scaleY = $fh / 576.0
+      $frameBmp = New-Object System.Drawing.Bitmap($fw, $fh)
       $fg = [System.Drawing.Graphics]::FromImage($frameBmp)
       $fg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
       $fg.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
-      $fg.DrawImage($srcImg, 0, 0, 270, 480)
+      $fg.DrawImage($srcImg, 0, 0, $fw, $fh)
       $srcImg.Dispose()
 
-      Draw-BrickComicBubble $fg ($bx * 0.84) ($by * 0.84) $sh.chatEn $fBubbleEn
+      Draw-BrickComicBubble $fg ($bx * $scaleX) ($by * $scaleY) $sh.chatEn $fBubbleEn
 
       $outFrame = Join-Path $hudDir ("frame_" + $f.ToString($padFmt) + ".png")
       $frameBmp.Save($outFrame, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -412,13 +420,13 @@ foreach ($case in $manifest.cases) {
     $inFps = if ($case.inFps) { [string]$case.inFps } else { "8" }
     $inPattern = Join-Path $hudDir ("frame_%0" + $padWidth + "d.png")
     $palPath = Join-Path $hudDir "palette.png"
-    & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -vf "palettegen=max_colors=128" $palPath
-    & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -i $palPath -lavfi "paletteuse=dither=bayer" $case.gifPath
+    & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -vf "scale=270:480:flags=lanczos,palettegen=max_colors=160" $palPath
+    & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -i $palPath -lavfi "scale=270:480:flags=lanczos[s];[s][1:v]paletteuse=dither=floyd_steinberg" $case.gifPath
     if ($case.wavPath -and (Test-Path $case.wavPath)) {
-      & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -i $case.wavPath -c:v libx264 -pix_fmt yuv420p -vf "scale=540:960:flags=lanczos,fps=24" -c:a aac -b:a 128k -shortest $case.mp4Path
+      & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -i $case.wavPath -c:v libx264 -crf 18 -pix_fmt yuv420p -vf "scale=540:960:flags=lanczos,fps=24" -c:a aac -b:a 128k -shortest $case.mp4Path
     } else {
       $durSec = [Math]::Max(4, [Math]::Round($totalFrames / [double]$inFps))
-      & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -f lavfi -i ("sine=frequency=520:beep_factor=4:duration=" + $durSec) -c:v libx264 -pix_fmt yuv420p -vf "scale=540:960:flags=lanczos,fps=24" -c:a aac -b:a 96k -shortest $case.mp4Path
+      & ffmpeg -y -loglevel error -framerate $inFps -i $inPattern -f lavfi -i ("sine=frequency=520:beep_factor=4:duration=" + $durSec) -c:v libx264 -crf 18 -pix_fmt yuv420p -vf "scale=540:960:flags=lanczos,fps=24" -c:a aac -b:a 96k -shortest $case.mp4Path
     }
   }
 }

@@ -2,11 +2,11 @@
 
 Each template compiles via `node scripts/shot_compiler.mjs --template <id>` and renders offline via `scripts/render_preview.mjs`.
 
-| Template ID | Genre | Lead Cast | Studded Set & Signature Props |
+| Template ID | AFOL / Brickfilm Trope | Lead Cast | Studded Set & Signature Props |
 | --- | --- | --- | --- |
-| `monday-brick-alarm` | Relatable Desk Slapstick | `city-hero` | Brick wood-tile bedroom, studded desk, twin-bell brick alarm clock, brick laptop |
-| `space-crater-mission` | Retro Classic Space | `retro-spaceman` | Gray studded lunar crater plate, brick moon rover, radar beacon, glowing trans-blue crystal |
-| `city-police-chase` | Brick City Action Comedy | `street-skater` + `city-officer` | Smooth road plate + studded sidewalks, flashing brick patrol cruiser, green loot bag, hydrant, jail bars |
-| `cozy-brick-bakery` | Miniature Healing Diorama | `brick-chef` | Checker brick tile floor, studded bakery counter, mint espresso machine, croissant & gold stud coins |
-| `master-builder-tower` | Speed-Build Challenge | `classic-builder` | Classic green 3D studded baseplate, wrench, primary-color stacking brick tower, victory flag |
-| `castle-dragon-duel` | Medieval Fantasy Duel | `castle-knight` + `brick-dragon` | Studded stone bridge over glowing trans-orange lava studs, castle gate, broadsword & brick dragon |
+| `stepping-on-a-brick` | Universal LEGO #1 Meme | `sleepy-afol` (`pajama`) | Moonlit brick wood-tile bedroom, lone lethal bright red `2×4` studded brick, trans-yellow pain sparks |
+| `brick-separator-rescue` | Pure AFOL Insider Comedy | `classic-smiley` | Green 3D studded baseplate, impossibly stuck blue + yellow `2×4` plates, heroic **Bright Orange Brick Separator** |
+| `brick-ramen-cooking` | Viral Stop-Motion Brick ASMR | `brick-chef` | Tabletop chopping board, silver cleaver, popping `1×1` orange carrot studs, red brick pot, `Trans-Blue` water studs, `Trans-Orange` flame cones, brick ramen bowl |
+| `leftover-piece-panic` | Universal Builder Panic | `classic-builder` | Green studded baseplate, open printed instruction booklet, 4-stage speed-build red sports car, lone leftover cyan `1×2` brick |
+| `classic-space-mission` | 1979 Classic Space Heritage | `retro-spaceman` | Gray studded lunar crater baseplate, radar beacon, `Trans-Blue` crystal, 1979 blue-and-gray delta-wing spaceship with `Trans-Yellow` canopy |
+| `castle-dragon-siege` | Medieval LEGO Castle Duel | `castle-knight` + `brick-dragon` | Studded stone castle bridge over glowing lava studs, torch-lit battlement gate, broadsword + heraldic shield, catapult boulder, brick-built Green Dragon |

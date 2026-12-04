@@ -9,25 +9,25 @@ An installable Agent Skill for **LEGO-style brickfilm and minifigure video gener
 [![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#skill-workflow-and-quick-start)
 [![MIT license](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 
-**[See the subway acting comparison](#subway-acting-comparison)** · [Install v1.0.0](#install-as-an-agent-skill) · [Brickfilm examples](#brickfilm-examples) · [Skill guide](skills/lego-style-video/SKILL.md)
+**[See the AFOL acting comparison](#afol-acting-comparison)** · [Install v1.1.0](#install-as-an-agent-skill) · [Brickfilm examples](#brickfilm-examples) · [Skill guide](skills/lego-style-video/SKILL.md)
 
 **English** · [简体中文](README.zh-CN.md)
 
 </div>
 
-The local renderer needs no Blender, Mecabricks rig setup, or video-model API keys (zero API keys, zero npm dependencies). It runs on Node.js 18+ and uses Windows PowerShell + `ffmpeg` to package MP4 and GIF previews with synthesized ABS brick-click audio.
+The local renderer needs no Blender, Mecabricks rig setup, or video-model API keys (zero API keys, zero npm dependencies). It renders glossy injection-molded ABS minifigures with analytical studio softbox reflections, colored baseplate bounce GI, adaptive edge AA, and 50mm f/2.8 macro depth-of-field bokeh on Node.js 18+, using Windows PowerShell + `ffmpeg` to package MP4 and GIF previews with synthesized ABS brick-click audio.
 
-<a name="subway-acting-comparison"></a>
+<a name="afol-acting-comparison"></a>
 
-## One brick subway scene, rendered twice
+## One AFOL build table, rendered twice
 
-Both local 3D animatics share the exact same minifigure cast, studded teal brick seat, camera, and timing. In the acting version, Mo tracks the open seat with directional pupils, raises one eyebrow, leans forward, and points a yellow C-claw toward the seat before Classic Smiley snaps into it first.
+Both local 3D animatics share the exact same minifigure cast (Master Bob + Classic Smiley), green studded workbench, unfinished micro-rocket, camera, and timing. In the acting version, Bob tracks the final cyan `2×2` nose brick with directional pupils, raises one eyebrow, leans forward, and points a yellow C-claw toward it—right before Classic Smiley calmly clips it onto a classic 6-brick yellow duck.
 
 <p align="center">
-  <a href="examples/subway-acting-versus-baseline/"><img src="examples/subway-acting-versus-baseline/assets/baseline_vs_acting_comparison.en.png" width="800" alt="Side-by-side comparison of geometry-only baseline vs. instant-acting brickfilm" /></a>
+  <a href="examples/missing-last-piece-ab/"><img src="examples/missing-last-piece-ab/assets/baseline_vs_acting_comparison.en.png" width="800" alt="Side-by-side comparison of geometry-only baseline vs. instant-acting AFOL brickfilm" /></a>
 </p>
 
-[Geometry-only baseline (MP4)](examples/subway-acting-versus-baseline/assets/baseline/brick_subway_baseline.mp4) · [Acting version (MP4)](examples/subway-acting-versus-baseline/assets/acting_rich/brick_subway_scramble.mp4) · [Comparison study and specs](examples/subway-acting-versus-baseline/README.md)
+[Geometry-only baseline (MP4)](examples/missing-last-piece-ab/assets/baseline/missing_last_piece_baseline.mp4) · [Acting version (MP4)](examples/missing-last-piece-ab/assets/acting_rich/missing_last_piece.mp4) · [Comparison study and specs](examples/missing-last-piece-ab/README.md)
 
 ## Install as an Agent Skill
 
@@ -46,8 +46,8 @@ If your agent host has no CLI installer, copy [`skills/lego-style-video`](skills
 Try prompting your agent:
 
 ```text
-Use $lego-style-video to generate a 15-second 9:16 brickfilm set on a gray studded lunar crater baseplate:
-a Retro Spaceman minifigure discovers a glowing trans-blue brick crystal and clips it into a yellow C-claw.
+Use $lego-style-video to generate a 15-second 9:16 brickfilm on a green studded baseplate:
+two stuck 2x4 plates refuse to separate until a Bright Orange Brick Separator descends and snaps them apart.
 Produce the local MP4/GIF animatic, minifigure DNA lock, 4-shot storyboard, and optional Kling / Sora I2V prompts.
 ```
 
@@ -55,15 +55,15 @@ Produce the local MP4/GIF animatic, minifigure DNA lock, 4-shot storyboard, and 
 
 ## Brickfilm examples
 
-Every preview below is an offline 3D animatic rendered directly by `scripts/render_preview.mjs` across six classic brickfilm genres—complete with tapered trapezoidal torsos, unbranded open hollow top studs, curved arms with C-shaped claw hands, T-hip dual legs, and real 3D raised circular baseplate studs.
+Every preview below is an offline 3D animatic rendered directly by `scripts/render_preview.mjs` across six authentic LEGO & AFOL community formats—complete with tapered trapezoidal torsos, unbranded open hollow top studs, curved arms with C-shaped claw hands, T-hip dual legs, and real 3D raised circular baseplate studs.
 
 <p align="center">
-  <a href="examples/monday-brick-alarm/assets/monday_brick_alarm.mp4"><img src="examples/monday-brick-alarm/assets/monday_brick_alarm.gif" width="134" alt="Monday Brick Alarm 9:16 animated preview" /></a>
-  <a href="examples/space-crater-mission/assets/space_crater_mission.mp4"><img src="examples/space-crater-mission/assets/space_crater_mission.gif" width="134" alt="Retro Space Crater Mission 9:16 animated preview" /></a>
-  <a href="examples/city-police-chase/assets/city_police_chase.mp4"><img src="examples/city-police-chase/assets/city_police_chase.gif" width="134" alt="Brick City Police Chase 9:16 animated preview" /></a>
-  <a href="examples/cozy-brick-bakery/assets/cozy_brick_bakery.mp4"><img src="examples/cozy-brick-bakery/assets/cozy_brick_bakery.gif" width="134" alt="Cozy Brick Bakery 9:16 animated preview" /></a>
-  <a href="examples/master-builder-tower/assets/master_builder_tower.mp4"><img src="examples/master-builder-tower/assets/master_builder_tower.gif" width="134" alt="Master Builder Tower 9:16 animated preview" /></a>
-  <a href="examples/castle-dragon-duel/assets/castle_dragon_duel.mp4"><img src="examples/castle-dragon-duel/assets/castle_dragon_duel.gif" width="134" alt="Castle Dragon Duel 9:16 animated preview" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="Stepping on a 2x4 Red Brick 9:16 animated preview" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="Orange Brick Separator Rescue 9:16 animated preview" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="Stop-Motion Brick Ramen ASMR 9:16 animated preview" /></a>
+  <a href="examples/leftover-piece-panic/assets/leftover_piece_panic.mp4"><img src="examples/leftover-piece-panic/assets/leftover_piece_panic.gif" width="134" alt="Leftover Extra Piece Panic 9:16 animated preview" /></a>
+  <a href="examples/classic-space-mission/assets/classic_space_mission.mp4"><img src="examples/classic-space-mission/assets/classic_space_mission.gif" width="134" alt="1979 Classic Space Mission 9:16 animated preview" /></a>
+  <a href="examples/castle-dragon-siege/assets/castle_dragon_siege.mp4"><img src="examples/castle-dragon-siege/assets/castle_dragon_siege.gif" width="134" alt="Castle Dragon Siege 9:16 animated preview" /></a>
 </p>
 
 ## Why generic "LEGO prompts" drift into Roblox or human dolls
@@ -88,13 +88,13 @@ Unconstrained video models routinely blend LEGO minifigures with **Roblox R6 fla
 
 Each 15-second short splits into four single-action `12fps` stop-motion beats (`0–3.5s` hook, two escalations, and an `11.5–15s` payoff or loop):
 
-| 01 · Monday Brick Alarm (`Kling` · Desk Slapstick) | 02 · Retro Space Crater (`Hailuo` · Classic Space) |
+| 01 · Stepping on a 2×4 Brick (`Kling` · Classic LEGO Meme) | 02 · Orange Brick Separator (`Seedance` · AFOL Rescue) |
 | :---: | :---: |
-| <a href="examples/monday-brick-alarm/"><img src="examples/monday-brick-alarm/assets/alarm_storyboard_sheet.en.png" width="410" alt="Monday Brick Alarm 4-shot storyboard" /></a> | <a href="examples/space-crater-mission/"><img src="examples/space-crater-mission/assets/space_storyboard_sheet.en.png" width="410" alt="Retro Space Crater Mission 4-shot storyboard" /></a> |
-| **03 · Brick City Police Chase (`Seedance` · Street Pursuit)** | **04 · Cozy Brick Bakery (`Runway` · Miniature Diorama)** |
-| <a href="examples/city-police-chase/"><img src="examples/city-police-chase/assets/chase_storyboard_sheet.en.png" width="410" alt="Brick City Police Chase 4-shot storyboard" /></a> | <a href="examples/cozy-brick-bakery/"><img src="examples/cozy-brick-bakery/assets/bakery_storyboard_sheet.en.png" width="410" alt="Cozy Brick Bakery 4-shot storyboard" /></a> |
-| **05 · Master Builder Tower (`Wan` · Speed Build)** | **06 · Castle Dragon Duel (`Sora` · Lava Bridge)** |
-| <a href="examples/master-builder-tower/"><img src="examples/master-builder-tower/assets/tower_storyboard_sheet.en.png" width="410" alt="Master Builder Tower 4-shot storyboard" /></a> | <a href="examples/castle-dragon-duel/"><img src="examples/castle-dragon-duel/assets/castle_storyboard_sheet.en.png" width="410" alt="Castle Dragon Duel 4-shot storyboard" /></a> |
+| <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.en.png" width="410" alt="Stepping on a 2x4 Red Brick 4-shot storyboard" /></a> | <a href="examples/brick-separator-rescue/"><img src="examples/brick-separator-rescue/assets/sep_storyboard_sheet.en.png" width="410" alt="Brick Separator Rescue 4-shot storyboard" /></a> |
+| **03 · Brick Ramen ASMR (`Runway` · Stop-Motion Cooking)** | **04 · Leftover Piece Panic (`Wan` · Speed-Build)** |
+| <a href="examples/brick-ramen-cooking/"><img src="examples/brick-ramen-cooking/assets/ramen_storyboard_sheet.en.png" width="410" alt="Stop-Motion Brick Ramen ASMR 4-shot storyboard" /></a> | <a href="examples/leftover-piece-panic/"><img src="examples/leftover-piece-panic/assets/extra_storyboard_sheet.en.png" width="410" alt="Leftover Extra Piece Panic 4-shot storyboard" /></a> |
+| **05 · 1979 Classic Space (`Hailuo` · Spaceship Liftoff)** | **06 · Castle Dragon Siege (`Sora` · Sword, Shield & Catapult)** |
+| <a href="examples/classic-space-mission/"><img src="examples/classic-space-mission/assets/space_storyboard_sheet.en.png" width="410" alt="1979 Classic Space Mission 4-shot storyboard" /></a> | <a href="examples/castle-dragon-siege/"><img src="examples/castle-dragon-siege/assets/castle_storyboard_sheet.en.png" width="410" alt="Castle Dragon Siege 4-shot storyboard" /></a> |
 
 ## Skill workflow and quick start
 
@@ -135,7 +135,7 @@ npm run validate
 
 ## 中文简介
 
-`lego-style-video`（v1.0.0）面向 GitHub Copilot、Claude Code、Codex 与 Cursor，是一款 **乐高（LEGO）风格定格积木电影（Brickfilm）与人仔 9:16 竖屏短视频 Agent Skill 及零依赖 Node.js 本地 3D 预演引擎**。针对通用 AI 视频极易把乐高人仔生成成“人类五指”或“Roblox 矩形方块人混血”的痛点，本 Skill 从几何底层锁死 **上窄下宽梯形躯干、无刻字中空头顶凸粒、弯曲手臂与高光 C 型夹爪手、T 型髋部与前脚趾台阶、以及立体圆形凸粒底板**，支持 **2D 瞳孔视线追踪（`gazeTarget`）与群像表演卡（Cast Acting Sheet）**，内置 6 套积木短剧模板与 **10 门防串味和可读性检查（`drift_check.mjs`）**，无需 Blender 或视频模型 API Key 即可本地直出 MP4/GIF，也可为可灵（Kling）、即梦（Seedance）、海螺（Hailuo）、通义万相（Wan）、Sora 与 Runway 编译 12fps 定格提示词。详见[简体中文完整文档](README.zh-CN.md)与 [`llms.txt`](llms.txt)。
+`lego-style-video`（v1.1.0）面向 GitHub Copilot、Claude Code、Codex 与 Cursor，是一款 **乐高（LEGO）风格定格积木电影（Brickfilm）与人仔 9:16 竖屏短视频 Agent Skill 及零依赖 Node.js 本地 3D 预演引擎**。针对通用 AI 视频极易把乐高人仔生成成“人类五指”或“Roblox 矩形方块人混血”的痛点，本 Skill 从几何底层锁死 **上窄下宽梯形躯干、无刻字中空头顶凸粒、弯曲手臂与高光 C 型夹爪手、T 型髋部与前脚趾台阶、以及立体圆形凸粒底板**，内置摄影棚柔光箱 ABS 材质、自适应抗锯齿与 50mm 微距景深虚化，配备 6 套纯正乐高圈 / AFOL 经典模板（深夜踩 2×4 红砖、橙色起件器掰开死锁薄片、1×1 颗粒乐高定格做饭 ASMR、拼完说明书多出一块神秘积木、1979 复古经典太空、中世纪城堡剑盾投石机战积木龙）与 **10 门防串味和可读性检查（`drift_check.mjs`）**，无需 Blender 或视频模型 API Key 即可本地直出 MP4/GIF，也可为可灵（Kling）、即梦（Seedance）、海螺（Hailuo）、通义万相（Wan）、Sora 与 Runway 编译 12fps 定格提示词。详见[简体中文完整文档](README.zh-CN.md)与 [`llms.txt`](llms.txt)。
 
 [MIT License](LICENSE). Independent open-source Agent Skill for interlocking-brick stop-motion animation; keeps all studs and chest emblems strictly unbranded and is not affiliated with or endorsed by the LEGO Group.
 

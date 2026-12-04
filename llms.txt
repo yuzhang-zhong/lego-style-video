@@ -3,15 +3,15 @@
 > Installable Agent Skill and zero-dependency Node.js 18+ 3D brickfilm CLI for 9:16 LEGO-style stop-motion minifigure short videos. Compiles acting-first prompts, enforces 10 anti-drift gates (blocking human fingers, Roblox R6 box-body fusion, and Minecraft voxels), and renders local 3D PNG frames without Blender or video-model API keys. Full MP4/GIF packaging uses Windows PowerShell and ffmpeg.
 > 乐高（LEGO）风格定格积木电影与人仔 9:16 竖屏短视频 Agent Skill 及零依赖 Node.js 本地 3D 预演引擎。支持锁死梯形躯干、中空顶凸粒、弯曲手臂与 C 型夹爪手、T 型髋部双腿及立体圆形凸粒底板，通过 10 门检查防止串味成真人五指、Roblox 方块人或 MC 像素体素。
 
-## Key Capabilities (v1.0.0)
-- **8 Authentic Minifigure Invariants + Instant-Acting Grammar**: Tapered trapezoidal torso, cylindrical glossy ABS head with unbranded hollow top stud (or clip-on headgear), angled curved arms with C-shaped claw hands, T-hip divider + hinged dual legs with front toe step, 2D pad-printed face with 1st-class pupil gaze tracking (`gazeTarget`) and asymmetrical brows, 3D raised circular baseplate studs, 12fps stop-motion cadence, and zero official LEGO brand wordmarks.
+## Key Capabilities (v1.1.0)
+- **8 Authentic Minifigure Invariants + Studio ABS Rendering**: Tapered trapezoidal torso, cylindrical glossy ABS head with unbranded hollow top stud (or clip-on headgear), angled curved arms with C-shaped claw hands, T-hip divider + hinged dual legs with front toe step, 2D pad-printed face with 1st-class pupil gaze tracking (`gazeTarget`) and asymmetrical brows, 3D raised circular baseplate studs, studio softbox IBL + macro DoF bokeh, 12fps stop-motion cadence, and zero official LEGO brand wordmarks.
 - **10-Gate Anti-Drift & Readability Linter (`drift_check.mjs`)**: Separately grades **Geometry & Brand Gates 1–8** (C-claw lock, Roblox R6 box-body rejection, Minecraft voxel rejection, trademark cleanliness, single-action stop-motion budget) and **Acting & Readability Gates 9–10** (`beatIntent`, `gazeTarget`, C-claw prop clip, 9:16 safe zone, `64×64` PNG crop contrast).
-- **Offline 3D Brickfilm Engine (`render_preview.mjs`)**: Zero npm dependencies, zero API keys; ships **6 built-in brickfilm templates** (`monday-brick-alarm`, `space-crater-mission`, `city-police-chase`, `cozy-brick-bakery`, `master-builder-tower`, `castle-dragon-duel`) plus a controlled A/B acting study (`examples/subway-acting-versus-baseline/`).
+- **Offline 3D Brickfilm Engine (`render_preview.mjs`)**: Zero npm dependencies, zero API keys; ships **6 authentic AFOL / LEGO community templates** (`stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`, `leftover-piece-panic`, `classic-space-mission`, `castle-dragon-siege`) plus a controlled A/B acting study (`examples/missing-last-piece-ab/`).
 
 ## Quick Install & Verification
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.0.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.1.0
 npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
 npm run validate && npm run test:discovery && npm test
 ```

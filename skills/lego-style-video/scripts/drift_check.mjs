@@ -28,14 +28,13 @@ import { fileURLToPath } from "node:url";
 const VALID_ENGINES = new Set(["local3d", "kling", "seedance", "hailuo", "wan", "sora", "runway"]);
 const VALID_INTERACTION_INTENTS = new Set(["clip", "hold", "present", "tap", "slam", "point", "snap", "drop", "receive"]);
 const BUILTIN_STAGE_TARGETS = {
-  subway_car: {
-    empty_seat: [0.64, -0.34, -0.76],
-    center_strap: [0.0, 0.94, 0.04],
-    left_strap: [-0.72, 0.94, 0.04],
-    right_strap: [0.72, 0.94, 0.04]
+  build_table: {
+    last_brick: [0.02, -0.21, 0.48],
+    micro_rocket: [-0.76, -0.02, 0.46],
+    brick_duck: [0.58, -0.16, 0.46]
   },
-  bedroom: { alarm_clock: [-0.34, -0.14, 0.46], desk_center: [0, -0.38, 0.44] },
-  bakery: { counter_top: [0, -0.26, 0.44], espresso: [-0.76, -0.09, 0.42] }
+  bedroom: { red_brick: [0.18, -0.78, 0.24] },
+  kitchen: { cutting_board: [0, -0.25, 0.46] }
 };
 
 export const ISSUE_PATCHES = {

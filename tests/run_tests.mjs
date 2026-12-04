@@ -30,11 +30,11 @@ test("minifig_spec locks trapezoid torso, open hollow top stud, C-claws, and T-h
 });
 
 test("shot_compiler compiles 4 shots for 15s, 8 unique shots for 30s, and acting-first prompts for custom specs", () => {
-  const klingPlan = compileStoryboard({ template: "monday-brick-alarm", duration: 15, engine: "kling" });
+  const klingPlan = compileStoryboard({ template: "stepping-on-a-brick", duration: 15, engine: "kling" });
   assert.equal(klingPlan.shotCount, 4);
   assert.match(klingPlan.shots[0].i2vPromptZh, /可灵I2V/);
 
-  const hailuoPlan = compileStoryboard({ template: "space-crater-mission", duration: 30, engine: "hailuo" });
+  const hailuoPlan = compileStoryboard({ template: "classic-space-mission", duration: 30, engine: "hailuo" });
   assert.equal(hailuoPlan.shotCount, 8);
   assert.equal(new Set(hailuoPlan.shots.map((s) => s.actionEn)).size, 8);
   assert.match(hailuoPlan.shots[0].i2vPromptEn, /^\[Push in\]/);
@@ -44,8 +44,8 @@ test("shot_compiler compiles 4 shots for 15s, 8 unique shots for 30s, and acting
   assert.equal(customPlan.cast.length, 2);
   const p0 = customPlan.shots[0].i2vPromptEn;
   assert.ok(p0.indexOf("Beat intent:") >= 0);
-  assert.ok(p0.indexOf('pupils tracking "empty_seat"') > p0.indexOf("Beat intent:"));
-  assert.ok(p0.indexOf("C-claw prop interaction:") > p0.indexOf('pupils tracking "empty_seat"'));
+  assert.ok(p0.indexOf('pupils tracking "last_brick"') > p0.indexOf("Beat intent:"));
+  assert.ok(p0.indexOf("C-claw prop interaction:") > p0.indexOf('pupils tracking "last_brick"'));
   assert.ok(p0.indexOf("Canonical LEGO-style brickfilm geometry:") > p0.indexOf("Single action:"));
 });
 
@@ -89,16 +89,16 @@ test("drift_check catches human fingers, Roblox R6 box-body fusion, brand wordma
 });
 
 test("two-layer Minifigure DNA, Cast Acting Sheets, A/B acting study, and WAV/timing plan", () => {
-  const cast = buildCastSpec("city-commuter:Mo:classic-minifig:sleepy,classic-smiley:Smiley:classic-minifig:deadpan");
+  const cast = buildCastSpec("classic-builder:Master Bob:classic-minifig:smirk,classic-smiley:Smiley:classic-minifig:deadpan");
   assert.equal(cast.castCount, 2);
   assert.match(cast.actingSheetPromptEn, /Cast Acting Reference Sheet/);
 
-  const baselineAudit = inspectPackageFile(path.join(ROOT, "examples", "subway-acting-versus-baseline", "baseline_spec.json"), { engine: "local3d" });
+  const baselineAudit = inspectPackageFile(path.join(ROOT, "examples", "missing-last-piece-ab", "baseline_spec.json"), { engine: "local3d" });
   assert.equal(baselineAudit.geometryStatus, "PASS");
   assert.equal(baselineAudit.actingStatus, "WARN");
 
-  const actingAssets = path.join(ROOT, "examples", "subway-acting-versus-baseline", "assets", "acting_rich");
-  const actingAudit = inspectPackageFile(path.join(ROOT, "examples", "subway-acting-versus-baseline", "acting_rich_spec.json"), {
+  const actingAssets = path.join(ROOT, "examples", "missing-last-piece-ab", "assets", "acting_rich");
+  const actingAudit = inspectPackageFile(path.join(ROOT, "examples", "missing-last-piece-ab", "acting_rich_spec.json"), {
     engine: "local3d",
     assetsDir: actingAssets
   });
@@ -116,7 +116,7 @@ test("two-layer Minifigure DNA, Cast Acting Sheets, A/B acting study, and WAV/ti
 
 test("CLI formatters support 10 languages plus zh-en", () => {
   const spec = buildMinifigSpec({ archetype: "classic-builder", name: "Bricky" });
-  const plan = compileStoryboard({ template: "monday-brick-alarm", duration: 15, engine: "kling" });
+  const plan = compileStoryboard({ template: "stepping-on-a-brick", duration: 15, engine: "kling" });
   const report = inspectPrompt({ prompt: "LEGO minifigure waves", engine: "kling", mode: "i2v" });
   for (const code of ["en", "zh", "zh-tw", "ja", "ko", "es", "fr", "de", "pt", "ru", "zh-en"]) {
     assert.equal(normalizeLang(code), code);
@@ -160,5 +160,5 @@ test("render_preview smoke-renders a valid PNG from custom_story_spec.json witho
 
 test("validate_skill CLI verifies repository files, versions, and synced skill bundle", () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, "scripts", "validate_skill.mjs")], { cwd: ROOT, encoding: "utf8" });
-  assert.match(out, /lego-style-video v1\.0\.0 package is valid/);
+  assert.match(out, /lego-style-video v1\.1\.0 package is valid/);
 });

@@ -23,4 +23,4 @@ All presets in `scripts/minifig_spec.mjs` and `scripts/render_preview.mjs` use o
 
 ## 3. Supported 3.18mm C-Claw Hand Props (`handPropL` / `handPropR`)
 
-`mug` · `wrench` · `sword` · `flashlight` · `megaphone` · `croissant` · `crystal` · `flag` · `brick_2x2`. Each clips cleanly inside the curved ABS C-claw cavity.
+`mug` · `wrench` · `separator` (Bright Orange Brick Separator) · `cleaver` · `sword` · `shield` (heraldic castle shield) · `brick_2x2` · `brick_1x2_cyan` · `brick_duck` (classic 6-brick yellow duck) · `crystal` · `flag` · `flashlight` · `megaphone` · `croissant`. Each is pitch-compensated and clips cleanly inside the curved ABS C-claw cavity.

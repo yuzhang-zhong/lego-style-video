@@ -15,15 +15,15 @@
 
 本地 3D 渲染引擎无需 Blender、Mecabricks 绑骨或任何视频模型 API Key（零 npm 依赖、零外部账号），基于 Node.js 18+ 运行，并在 Windows 上结合 PowerShell 与 `ffmpeg` 自动导出带 ABS 积木咔嗒音效的 MP4 与 GIF 预览。
 
-## 同一场积木地铁抢座：纯几何 vs. 瞬间表演
+## 同一场拼装工作台抢件：纯几何 vs. 瞬间表演
 
-两版 15 秒本地 3D 预演使用完全相同的乐高人仔角色、带凸粒青绿座椅与机位。加入 `gazeTarget` 瞳孔视线追踪、不对称高低眉与朝向镜头的 C 型爪指向动作后，观众遮住字幕也能在半秒内读懂抢座反差：
+两版 15 秒本地 3D 预演使用完全相同的乐高人仔阵容（工程大师 Bob + 经典黄人仔）、绿色凸粒工作台与半成品微缩火箭。加入 `gazeTarget` 瞳孔视线追踪、不对称高低眉与朝向镜头的 C 型爪指向动作后，观众遮住字幕也能在半秒内读懂「最后一块青蓝积木被抢去给 6 砖小黄鸭当帽子」的笑点：
 
 <p align="center">
-  <a href="examples/subway-acting-versus-baseline/"><img src="examples/subway-acting-versus-baseline/assets/baseline_vs_acting_comparison.zh.png" width="800" alt="积木地铁纯几何基线版与瞬间表演版对比" /></a>
+  <a href="examples/missing-last-piece-ab/"><img src="examples/missing-last-piece-ab/assets/baseline_vs_acting_comparison.zh.png" width="800" alt="拼装最后一块关键积木纯几何基线版与瞬间表演版对比" /></a>
 </p>
 
-[纯几何基线版 (MP4)](examples/subway-acting-versus-baseline/assets/baseline/brick_subway_baseline.mp4) · [瞬间表演版 (MP4)](examples/subway-acting-versus-baseline/assets/acting_rich/brick_subway_scramble.mp4) · [对照实验与脚本](examples/subway-acting-versus-baseline/README.md)
+[纯几何基线版 (MP4)](examples/missing-last-piece-ab/assets/baseline/missing_last_piece_baseline.mp4) · [瞬间表演版 (MP4)](examples/missing-last-piece-ab/assets/acting_rich/missing_last_piece.mp4) · [对照实验与脚本](examples/missing-last-piece-ab/README.md)
 
 ## 安装为 Agent Skill
 
@@ -41,21 +41,21 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 ```text
 使用 $lego-style-video 制作一条 15 秒 9:16 乐高定格动画短视频：
-在灰色立体凸粒月球底板上，复古太空人仔发现发光透明蓝晶矿并用黄色 C 型爪卡扣收集。
+在绿色立体凸粒底板上，经典黄人仔拼命掰不开死锁的蓝黄 2x4 薄片，直到亮橙色起件器天降一撬清脆弹开。
 请直接渲染本地 MP4/GIF 预演、输出人仔 DNA 锁定卡、4 镜分镜与可灵/Sora 提示词。
 ```
 
-## 六套内置乐高定格短剧示例
+## 六套纯正乐高圈 / AFOL 经典定格示例
 
-以下所有 9:16 动画均由 `scripts/render_preview.mjs` 离线直出，展示上窄下宽梯形躯干、无刻字中空头顶凸粒、弯曲手臂与 C 型夹爪手、T 型髋部双腿以及真实立体圆形凸粒底板：
+以下所有 9:16 动画均由 `scripts/render_preview.mjs` 离线直出，采用摄影棚柔光箱 ABS 材质、自适应抗锯齿与 50mm 微距景深虚化，覆盖乐高玩家圈最高频的六大经典梗与题材：
 
 <p align="center">
-  <a href="examples/monday-brick-alarm/assets/monday_brick_alarm.mp4"><img src="examples/monday-brick-alarm/assets/monday_brick_alarm.gif" width="134" alt="周一早八积木闹钟" /></a>
-  <a href="examples/space-crater-mission/assets/space_crater_mission.mp4"><img src="examples/space-crater-mission/assets/space_crater_mission.gif" width="134" alt="复古宇航员月面晶矿" /></a>
-  <a href="examples/city-police-chase/assets/city_police_chase.mp4"><img src="examples/city-police-chase/assets/city_police_chase.gif" width="134" alt="积木城市警官追击" /></a>
-  <a href="examples/cozy-brick-bakery/assets/cozy_brick_bakery.mp4"><img src="examples/cozy-brick-bakery/assets/cozy_brick_bakery.gif" width="134" alt="治愈系微缩积木烘焙屋" /></a>
-  <a href="examples/master-builder-tower/assets/master_builder_tower.mp4"><img src="examples/master-builder-tower/assets/master_builder_tower.gif" width="134" alt="工程大师极速叠塔" /></a>
-  <a href="examples/castle-dragon-duel/assets/castle_dragon_duel.mp4"><img src="examples/castle-dragon-duel/assets/castle_dragon_duel.gif" width="134" alt="城堡骑士熔岩桥战积木龙" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="深夜踩2x4红砖" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="橙色起件器救场" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="乐高定格做饭ASMR" /></a>
+  <a href="examples/leftover-piece-panic/assets/leftover_piece_panic.mp4"><img src="examples/leftover-piece-panic/assets/leftover_piece_panic.gif" width="134" alt="拼完多出一块神秘积木" /></a>
+  <a href="examples/classic-space-mission/assets/classic_space_mission.mp4"><img src="examples/classic-space-mission/assets/classic_space_mission.gif" width="134" alt="1979复古经典太空" /></a>
+  <a href="examples/castle-dragon-siege/assets/castle_dragon_siege.mp4"><img src="examples/castle-dragon-siege/assets/castle_dragon_siege.gif" width="134" alt="中世纪城堡剑盾战积木龙" /></a>
 </p>
 
 ## 彻底告别「人类五指」与「Roblox 矩形混血」
@@ -78,13 +78,13 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 ## 四镜定格分镜板一览
 
-| 01 · 周一早八积木闹钟（可灵 · 桌面喜剧） | 02 · 复古宇航员月面任务（海螺 · 经典太空） |
+| 01 · 深夜踩到 2×4 红砖（可灵 · 经典乐高名梗） | 02 · 橙色起件器救场（即梦 · 死锁双薄片） |
 | :---: | :---: |
-| <a href="examples/monday-brick-alarm/"><img src="examples/monday-brick-alarm/assets/alarm_storyboard_sheet.zh.png" width="410" alt="周一积木闹钟分镜" /></a> | <a href="examples/space-crater-mission/"><img src="examples/space-crater-mission/assets/space_storyboard_sheet.zh.png" width="410" alt="月面晶矿任务分镜" /></a> |
-| **03 · 积木城市警官追击（即梦 · 街头追逐）** | **04 · 微缩积木烘焙屋（Runway · 治愈微缩）** |
-| <a href="examples/city-police-chase/"><img src="examples/city-police-chase/assets/chase_storyboard_sheet.zh.png" width="410" alt="城市警官追击分镜" /></a> | <a href="examples/cozy-brick-bakery/"><img src="examples/cozy-brick-bakery/assets/bakery_storyboard_sheet.zh.png" width="410" alt="积木烘焙屋分镜" /></a> |
-| **05 · 工程大师极速叠塔（通义万相 · 拼搭挑战）** | **06 · 城堡骑士战积木龙（Sora · 熔岩石桥）** |
-| <a href="examples/master-builder-tower/"><img src="examples/master-builder-tower/assets/tower_storyboard_sheet.zh.png" width="410" alt="工程大师叠塔分镜" /></a> | <a href="examples/castle-dragon-duel/"><img src="examples/castle-dragon-duel/assets/castle_storyboard_sheet.zh.png" width="410" alt="城堡骑士战积木龙分镜" /></a> |
+| <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.zh.png" width="410" alt="深夜踩2x4红砖分镜" /></a> | <a href="examples/brick-separator-rescue/"><img src="examples/brick-separator-rescue/assets/sep_storyboard_sheet.zh.png" width="410" alt="橙色起件器救场分镜" /></a> |
+| **03 · 乐高定格做饭 ASMR（Runway · 1×1颗粒拉面）** | **04 · 拼完多出一块神秘积木（通义万相 · 说明书拼装）** |
+| <a href="examples/brick-ramen-cooking/"><img src="examples/brick-ramen-cooking/assets/ramen_storyboard_sheet.zh.png" width="410" alt="乐高定格做饭ASMR分镜" /></a> | <a href="examples/leftover-piece-panic/"><img src="examples/leftover-piece-panic/assets/extra_storyboard_sheet.zh.png" width="410" alt="拼完多出一块神秘积木分镜" /></a> |
+| **05 · 1979 复古经典太空（海螺 · 现场拼飞船起飞）** | **06 · 中世纪城堡剑盾战积木龙（Sora · 投石机暴击）** |
+| <a href="examples/classic-space-mission/"><img src="examples/classic-space-mission/assets/space_storyboard_sheet.zh.png" width="410" alt="1979复古经典太空分镜" /></a> | <a href="examples/castle-dragon-siege/"><img src="examples/castle-dragon-siege/assets/castle_storyboard_sheet.zh.png" width="410" alt="中世纪城堡骑士战积木龙分镜" /></a> |
 
 <a name="工作流与快速上手"></a>
 

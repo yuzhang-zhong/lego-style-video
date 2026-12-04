@@ -6,7 +6,7 @@ description: |
   中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、竖屏剧情分镜、角色一致性、C型夹爪手、凸粒底板、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # LEGO Style Video Skill
@@ -42,7 +42,7 @@ Generic "LEGO video" prompts drift easily into **Roblox R6 rectangular box bodie
 2. **Storyboard · 黄金分镜**: turn a 15s (4-shot) or 30s (8-shot) 9:16 story into a 0–3.5s hook, escalation beats, concise comic bubbles (`<= 4` words), and a payoff or seamless loop (`references/short-video-beats-and-audio.md`).
 3. **Prompt-Compile · 提示词编译**: compile acting-first positive/negative prompts (`Beat Intent -> Gaze -> C-Claw Clip -> Minifig DNA -> Single Action -> Brickfilm Guard`) for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, or Runway (`scripts/shot_compiler.mjs`).
 4. **Rescue · 翻车救场**: audit prompts, episode specs, and rendered avatar crops with the **10-gate linter** (`scripts/drift_check.mjs`) to catch human fingers, Roblox box-body fusion, Minecraft voxel drift, rubbery limbs, embossed brand leaks, and lifeless stares.
-5. **Remix · 爆款积木模板二创**: adapt one of six classic brickfilm templates (`monday-brick-alarm`, `space-crater-mission`, `city-police-chase`, `cozy-brick-bakery`, `master-builder-tower`, `castle-dragon-duel`).
+5. **Remix · 爆款积木模板二创**: adapt one of six authentic AFOL / LEGO community brickfilm templates (`stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`, `leftover-piece-panic`, `classic-space-mission`, `castle-dragon-siege`).
 6. **Render & Package · 本地3D定格直出**: render 3D turnaround sheets, Cast Acting Sheets, `256×256` avatar crops, 9:16 storyboards, and playable `.gif` / `.mp4` brickfilm animatics with synthesized ABS brick-click audio (`scripts/render_preview.mjs`).
 
 ## End-to-End Direct Brickfilm Workflow / 本地直出成片工作流
@@ -59,10 +59,10 @@ node scripts/minifig_spec.mjs --cast "city-commuter:Mo:classic-minifig:sleepy,cl
 ### Step 2: Author an Acting-Driven Brickfilm Spec (`episode.json`)
 
 Copy or adapt `templates/custom_story_spec.json`:
-- **`backdrop`**: `subway_car` | `bedroom` | `city_street` | `space_crater` | `bakery` | `construction_site` | `castle_bridge` | `studio`.
-- **`cast[]`**: `visualDNA` (`archetype`, `rig`: `classic-minifig` | `short-legs` | `brick-built-mech`, `face`, `theme3d`: `smiley` | `builder` | `spaceman` | `commuter` | `chef` | `officer` | `robber` | `knight` | `firefighter` | `zombie` | `city-hero`) + `performanceDNA`.
+- **`backdrop`**: `build_table` | `bedroom` | `space_crater` | `kitchen` | `castle_bridge` | `studio`.
+- **`cast[]`**: `visualDNA` (`archetype`, `rig`: `classic-minifig` | `short-legs` | `brick-built-mech`, `face`, `theme3d`: `smiley` | `builder` | `spaceman` | `pajama` | `commuter` | `chef` | `officer` | `robber` | `knight` | `firefighter` | `zombie`) + `performanceDNA`.
 - **`stageTargets[]` & `shots[]`**: declare `beatIntent`, `audienceRead`, `actingAnchor`, `performance.gazeTarget`, `performance.eyebrows`, and camera-facing C-claw `interaction` (`clip` | `hold` | `present` | `point` | `snap` | `slam` | `tap` | `drop` | `receive`).
-- **`handPropL` / `handPropR`**: `mug` | `wrench` | `sword` | `flashlight` | `megaphone` | `croissant` | `crystal` | `flag` | `brick_2x2`.
+- **`handPropL` / `handPropR`**: `mug` | `wrench` | `separator` | `cleaver` | `sword` | `shield` | `brick_2x2` | `brick_1x2_cyan` | `brick_duck` | `crystal` | `flag` | `flashlight` | `megaphone` | `croissant`.
 - **`sfxCue`**: `snap` | `click` | `clatter` | `boing` | `chime` | `siren` | `drop` | `win`.
 
 ### Step 3: Compile Prompts & Run All 10 Gates (`shot_compiler.mjs` + `drift_check.mjs`)

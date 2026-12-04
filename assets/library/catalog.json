@@ -1,6 +1,6 @@
 {
   "name": "lego-style-video",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minifigs": [
     { "id": "smiley", "file": "assets/library/minifigs/minifig_smiley.png", "archetype": "classic-smiley", "labelEn": "Classic Smiley", "labelZh": "经典红蓝黄人仔" },
     { "id": "builder", "file": "assets/library/minifigs/minifig_builder.png", "archetype": "classic-builder", "labelEn": "City Builder", "labelZh": "城市工程建筑师" },
