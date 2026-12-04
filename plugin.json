@@ -17,19 +17,23 @@
     "copilot-skill",
     "codex-skill",
     "cursor-skill",
+    "gemini-cli",
     "lego",
     "brickfilm",
     "minifigure",
     "stop-motion",
+    "afol",
     "ai-video",
     "video-generation",
     "short-video",
     "storyboard",
     "kling",
     "seedance",
+    "jimeng",
     "hailuo",
     "wan",
     "sora",
-    "runway"
+    "runway",
+    "veo"
   ]
 }

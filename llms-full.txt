@@ -1,31 +1,43 @@
 # LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.1.0)
 
-## 1. Why This Repository Exists
-AI video generators (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway) routinely blend "LEGO character" prompts with **Roblox R6 rectangular box bodies**, **human five-finger hands**, or **Minecraft pixel voxels**, flattening the iconic trapezoidal minifigure torso, omitting the hollow top head stud and C-shaped claw hands, and removing 3D raised baseplate studs.
+## 1. Problem Statement & Differentiation
+General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway, Veo) frequently drift when given vague "LEGO animation" prompts:
+- Sprouting **five human fingers and 3D noses**
+- Blending into **Roblox R6 `2×2×1` flat box torsos, fingerless block hands, and smooth studless floors**
+- Collapsing into **Minecraft sharp voxel cubes**
+- Generating **rubbery soft-body limbs** instead of crisp `12fps` stop-motion rigid ABS hinges
+- Embossing garbled official **LEGO wordmarks** on circular studs
 
-`lego-style-video` solves this with:
-1. **Deterministic Minifigure DNA (`scripts/minifig_spec.mjs`)**: Two-layer `Visual DNA` + `Performance DNA`, 10 unbranded minifigure archetypes (`classic-smiley`, `classic-builder`, `retro-spaceman`, `city-commuter`, `brick-chef`, `city-officer`, `street-skater`, `castle-knight`, `fire-rescue`, `brick-zombie`), 3 brick rigs (`classic-minifig`, `short-legs`, `brick-built-mech`), 4 glossy ABS shaders, 4 brick-built companions, and shared Cast Acting Reference Sheet prompts.
-2. **Offline 3D Brickfilm Engine (`scripts/render_preview.mjs`)**: Pure Node.js 18+ SDF raymarcher (zero npm dependencies, zero Blender, zero API keys) rendering authentic trapezoidal torsos, hollow top head studs, angled curved arms with 3D C-shaped claws, T-hip dividers with toe steps, 3D raised circular baseplate studs, 2D pupil-tracked pad-printed faces, and synthesized ABS brick-click WAV audio.
-3. **Acting-First Prompt Compiler (`scripts/shot_compiler.mjs`)**: Places `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifigure DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` in priority order for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway.
-4. **10-Gate Anti-Drift & Readability Linter (`scripts/drift_check.mjs`)**: Reports separate **Geometry & Brand (Gates 1–8)** and **Acting & Readability (Gates 9–10)** verdicts, including `64×64` PNG crop contrast verification via `--assets-dir`.
+`lego-style-video` prevents all five failure modes through deterministic CLI tooling and an offline 3D brickfilm raymarcher with zero npm dependencies and zero API keys.
 
-## 2. CLI Reference
+## 2. Architecture & Modules
+1. **`scripts/minifig_spec.mjs`**: Two-layer Minifigure DNA (`Visual DNA` + `Performance DNA`), 10 unbranded minifigure archetypes (`classic-smiley`, `classic-builder`, `retro-spaceman`, `city-commuter`, `brick-chef`, `city-officer`, `street-skater`, `castle-knight`, `fire-rescue`, `brick-zombie`), 3 rigs (`classic-minifig`, `short-legs`, `brick-built-mech`), 4 ABS shaders (`glossy-abs`, `stopmotion-studio`, `trans-neon-brick`, `vintage-matte`), 4 brick-built companions (`brick-dragon`, `brick-dog`, `brick-cat`, `micro-drone`), and shared **Cast Acting Sheet** prompts. Supports 10 languages (`en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`) plus `zh-en`.
+2. **`scripts/render_preview.mjs`**: Pure Node.js 18+ SDF 3D engine rendering:
+   - Exact minifigure geometry: trapezoidal torso (`sdTrapezoidTorso`), cylindrical glossy ABS head + recessed unbranded hollow top stud, curved arms + cylindrical wrist pegs + 3D C-shaped claw hands (`sdMinifigCClaw`), T-hip pelvis divider + dual hinged legs with front toe steps (`y = -0.860` sole contact with oriented foot-zone stud occlusion), pitch-compensated `3.18mm` C-claw props (`mug`, `wrench`, `separator`, `cleaver`, `sword`, `shield`, `brick_2x2`, `brick_1x2_cyan`, `brick_duck`, `crystal`, `flag`, `flashlight`, `megaphone`, `croissant`).
+   - Studio rendering pipeline: analytical overhead/side studio softbox reflection IBL, dual-lobe ABS clearcoat specular, colored baseplate bounce GI, 2-tap crease AO, soft shadows, exposure-calibrated ACES filmic tone mapping, edge-aware adaptive SSAA, smooth anti-aliased 2D pad-printed decals with `gazeTarget` pupil tracking and asymmetrical eyebrows, and 50mm f/2.8 macro depth-of-field bokeh.
+   - Synthesized PCM WAV brick-click audio (`snap`, `click`, `clatter`, `boing`, `chime`, `drop`, `win`).
+3. **`scripts/shot_compiler.mjs`**: Acting-first prompt compiler ordering `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifig DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` across `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway.
+4. **`scripts/drift_check.mjs`**: 10-gate Unicode-safe linter reporting separate **Geometry & Brand Gates (1–8)** and **Acting & Readability Gates (9–10)**, including `64×64` PNG avatar crop contrast checks via `--assets-dir`.
+
+## 3. Built-In AFOL / LEGO Community Brickfilm Examples (7 Packages)
+1. `examples/stepping-on-a-brick/` — Midnight bedroom walk onto a lone glowing `2×4` red brick
+2. `examples/brick-separator-rescue/` — Bright Orange Brick Separator rescuing two impossibly stuck `2×4` plates
+3. `examples/brick-ramen-cooking/` — Stop-motion brick food ASMR (chopping orange brick carrot into `1×1` studs & cooking brick ramen)
+4. `examples/leftover-piece-panic/` — Speed-building a red brick sports car from an instruction booklet only to find one leftover cyan `1×2` brick
+5. `examples/classic-space-mission/` — 1979 Classic Space lunar crater speed-build of a blue-and-gray delta-wing spaceship (`Trans-Yellow` canopy, `Trans-Orange` flame cones)
+6. `examples/castle-dragon-siege/` — Red-plumed Castle Knight wielding broadsword & heraldic shield + catapult boulder vs. brick-built Green Castle Dragon over lava studs
+7. `examples/missing-last-piece-ab/` — Controlled AFOL workbench A/B acting study (Master Bob + Classic Smiley competing for the last cyan `2×2` nose brick, which Smiley clips onto a classic 6-brick yellow duck)
+
+## 4. CLI Quick Reference & Verification
 ```bash
-node scripts/minifig_spec.mjs --archetype classic-builder --name Bricky --lang zh-en
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.1.0
+npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
 node scripts/render_preview.mjs --spec templates/custom_story_spec.json --out-dir out/brick-demo --force
 node scripts/shot_compiler.mjs --spec templates/custom_story_spec.json --engine local3d --lang en
 node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-dir out/brick-demo --engine local3d
+npm run validate && npm run test:discovery && npm test
 ```
 
-## 3. Built-In AFOL / LEGO Community Brickfilm Examples
-- `examples/stepping-on-a-brick/` — Midnight bedroom walk onto a lone 2×4 red brick
-- `examples/brick-separator-rescue/` — Bright Orange Brick Separator rescuing two impossibly stuck 2×4 plates
-- `examples/brick-ramen-cooking/` — Stop-motion brick food ASMR (chopping 1×1 orange carrot studs & cooking brick ramen)
-- `examples/leftover-piece-panic/` — Speed-building a brick sports car only to discover one leftover cyan 1×2 brick
-- `examples/classic-space-mission/` — 1979 Classic Space lunar crater speed-build & trans-orange spaceship liftoff
-- `examples/castle-dragon-siege/` — Sword-and-shield Castle Knight & catapult boulder vs. brick-built Green Dragon
-- `examples/missing-last-piece-ab/` — Controlled AFOL workbench A/B acting study (geometry-only baseline vs. pupil-tracked instant acting)
-
-## 4. Trademark & Platform Boundaries
-- Independent open-source MIT Skill; unaffiliated with the LEGO Group. Stud tops remain smoothly unbranded and chest badges use original geometry.
-- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; full board composition, GIF, and H.264 MP4 export use `scripts/compose_boards.ps1` (Windows PowerShell `System.Drawing` + `ffmpeg`).
+## 5. Trademark & Platform Boundaries
+- Independent MIT-licensed open-source project; unaffiliated with and not endorsed by the LEGO Group. All stud tops and chest emblems are strictly unbranded original geometry.
+- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; full board composition and GIF/MP4 export use Windows PowerShell `System.Drawing` + `ffmpeg`.

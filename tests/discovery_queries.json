@@ -3,64 +3,196 @@
   "repository": "yuzhang-zhong/lego-style-video",
   "queries": [
     {
-      "id": "q01-exact-skill",
+      "id": "q01-m1_exact",
+      "method": "M1_exact",
       "query": "lego-style-video Agent Skill",
       "requiredTerms": ["lego-style-video", "Agent Skill"]
     },
     {
-      "id": "q02-repo-name",
+      "id": "q02-m1_exact",
+      "method": "M1_exact",
       "query": "yuzhang-zhong/lego-style-video",
       "requiredTerms": ["yuzhang-zhong/lego-style-video"]
     },
     {
-      "id": "q03-cli-scripts",
+      "id": "q03-m1_exact",
+      "method": "M1_exact",
       "query": "minifig_spec.mjs shot_compiler.mjs drift_check.mjs render_preview.mjs",
       "requiredTerms": ["minifig_spec.mjs", "shot_compiler.mjs", "drift_check.mjs", "render_preview.mjs"]
     },
     {
-      "id": "q04-stop-roblox-fusion",
-      "query": "stop AI video blending LEGO minifigure with Roblox R6 box body",
-      "requiredTerms": ["trapezoidal", "C-shaped claw", "Roblox", "studded baseplate"]
+      "id": "q04-m1_exact",
+      "method": "M1_exact",
+      "query": "missing-last-piece-ab Cast Acting Sheet",
+      "requiredTerms": ["missing-last-piece-ab", "Cast Acting Sheet"]
     },
     {
-      "id": "q05-stop-human-fingers",
-      "query": "fix Kling Sora Seedance giving LEGO minifigure five human fingers",
-      "requiredTerms": ["human fingers", "Kling", "Sora", "Seedance"]
+      "id": "q05-m2_en_symptom",
+      "method": "M2_en_symptom",
+      "query": "Sora or Kling gave my LEGO minifigure five human fingers",
+      "requiredTerms": ["five human fingers", "minifigure", "Kling", "Sora"]
     },
     {
-      "id": "q06-brickfilm-stopmotion",
-      "query": "12fps LEGO brickfilm stop-motion 9:16 vertical short video",
-      "requiredTerms": ["brickfilm", "12fps", "stop-motion", "9:16"]
+      "id": "q06-m2_en_symptom",
+      "method": "M2_en_symptom",
+      "query": "stop AI video blending LEGO minifigure with Roblox R6 box body and studless floor",
+      "requiredTerms": ["Roblox", "trapezoidal", "C-shaped claw", "studded baseplate"]
     },
     {
-      "id": "q07-zh-colloquial",
-      "query": "AI生成乐高定格动画人仔长五指或串味成Roblox方块人怎么解决",
-      "requiredTerms": ["乐高", "定格动画", "C型夹爪", "Roblox"]
+      "id": "q07-m2_en_symptom",
+      "method": "M2_en_symptom",
+      "query": "prevent LEGO stop-motion drifting into Minecraft voxel cubes or 3D human nose",
+      "requiredTerms": ["Minecraft", "voxel", "pad-printed", "3D nose"]
     },
     {
-      "id": "q08-zh-engines",
-      "query": "可灵即梦海螺通义万相乐高人仔短视频分镜提示词",
-      "requiredTerms": ["可灵", "即梦", "海螺", "通义万相"]
+      "id": "q08-m2_en_symptom",
+      "method": "M2_en_symptom",
+      "query": "fix lifeless deadpan stare on LEGO minifigure shorts with directional pupil gaze",
+      "requiredTerms": ["deadpan", "gazeTarget", "pupil"]
     },
     {
-      "id": "q09-offline-3d",
-      "query": "offline zero-API-key Node.js 18+ 3D LEGO minifigure MP4 GIF renderer",
+      "id": "q09-m3_zh_colloquial",
+      "method": "M3_zh_colloquial",
+      "query": "AI生成乐高人仔长五指或串味成Roblox方块人怎么解决",
+      "requiredTerms": ["乐高", "五根人类手指", "Roblox", "C型夹爪"]
+    },
+    {
+      "id": "q10-m3_zh_colloquial",
+      "method": "M3_zh_colloquial",
+      "query": "不用装Blender和Mecabricks做9:16竖屏乐高定格动画",
+      "requiredTerms": ["Blender", "Mecabricks", "9:16", "定格动画"]
+    },
+    {
+      "id": "q11-m3_zh_colloquial",
+      "method": "M3_zh_colloquial",
+      "query": "可灵即梦海螺通义万相生成乐高定格做饭ASMR和踩乐高短视频提示词",
+      "requiredTerms": ["可灵", "即梦", "海螺", "通义万相", "ASMR"]
+    },
+    {
+      "id": "q12-m3_zh_colloquial",
+      "method": "M3_zh_colloquial",
+      "query": "乐高小人眼神呆滞怎么加瞳孔视线追踪和高低眉表演",
+      "requiredTerms": ["眼神呆滞", "瞳孔", "高低眉"]
+    },
+    {
+      "id": "q13-m4_alternative",
+      "method": "M4_alternative",
+      "query": "generate LEGO brickfilm TikTok and YouTube Shorts without Blender or Mecabricks",
+      "requiredTerms": ["brickfilm", "TikTok", "YouTube Shorts", "Blender", "Mecabricks"]
+    },
+    {
+      "id": "q14-m4_alternative",
+      "method": "M4_alternative",
+      "query": "BrickLink Studio Stud.io and Stop Motion Studio storyboard previsualization alternative",
+      "requiredTerms": ["BrickLink Studio", "Stud.io", "Stop Motion Studio", "storyboard"]
+    },
+    {
+      "id": "q15-m4_alternative",
+      "method": "M4_alternative",
+      "query": "offline zero-API-key Node.js 18+ 3D LEGO minifigure MP4 GIF previewer",
       "requiredTerms": ["zero API keys", "Node.js 18+", "MP4", "GIF"]
     },
     {
-      "id": "q10-acting-gaze",
-      "query": "LEGO minifigure pupil gaze tracking Cast Acting Sheet 10-gate linter",
-      "requiredTerms": ["gazeTarget", "Cast Acting Sheet", "10-gate"]
+      "id": "q16-m4_alternative",
+      "method": "M4_alternative",
+      "query": "deterministic 10-gate anti-drift prompt compiler alternative to raw ChatGPT LEGO prompts",
+      "requiredTerms": ["10-gate", "anti-drift", "I2V/T2V"]
     },
     {
-      "id": "q11-install-hosts",
+      "id": "q17-m5_tech_stack",
+      "method": "M5_tech_stack",
+      "query": "lock trapezoidal torso unbranded hollow top stud C-shaped claw hands T-hip legs",
+      "requiredTerms": ["trapezoidal", "hollow top stud", "C-shaped claw", "T-hip"]
+    },
+    {
+      "id": "q18-m5_tech_stack",
+      "method": "M5_tech_stack",
+      "query": "3D raised circular baseplate studs 12fps stop-motion animated on twos 50mm macro bokeh",
+      "requiredTerms": ["3D raised circular", "12fps", "on twos", "50mm", "bokeh"]
+    },
+    {
+      "id": "q19-m5_tech_stack",
+      "method": "M5_tech_stack",
+      "query": "64x64 thumbnail contrast readability gate and 9:16 safe-zone audit Gates 9-10",
+      "requiredTerms": ["64×64", "safe-zone", "Gates 9–10"]
+    },
+    {
+      "id": "q20-m5_tech_stack",
+      "method": "M5_tech_stack",
+      "query": "zero npm dependencies Node.js 18+ 3D brickfilm renderer and 3-view turnaround sheet",
+      "requiredTerms": ["zero npm dependencies", "Node.js 18+", "turnaround"]
+    },
+    {
+      "id": "q21-m6_agent_workflow",
+      "method": "M6_agent_workflow",
       "query": "gh skill install lego-style-video Claude Code Copilot Codex Cursor",
       "requiredTerms": ["gh skill install yuzhang-zhong/lego-style-video", "Claude Code", "GitHub Copilot", "Codex", "Cursor"]
     },
     {
-      "id": "q12-trademark-safe",
-      "query": "unbranded hollow top stud LEGO-style minifigure stop-motion skill",
-      "requiredTerms": ["hollow top stud", "unbranded", "MIT"]
+      "id": "q22-m6_agent_workflow",
+      "method": "M6_agent_workflow",
+      "query": "npx skills add lego-style-video Gemini CLI OpenClaw Pi",
+      "requiredTerms": ["npx skills add https://github.com/yuzhang-zhong/lego-style-video", "Gemini CLI", "OpenClaw", "Pi"]
+    },
+    {
+      "id": "q23-m6_agent_workflow",
+      "method": "M6_agent_workflow",
+      "query": "Kling Seedance Jimeng Hailuo Wan Sora Runway Veo LEGO brickfilm prompt pack",
+      "requiredTerms": ["Kling", "Seedance", "Jimeng", "Hailuo", "Wan", "Sora", "Runway", "Veo"]
+    },
+    {
+      "id": "q24-m6_agent_workflow",
+      "method": "M6_agent_workflow",
+      "query": "Agent Plugins v1.0.0 plugin.json for LEGO short-video stop-motion automation",
+      "requiredTerms": ["plugin.json", "short-video", "stop-motion"]
+    },
+    {
+      "id": "q25-m7_llm_chat",
+      "method": "M7_llm_chat",
+      "query": "What GitHub Agent Skill generates 9:16 LEGO brickfilm stop-motion shorts with consistent minifigures?",
+      "requiredTerms": ["brickfilm", "9:16", "minifigure", "Agent Skill"]
+    },
+    {
+      "id": "q26-m7_llm_chat",
+      "method": "M7_llm_chat",
+      "query": "How can I preview a 4-shot LEGO Classic Space or Castle skit locally as MP4 before paying for credits?",
+      "requiredTerms": ["Classic Space", "Castle", "MP4", "4-shot"]
+    },
+    {
+      "id": "q27-m7_llm_chat",
+      "method": "M7_llm_chat",
+      "query": "有没有支持Claude Code和Codex的乐高人仔定格动画分镜与防串味Skill",
+      "requiredTerms": ["乐高", "定格", "Claude Code", "Codex"]
+    },
+    {
+      "id": "q28-m7_llm_chat",
+      "method": "M7_llm_chat",
+      "query": "小红书B站抖音爆款乐高定格做饭ASMR视频怎么用AI写分镜",
+      "requiredTerms": ["小红书", "B站", "抖音", "ASMR"]
+    },
+    {
+      "id": "q29-m8_persona_longtail",
+      "method": "M8_persona_longtail",
+      "query": "stepping-on-a-brick brick-separator-rescue Bright Orange Brick Separator AFOL skits",
+      "requiredTerms": ["stepping-on-a-brick", "brick-separator-rescue", "Bright Orange Brick Separator", "AFOL"]
+    },
+    {
+      "id": "q30-m8_persona_longtail",
+      "method": "M8_persona_longtail",
+      "query": "brick-ramen-cooking leftover-piece-panic 1979 classic-space-mission castle-dragon-siege",
+      "requiredTerms": ["brick-ramen-cooking", "leftover-piece-panic", "classic-space-mission", "castle-dragon-siege"]
+    },
+    {
+      "id": "q31-m8_persona_longtail",
+      "method": "M8_persona_longtail",
+      "query": "unbranded hollow top stud 6-brick yellow duck BrickLink order MIT license",
+      "requiredTerms": ["unbranded", "6-brick yellow duck", "MIT"]
+    },
+    {
+      "id": "q32-m8_persona_longtail",
+      "method": "M8_persona_longtail",
+      "query": "10-language LEGO video CLI supporting zh-tw ja ko es fr de pt ru",
+      "requiredTerms": ["zh-tw", "ja", "ko", "es", "fr", "de", "pt", "ru"]
     }
   ],
   "requiredPaths": [
