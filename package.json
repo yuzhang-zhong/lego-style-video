@@ -1,0 +1,58 @@
+{
+  "name": "lego-style-video",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.",
+  "homepage": "https://github.com/yuzhang-zhong/lego-style-video#install-as-an-agent-skill",
+  "license": "MIT",
+  "repository": "github:yuzhang-zhong/lego-style-video",
+  "keywords": [
+    "agent-skill",
+    "agent-skills",
+    "codex-skill",
+    "copilot-skill",
+    "claude-skill",
+    "cursor-skill",
+    "gemini-cli",
+    "lego",
+    "brickfilm",
+    "minifigure",
+    "stop-motion",
+    "brick-animation",
+    "ai-video",
+    "video-generation",
+    "image-to-video",
+    "text-to-video",
+    "vertical-video",
+    "short-video",
+    "kling",
+    "seedance",
+    "jimeng",
+    "hailuo",
+    "wan",
+    "sora",
+    "runway",
+    "anti-drift",
+    "prompt-compiler",
+    "9-16-vertical",
+    "youtube-shorts",
+    "tiktok"
+  ],
+  "scripts": {
+    "minifig": "node scripts/minifig_spec.mjs",
+    "compile": "node scripts/shot_compiler.mjs",
+    "check": "node scripts/drift_check.mjs",
+    "render": "node scripts/render_preview.mjs",
+    "sync:skill": "node scripts/sync_skill_bundle.mjs",
+    "test:discovery": "node scripts/discovery_audit.mjs",
+    "test:discovery:remote": "node scripts/discovery_audit.mjs --remote",
+    "validate": "node scripts/validate_skill.mjs",
+    "test": "node --test tests/run_tests.mjs"
+  },
+  "pi": {
+    "skills": [
+      "./skills/lego-style-video"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+# LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.0.0)
+
+## 1. Why This Repository Exists
+AI video generators (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway) routinely blend "LEGO character" prompts with **Roblox R6 rectangular box bodies**, **human five-finger hands**, or **Minecraft pixel voxels**, flattening the iconic trapezoidal minifigure torso, omitting the hollow top head stud and C-shaped claw hands, and removing 3D raised baseplate studs.
+
+`lego-style-video` solves this with:
+1. **Deterministic Minifigure DNA (`scripts/minifig_spec.mjs`)**: Two-layer `Visual DNA` + `Performance DNA`, 10 unbranded minifigure archetypes (`classic-smiley`, `classic-builder`, `retro-spaceman`, `city-commuter`, `brick-chef`, `city-officer`, `street-skater`, `castle-knight`, `fire-rescue`, `brick-zombie`), 3 brick rigs (`classic-minifig`, `short-legs`, `brick-built-mech`), 4 glossy ABS shaders, 4 brick-built companions, and shared Cast Acting Reference Sheet prompts.
+2. **Offline 3D Brickfilm Engine (`scripts/render_preview.mjs`)**: Pure Node.js 18+ SDF raymarcher (zero npm dependencies, zero Blender, zero API keys) rendering authentic trapezoidal torsos, hollow top head studs, angled curved arms with 3D C-shaped claws, T-hip dividers with toe steps, 3D raised circular baseplate studs, 2D pupil-tracked pad-printed faces, and synthesized ABS brick-click WAV audio.
+3. **Acting-First Prompt Compiler (`scripts/shot_compiler.mjs`)**: Places `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifigure DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` in priority order for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway.
+4. **10-Gate Anti-Drift & Readability Linter (`scripts/drift_check.mjs`)**: Reports separate **Geometry & Brand (Gates 1–8)** and **Acting & Readability (Gates 9–10)** verdicts, including `64×64` PNG crop contrast verification via `--assets-dir`.
+
+## 2. CLI Reference
+```bash
+node scripts/minifig_spec.mjs --archetype classic-builder --name Bricky --lang zh-en
+node scripts/render_preview.mjs --spec templates/custom_story_spec.json --out-dir out/brick-demo --force
+node scripts/shot_compiler.mjs --spec templates/custom_story_spec.json --engine local3d --lang en
+node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-dir out/brick-demo --engine local3d
+```
+
+## 3. Built-In Brickfilm Examples
+- `examples/monday-brick-alarm/` — Bedroom brick desk & twin-bell alarm clock meltdown
+- `examples/space-crater-mission/` — Retro Spaceman lunar crater baseplate & trans-blue crystal discovery
+- `examples/city-police-chase/` — Brick City road plate & studded sidewalk street chase
+- `examples/cozy-brick-bakery/` — Miniature brick bakery counter, croissant clip & gold stud coins
+- `examples/master-builder-tower/` — Speed-stacking colorful interlocking bricks on a green studded baseplate
+- `examples/castle-dragon-duel/` — Castle Knight on a studded stone bridge over lava studs vs. brick-built dragon
+- `examples/subway-acting-versus-baseline/` — Controlled A/B study comparing geometry-only baseline vs. instant-acting gaze-tracked performance
+
+## 4. Trademark & Platform Boundaries
+- Independent open-source MIT Skill; unaffiliated with the LEGO Group. Stud tops remain smoothly unbranded and chest badges use original geometry.
+- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; full board composition, GIF, and H.264 MP4 export use `scripts/compose_boards.ps1` (Windows PowerShell `System.Drawing` + `ffmpeg`).

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "lego-style-video",
+  "owner": {
+    "name": "yuzhang-zhong",
+    "url": "https://github.com/yuzhang-zhong"
+  },
+  "description": "Install LEGO Style Video Skill as a Claude plugin.",
+  "plugins": [
+    {
+      "name": "lego-style-video",
+      "source": "./",
+      "description": "LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.",
+      "homepage": "https://github.com/yuzhang-zhong/lego-style-video",
+      "repository": "https://github.com/yuzhang-zhong/lego-style-video",
+      "license": "MIT",
+      "keywords": ["lego", "brickfilm", "minifigure", "stop-motion", "ai-video", "video-generation", "short-video", "storyboard"]
+    }
+  ]
+}

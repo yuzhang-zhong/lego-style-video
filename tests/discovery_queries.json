@@ -1,0 +1,75 @@
+{
+  "expectedSkill": "lego-style-video",
+  "repository": "yuzhang-zhong/lego-style-video",
+  "queries": [
+    {
+      "id": "q01-exact-skill",
+      "query": "lego-style-video Agent Skill",
+      "requiredTerms": ["lego-style-video", "Agent Skill"]
+    },
+    {
+      "id": "q02-repo-name",
+      "query": "yuzhang-zhong/lego-style-video",
+      "requiredTerms": ["yuzhang-zhong/lego-style-video"]
+    },
+    {
+      "id": "q03-cli-scripts",
+      "query": "minifig_spec.mjs shot_compiler.mjs drift_check.mjs render_preview.mjs",
+      "requiredTerms": ["minifig_spec.mjs", "shot_compiler.mjs", "drift_check.mjs", "render_preview.mjs"]
+    },
+    {
+      "id": "q04-stop-roblox-fusion",
+      "query": "stop AI video blending LEGO minifigure with Roblox R6 box body",
+      "requiredTerms": ["trapezoidal", "C-shaped claw", "Roblox", "studded baseplate"]
+    },
+    {
+      "id": "q05-stop-human-fingers",
+      "query": "fix Kling Sora Seedance giving LEGO minifigure five human fingers",
+      "requiredTerms": ["human fingers", "Kling", "Sora", "Seedance"]
+    },
+    {
+      "id": "q06-brickfilm-stopmotion",
+      "query": "12fps LEGO brickfilm stop-motion 9:16 vertical short video",
+      "requiredTerms": ["brickfilm", "12fps", "stop-motion", "9:16"]
+    },
+    {
+      "id": "q07-zh-colloquial",
+      "query": "AI生成乐高定格动画人仔长五指或串味成Roblox方块人怎么解决",
+      "requiredTerms": ["乐高", "定格动画", "C型夹爪", "Roblox"]
+    },
+    {
+      "id": "q08-zh-engines",
+      "query": "可灵即梦海螺通义万相乐高人仔短视频分镜提示词",
+      "requiredTerms": ["可灵", "即梦", "海螺", "通义万相"]
+    },
+    {
+      "id": "q09-offline-3d",
+      "query": "offline zero-API-key Node.js 18+ 3D LEGO minifigure MP4 GIF renderer",
+      "requiredTerms": ["zero API keys", "Node.js 18+", "MP4", "GIF"]
+    },
+    {
+      "id": "q10-acting-gaze",
+      "query": "LEGO minifigure pupil gaze tracking Cast Acting Sheet 10-gate linter",
+      "requiredTerms": ["gazeTarget", "Cast Acting Sheet", "10-gate"]
+    },
+    {
+      "id": "q11-install-hosts",
+      "query": "gh skill install lego-style-video Claude Code Copilot Codex Cursor",
+      "requiredTerms": ["gh skill install yuzhang-zhong/lego-style-video", "Claude Code", "GitHub Copilot", "Codex", "Cursor"]
+    },
+    {
+      "id": "q12-trademark-safe",
+      "query": "unbranded hollow top stud LEGO-style minifigure stop-motion skill",
+      "requiredTerms": ["hollow top stud", "unbranded", "MIT"]
+    }
+  ],
+  "requiredPaths": [
+    "skills/lego-style-video/SKILL.md",
+    "skills/lego-style-video/scripts/render_preview.mjs",
+    "skills/lego-style-video/templates/custom_story_spec.json"
+  ],
+  "requiredInstallCommands": [
+    "gh skill install yuzhang-zhong/lego-style-video lego-style-video",
+    "npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video"
+  ]
+}
