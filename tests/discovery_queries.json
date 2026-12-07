@@ -155,8 +155,8 @@
     {
       "id": "q26-m7_llm_chat",
       "method": "M7_llm_chat",
-      "query": "How can I preview a 4-shot LEGO Classic Space or Castle skit locally as MP4 before paying for credits?",
-      "requiredTerms": ["Classic Space", "Castle", "MP4", "4-shot"]
+      "query": "How can I preview a 6-shot shot-reverse-shot LEGO pet skit or rainy bokeh short locally as MP4 before paying for credits?",
+      "requiredTerms": ["shot-reverse-shot", "rainy", "MP4", "6-shot"]
     },
     {
       "id": "q27-m7_llm_chat",
@@ -179,8 +179,8 @@
     {
       "id": "q30-m8_persona_longtail",
       "method": "M8_persona_longtail",
-      "query": "brick-ramen-cooking leftover-piece-panic 1979 classic-space-mission castle-dragon-siege",
-      "requiredTerms": ["brick-ramen-cooking", "leftover-piece-panic", "classic-space-mission", "castle-dragon-siege"]
+      "query": "dont-push-cat rainy-night-umbrella moon-flower-astronaut brick-ramen-cooking",
+      "requiredTerms": ["dont-push-cat", "rainy-night-umbrella", "moon-flower-astronaut", "brick-ramen-cooking"]
     },
     {
       "id": "q31-m8_persona_longtail",

@@ -329,6 +329,17 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
       eCol = mixColor(eCol, ink, pupM);
       col = mixColor(col, eCol, outM);
     }
+  } else if (expression === "suspicious") {
+    const elx = lx - gx * 0.036;
+    const eey = ey - gy * 0.010;
+    const rEye = Math.hypot(elx / 0.046, eey / 0.044);
+    const eyeM = smoothstep(1.12, 0.88, rEye) * smoothstep(0.026, 0.008, ey);
+    if (eyeM > 0) {
+      const hlM = smoothstep(1.15, 0.80, Math.hypot((elx + 0.014) / 0.015, (eey - 0.006) / 0.015));
+      col = mixColor(col, mixColor(ink, white, hlM), eyeM);
+    }
+    const lidM = smoothstep(0.068 + aa, 0.068 - aa, Math.abs(lx)) * smoothstep(0.014 + aa, 0.014 - aa, Math.abs(ey - 0.020));
+    if (lidM > 0) col = mixColor(col, ink, lidM);
   } else {
     const elx = lx - gx * 0.028;
     const eey = ey - gy * 0.018;
@@ -371,7 +382,7 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
     const rY = Math.hypot(u / 0.044, my / 0.050);
     const mMask = smoothstep(1.12, 0.88, rY);
     if (mMask > 0) col = mixColor(col, mixColor(mouthIn, ink, smoothstep(0.66, 0.80, rY)), mMask);
-  } else if (expression === "deadpan" || expression === "dizzy") {
+  } else if (expression === "deadpan" || expression === "dizzy" || expression === "suspicious") {
     const mMask = smoothstep(0.078 + aa, 0.078 - aa, Math.abs(u)) * smoothstep(0.016 + aa, 0.016 - aa, Math.abs(my));
     if (mMask > 0) col = mixColor(col, ink, mMask);
   } else if (expression === "slam" || expression === "smirk") {
@@ -422,6 +433,12 @@ export function getMinifigPreset(theme = "builder") {
   }
   if (theme === "pajama" || theme === "sleepy-afol") {
     return { skin: YELLOW, top: [96, 165, 250], sleeve: [96, 165, 250], hip: [30, 64, 175], pants: [59, 130, 246], accent: [253, 224, 71], hairStyle: "messy", hairColor: [115, 58, 24], hat: null, details: ["pajama_buttons", "moon_badge"] };
+  }
+  if (theme === "teal" || theme === "cat-owner") {
+    return { skin: YELLOW, top: [14, 152, 186], sleeve: [14, 152, 186], hip: [58, 70, 88], pants: [66, 78, 96], accent: [255, 255, 255], hairStyle: "messy", hairColor: [84, 46, 22], hat: null, details: ["hoodie_neat"] };
+  }
+  if (theme === "red-hoodie" || theme === "rain-stranger") {
+    return { skin: YELLOW, top: [204, 38, 44], sleeve: [204, 38, 44], hip: [44, 52, 70], pants: [52, 62, 82], accent: [250, 204, 21], hairStyle: "bob", hairColor: [74, 40, 20], hat: null, details: ["hoodie_neat"] };
   }
   if (theme === "commuter" || theme === "city-commuter") {
     return { skin: YELLOW, top: [244, 114, 182], sleeve: [244, 114, 182], hip: [241, 245, 249], pants: [241, 245, 249], accent: [56, 189, 248], hairStyle: "bob", hairColor: [92, 48, 28], hat: null, details: ["hoodie_neat"] };
@@ -507,17 +524,53 @@ function evalMinifigHeadgearSDF(hit, pHead, pal, driftMode) {
 // ---------- Properly Oriented 3.18mm C-Claw Hand Props (Pitch-Compensated!) ----------
 function evalClawPropSDF(hit, pClawCenter, propType, armPitch = 0) {
   if (!propType) return;
-  if (propType === "mug") {
-    // World-upright classic LEGO coffee mug with handle cleanly clipped inside C-claw!
+  if (propType === "mug" || propType === "heart_mug") {
+    // World-upright classic LEGO coffee mug (red or white with red heart & base band) clipped inside C-claw!
+    const isHeart = propType === "heart_mug";
+    const mCol = isHeart ? [246, 244, 240] : [220, 38, 38];
     const q = rotX(pClawCenter, armPitch * 0.85);
-    hit.add(sdRoundedCylinder(q, 0.034, 0.008, 0.078), [220, 38, 38], 0.12, 8);
+    hit.add(sdRoundedCylinder(q, 0.034, 0.008, 0.078), mCol, 0.12, 8);
     const pm = sub3(q, v3(0, 0.01, 0.135));
     const dBody = Math.max(
       sdRoundedCylinder(pm, 0.095, 0.016, 0.112),
       -sdRoundedCylinder(sub3(pm, v3(0, 0.06, 0)), 0.072, 0.008, 0.075)
     );
-    hit.add(dBody, [220, 38, 38], 0.12, 8);
+    if (dBody < hit.d) {
+      let col = mCol;
+      if (isHeart) {
+        if (Math.abs(pm.y + 0.078) < 0.014) col = [212, 34, 42];
+        if (pm.z > 0.04) {
+          const hx = pm.x / 0.042;
+          const hy = (pm.y + 0.005) / 0.042;
+          if (Math.hypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = [212, 34, 42];
+        }
+      }
+      hit.add(dBody, col, 0.11, 8);
+    }
     hit.add(sdRoundedCylinder(sub3(pm, v3(0, 0.078, 0)), 0.072, 0.005, 0.016), [62, 32, 18], 0.18, 8);
+  } else if (propType === "umbrella") {
+    // Classic Rainy-Night Brick Umbrella (slim black bar clipped in C-claw + warm striped translucent dome!)
+    const qu = rotX(pClawCenter, armPitch * 0.85);
+    hit.add(sdRoundedCylinder(sub3(qu, v3(0, 0.36, 0)), 0.022, 0.005, 0.44), [24, 28, 38], 0.18, 8);
+    const pd = sub3(qu, v3(0, 0.78, 0));
+    const dOuter = sdSphere(v3(pd.x, pd.y * 1.45, pd.z), 0.54);
+    const dInner = sdSphere(v3(pd.x, (pd.y + 0.03) * 1.45, pd.z), 0.50);
+    const dCanopy = Math.max(dOuter, -dInner, -pd.y);
+    if (dCanopy < hit.d) {
+      const ang = Math.atan2(pd.z, pd.x);
+      const wedge = ((Math.floor((ang + Math.PI) / (Math.PI / 3)) % 3) + 3) % 3;
+      const uCol = wedge === 0 ? [245, 158, 11] : wedge === 1 ? [248, 250, 252] : [56, 189, 248];
+      hit.add(dCanopy, uCol, 0.09, 8);
+    }
+    hit.add(sdSphere(sub3(qu, v3(0, 1.15, 0)), 0.038), [250, 204, 21], 0.12, 8);
+  } else if (propType === "brick_flower") {
+    const qf = rotX(pClawCenter, armPitch * 0.85);
+    hit.add(sdRoundedCylinder(sub3(qf, v3(0, 0.10, 0)), 0.022, 0.005, 0.14), [22, 163, 74], 0.14, 8);
+    for (let k = 0; k < 5; k++) {
+      const a = (k * Math.PI * 2) / 5;
+      hit.add(sdRoundedCylinder(sub3(qf, v3(Math.cos(a) * 0.068, 0.25, Math.sin(a) * 0.068)), 0.044, 0.010, 0.028), [236, 72, 153], 0.11, 8);
+    }
+    hit.add(sdRoundedCylinder(sub3(qf, v3(0, 0.265, 0)), 0.042, 0.008, 0.026), [250, 204, 21], 0.09, 8);
   } else if (propType === "wrench") {
     const pw = rotX(pClawCenter, armPitch * 0.45);
     hit.add(sdRoundedCylinder(sub3(pw, v3(0, 0.08, 0)), 0.032, 0.008, 0.22), [148, 163, 184], 0.12, 8);
@@ -918,6 +971,78 @@ function evalStudioSky(rd, bgTop, bgBot, skyMode = "studio") {
       g = clamp(g + 235 * bright, 0, 255);
       b = clamp(b + 255 * bright, 0, 255);
     }
+  } else if (skyMode === "moon_earth") {
+    // Pitch-black deep space with crisp stars + large soft-bokeh Earth sphere rising upper-right!
+    r = 4;
+    g = 6;
+    b = 14;
+    const sx = Math.floor((rd.x + 2) * 95);
+    const sy = Math.floor((rd.y + 2) * 95);
+    const h = Math.sin(sx * 127.1 + sy * 311.7) * 43758.5453;
+    const star = h - Math.floor(h);
+    if (star > 0.990 && rd.y > -0.10) {
+      const bright = (star - 0.990) * 110;
+      r = clamp(r + 220 * bright, 0, 255);
+      g = clamp(g + 235 * bright, 0, 255);
+      b = clamp(b + 255 * bright, 0, 255);
+    }
+    // Soft-bokeh blue & green Earth globe hanging cleanly inside the 9:16 upper-right sky
+    const ex = (rd.x - 0.10) / 0.175;
+    const ey = (rd.y - 0.23) / 0.175;
+    const er = Math.hypot(ex, ey);
+    if (er < 1.28) {
+      const atmo = Math.exp(-Math.max(0, er - 0.92) * 5.2) * 0.45;
+      r += 48 * atmo;
+      g += 132 * atmo;
+      b += 245 * atmo;
+      const disk = smoothstep(1.06, 0.86, er);
+      if (disk > 0) {
+        const cont = Math.sin(ex * 3.8 + 0.6) * Math.cos(ey * 3.4 - 0.4) + Math.sin((ex + ey) * 4.5) * 0.35;
+        const cloud = smoothstep(0.45, 0.85, Math.sin(ex * 5.2 - ey * 2.6 + 1.2));
+        const shade = clamp(0.45 + 0.65 * clamp(0.55 - ex * 0.45 + ey * 0.45, 0, 1), 0.25, 1.15);
+        let erCol = cont > 0.22 ? 68 : 34;
+        let egCol = cont > 0.22 ? 178 : 122;
+        let ebCol = cont > 0.22 ? 96 : 238;
+        erCol = mix(erCol, 245, cloud * 0.72) * shade;
+        egCol = mix(egCol, 248, cloud * 0.72) * shade;
+        ebCol = mix(ebCol, 255, cloud * 0.72) * shade;
+        r = mix(r, erCol, disk);
+        g = mix(g, egCol, disk);
+        b = mix(b, ebCol, disk);
+      }
+    }
+  } else if (skyMode === "rainy_bokeh") {
+    // Deep cinematic rainy night with glowing warm amber & cool cyan out-of-focus city bokeh discs!
+    const bkLights = [
+      [-0.24, 0.38, 0.055, [255, 214, 130]],
+      [-0.12, 0.44, 0.048, [255, 232, 165]],
+      [-0.20, 0.24, 0.062, [255, 198, 96]],
+      [-0.08, 0.28, 0.045, [255, 244, 212]],
+      [-0.18, 0.10, 0.050, [255, 210, 118]],
+      [0.06, 0.40, 0.052, [255, 224, 152]],
+      [0.16, 0.34, 0.058, [255, 204, 108]],
+      [0.24, 0.42, 0.048, [160, 218, 255]],
+      [0.12, 0.20, 0.054, [255, 238, 192]],
+      [0.22, 0.16, 0.060, [255, 192, 92]],
+      [0.02, 0.14, 0.042, [152, 210, 255]],
+      [-0.04, 0.34, 0.038, [255, 218, 138]],
+      [0.26, 0.26, 0.046, [255, 228, 168]],
+      [-0.26, 0.30, 0.044, [156, 214, 255]]
+    ];
+    for (let k = 0; k < bkLights.length; k++) {
+      const [bx, by, br, bc] = bkLights[k];
+      const d = Math.hypot(rd.x - bx, rd.y - by);
+      const disc = smoothstep(br * 1.18, br * 0.72, d) * 0.78 + Math.exp(-(d * d) / (br * br * 2.2)) * 0.25;
+      r = clamp(r + bc[0] * disc, 0, 255);
+      g = clamp(g + bc[1] * disc, 0, 255);
+      b = clamp(b + bc[2] * disc, 0, 255);
+    }
+  } else if (skyMode === "warm_room") {
+    // Warm golden sunlit room interior glow from upper-right window
+    const sunGlow = Math.exp(-Math.pow(rd.x - 0.18, 2) * 2.2 - Math.pow(rd.y - 0.22, 2) * 2.2) * 34;
+    r = clamp(r + sunGlow * 1.05, 0, 255);
+    g = clamp(g + sunGlow * 0.94, 0, 255);
+    b = clamp(b + sunGlow * 0.72, 0, 255);
   } else if (skyMode === "volcanic") {
     const glow = Math.exp(-Math.pow(rd.y + 0.08, 2) * 8.0);
     r = clamp(r + 95 * glow, 0, 255);
@@ -950,6 +1075,15 @@ function acesToneChannel(x) {
 
 export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
   const buf = new Uint8Array(width * height * 4);
+  if (camCfg.cutToBlack) {
+    for (let i = 0; i < width * height; i++) {
+      buf[i * 4] = 8;
+      buf[i * 4 + 1] = 9;
+      buf[i * 4 + 2] = 12;
+      buf[i * 4 + 3] = 255;
+    }
+    return buf;
+  }
   const depthBuf = new Float32Array(width * height);
   const matBuf = new Uint8Array(width * height);
 
@@ -970,6 +1104,24 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
   const focusDist = camCfg.focusDist ?? len3(sub3(ta, ro));
   const enableBokeh = camCfg.bokeh !== false && width >= 220;
   const aaMode = camCfg.aaMode || (camCfg.fastAA ? "fast" : "adaptive");
+  const lightPreset = camCfg.lightPreset || "studio";
+  const keyTint =
+    lightPreset === "warm_sun"
+      ? [1.06, 0.99, 0.88]
+      : lightPreset === "rainy_night"
+      ? [1.08, 0.92, 0.72]
+      : lightPreset === "lunar_hard"
+      ? [1.05, 1.05, 1.08]
+      : [1.0, 1.0, 1.0];
+  const rimTint =
+    lightPreset === "warm_sun"
+      ? [255, 232, 186]
+      : lightPreset === "rainy_night"
+      ? [138, 198, 255]
+      : lightPreset === "lunar_hard"
+      ? [120, 182, 255]
+      : [250, 248, 255];
+  const ambBoost = lightPreset === "rainy_night" ? 0.58 : lightPreset === "lunar_hard" ? 0.42 : 1.0;
 
   const sceneFn =
     floorY !== null && floorStyle !== "roblox_smooth_grid" && floorStyle !== "smooth_tile_floor"
@@ -984,7 +1136,13 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
   const rt = norm3(cross3(fw, v3(0, 1, 0)));
   const up = cross3(rt, fw);
 
-  const keyLight = norm3(v3(0.56, 0.84, 0.64));
+  const keyLight = norm3(
+    lightPreset === "lunar_hard"
+      ? v3(0.72, 0.68, 0.45)
+      : lightPreset === "warm_sun"
+      ? v3(0.68, 0.76, 0.52)
+      : v3(0.56, 0.84, 0.64)
+  );
   const fillLight = norm3(v3(-0.68, 0.40, 0.54));
   const rimLight = norm3(v3(-0.52, 0.60, -0.74));
   const maxSteps = camCfg.maxSteps || 44;
@@ -1072,28 +1230,30 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
         const ao = calcAO(hit.pos, N);
 
         const keyDiff = Math.max(0, dot3(N, keyLight)) * sh;
-        const fillDiff = Math.max(0, dot3(N, fillLight)) * 0.30;
-        const skyAmb = 0.36 + 0.16 * (0.5 + 0.5 * N.y);
+        const fillDiff = Math.max(0, dot3(N, fillLight)) * (0.30 * ambBoost);
+        const skyAmb = (0.36 + 0.16 * (0.5 + 0.5 * N.y)) * ambBoost;
         const bounceAmt = Math.max(0, -N.y) * 0.16 * ao;
-        const lighting = (skyAmb + keyDiff * 0.72 + fillDiff) * ao;
+        const litR = (skyAmb + keyDiff * 0.74 * keyTint[0] + fillDiff) * ao;
+        const litG = (skyAmb + keyDiff * 0.74 * keyTint[1] + fillDiff) * ao;
+        const litB = (skyAmb + keyDiff * 0.74 * keyTint[2] + fillDiff) * ao;
 
         // Dual-lobe glossy ABS clearcoat + analytical studio softbox reflection!
         const H = norm3(add3(keyLight, V));
         const ndh = Math.max(0, dot3(N, H));
-        const specTight = Math.pow(ndh, rough < 0.18 ? 84 : 32) * (rough < 0.18 ? 0.52 : 0.20) * sh;
-        const specBroad = Math.pow(ndh, 14) * (rough < 0.18 ? 0.15 : 0.08) * sh;
+        const specTight = Math.pow(ndh, rough < 0.18 ? 84 : 32) * (rough < 0.18 ? 0.54 : 0.20) * sh;
+        const specBroad = Math.pow(ndh, 14) * (rough < 0.18 ? 0.16 : 0.08) * sh;
 
         const ndv = Math.max(0, dot3(N, V));
         const R = sub3(rd, mul3(N, 2 * dot3(rd, N)));
         const fresnel = 0.04 + 0.96 * Math.pow(1 - ndv, 4.0);
         const softbox = sampleSoftboxIBL(R, rough) * (0.28 + 0.72 * fresnel) * sh;
-        const rim = Math.pow(1 - ndv, 3.0) * Math.max(0, dot3(N, rimLight)) * 0.34;
+        const rim = Math.pow(1 - ndv, 3.0) * Math.max(0, dot3(N, rimLight)) * (lightPreset === "rainy_night" ? 0.52 : 0.36);
 
         const base = hit.res.color;
         const specTotal = (specTight + specBroad + softbox * 0.58) * 255;
-        r = base[0] * lighting + bounceCol[0] * bounceAmt + specTotal + 250 * rim;
-        g = base[1] * lighting + bounceCol[1] * bounceAmt + specTotal * 0.99 + 248 * rim;
-        b = base[2] * lighting + bounceCol[2] * bounceAmt + specTotal * 0.97 + 255 * rim;
+        r = base[0] * litR + bounceCol[0] * bounceAmt + specTotal * keyTint[0] + rimTint[0] * rim;
+        g = base[1] * litG + bounceCol[1] * bounceAmt + specTotal * keyTint[1] + rimTint[1] * rim;
+        b = base[2] * litB + bounceCol[2] * bounceAmt + specTotal * keyTint[2] + rimTint[2] * rim;
       }
     } else if (tf > 0 && tf < 14.5 && floorY !== null) {
       depth = tf;
@@ -1211,17 +1371,35 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
     }
   }
 
-  // Pass 4: ACES Filmic Tone Mapping + Subtle Warm Tabletop Studio Vignette
+  // Pass 4: Optional Falling Rain Streaks + ACES Filmic Tone Mapping + Warm Tabletop Vignette
+  const rainOn = Boolean(camCfg.rainOverlay);
   for (let py = 0; py < height; py++) {
     const vy = (py / height - 0.5) * 2;
     for (let px = 0; px < width; px++) {
       const vx = (px / width - 0.5) * 2;
-      const vig = 1.0 - clamp((vx * vx + vy * vy) * 0.065, 0, 0.18);
+      const vig = 1.0 - clamp((vx * vx + vy * vy) * (lightPreset === "rainy_night" ? 0.11 : 0.065), 0, 0.24);
       const p = py * width + px;
+      let rr = finalHdr[p * 3] * vig;
+      let gg = finalHdr[p * 3 + 1] * vig;
+      let bb = finalHdr[p * 3 + 2] * vig;
+      if (rainOn) {
+        const rx = px + py * 0.14;
+        const cellX = Math.floor(rx / 16);
+        const h = Math.sin(cellX * 91.7) * 43758.5453;
+        const rnd = h - Math.floor(h);
+        const localX = rx - cellX * 16 - (4 + rnd * 8);
+        const dropY = ((py + floorPhase * 240 + rnd * 300) % 92);
+        if (Math.abs(localX) < 0.72 && dropY < 22) {
+          const streak = (1 - dropY / 22) * 0.55;
+          rr += 155 * streak;
+          gg += 195 * streak;
+          bb += 245 * streak;
+        }
+      }
       const i = p * 4;
-      buf[i] = Math.round(acesToneChannel(finalHdr[p * 3] * vig));
-      buf[i + 1] = Math.round(acesToneChannel(finalHdr[p * 3 + 1] * vig));
-      buf[i + 2] = Math.round(acesToneChannel(finalHdr[p * 3 + 2] * vig));
+      buf[i] = Math.round(acesToneChannel(rr));
+      buf[i + 1] = Math.round(acesToneChannel(gg));
+      buf[i + 2] = Math.round(acesToneChannel(bb));
       buf[i + 3] = 255;
     }
   }
@@ -1406,6 +1584,589 @@ function addBrickDragonFacingLeft(hit, p, center, phase = 0.5, scale = 1.0, brea
   const pwBack = rotX(sub3(q, v3(0.14, 0.22, -0.22)), -0.35 - flap);
   const pwFront = rotX(sub3(q, v3(0.14, 0.22, 0.22)), 0.35 + flap);
   hit.add(Math.min(sdRoundBox(pwBack, v3(0.22, 0.20, 0.022), 0.008), sdRoundBox(pwFront, v3(0.22, 0.20, 0.022), 0.008)) * scale, [220, 38, 38], 0.14, 53);
+}
+
+// ---------- Molded Glossy ABS Orange LEGO Cat + Cinematic Props (v1.2.0) ----------
+export function evalLegoCatSDF(pWorld, cfg = {}) {
+  const { pos = v3(0, 0, 0), yaw = 0, scale = 1.0, mood = "innocent", pawPush = 0.0, pawLift = 0.0 } = cfg;
+  let p = mul3(rotY(sub3(pWorld, pos), -yaw), 1 / scale);
+  const hit = new SceneHit();
+  const dBound = len3(sub3(p, v3(0, 0.28, 0))) - 0.68;
+  if (dBound > 0.14) {
+    hit.d = dBound * scale;
+    return hit;
+  }
+
+  const ORANGE = [234, 118, 28];
+  const DARK_ORG = [188, 78, 16];
+  const CREAM = [252, 246, 236];
+  const PINK = [244, 128, 152];
+  const GREEN = [92, 198, 48];
+  const INK = [18, 20, 26];
+
+  // Sitting sleek molded ABS cat body + soft white chest oval
+  const dBody = sdTaperedCapsule(p, v3(0, 0.10, -0.02), v3(0, 0.34, 0.02), 0.155, 0.115);
+  const dBase = sdRoundBox(sub3(p, v3(0, 0.04, 0.03)), v3(0.145, 0.045, 0.145), 0.036);
+  const dTorso = Math.min(dBody, dBase);
+  if (dTorso < hit.d) {
+    let cCol = ORANGE;
+    if (p.z > 0.06 && Math.hypot(p.x / 0.088, (p.y - 0.19) / 0.145) < 1.0) cCol = CREAM;
+    hit.add(dTorso * scale, cCol, 0.12, 16);
+  }
+
+  // Front sitting paws (right paw can lift / push the heart mug!)
+  hit.add(sdSphere(sub3(p, v3(-0.085, 0.048, 0.14)), 0.052) * scale, CREAM, 0.12, 16);
+  if (pawPush > 0.01) {
+    // Extended horizontal paw pushing right (+X) against the white heart mug!
+    const pEnd = v3(0.10 + pawPush * 0.24, 0.18, 0.12);
+    const dArm = sdTaperedCapsule(p, v3(0.08, 0.22, 0.06), pEnd, 0.046, 0.044);
+    hit.add(dArm * scale, len3(sub3(p, pEnd)) < 0.058 ? CREAM : ORANGE, 0.12, 16);
+  } else if (pawLift > 0.01) {
+    const pEnd = v3(0.11, 0.14 + pawLift * 0.12, 0.15);
+    const dArm = sdTaperedCapsule(p, v3(0.08, 0.20, 0.06), pEnd, 0.044, 0.044);
+    hit.add(dArm * scale, len3(sub3(p, pEnd)) < 0.055 ? CREAM : ORANGE, 0.12, 16);
+  } else {
+    hit.add(sdSphere(sub3(p, v3(0.085, 0.048, 0.14)), 0.052) * scale, CREAM, 0.12, 16);
+  }
+
+  // Curved ginger tail wrapping cleanly to the right with cream tip
+  const dTail = Math.min(
+    sdTaperedCapsule(p, v3(0.0, 0.06, -0.14), v3(0.17, 0.065, -0.08), 0.040, 0.038),
+    sdTaperedCapsule(p, v3(0.17, 0.065, -0.08), v3(0.24, 0.052, 0.05), 0.038, 0.034)
+  );
+  if (dTail < hit.d) {
+    hit.add(dTail * scale, p.z > 0.01 && p.x > 0.18 ? CREAM : ORANGE, 0.12, 16);
+  }
+
+  // Molded Glossy Cat Head + Sculpted Pointed Ears + Pad-Printed Expressive Green Eyes!
+  const ph = sub3(p, v3(0, 0.45, 0.03));
+  const dHead = (len3(v3(ph.x / 0.165, ph.y / 0.145, ph.z / 0.148)) - 1.0) * 0.145;
+  if (dHead < hit.d) {
+    let hCol = ORANGE;
+    // Forehead tabby stripes
+    if (ph.y > 0.055 && ph.z > 0.05 && (Math.abs(ph.x) < 0.016 || Math.abs(Math.abs(ph.x) - 0.045) < 0.014)) hCol = DARK_ORG;
+    // Cream muzzle cheeks
+    if (ph.z > 0.09 && Math.hypot(ph.x / 0.088, (ph.y + 0.048) / 0.048) < 1.0) hCol = CREAM;
+    // 2D Pad-Printed Green Cat Eyes (Innocent wide vs. Smug half-lidded flat stare!)
+    if (ph.z > 0.09) {
+      const ex = Math.abs(ph.x) - 0.058;
+      const ey = ph.y - 0.012;
+      const rEye = Math.hypot(ex / 0.036, ey / 0.040);
+      if (rEye < 1.0) {
+        if (mood === "smug" && ey > 0.004) {
+          hCol = ey < 0.014 ? INK : DARK_ORG;
+        } else {
+          hCol = rEye > 0.84 ? INK : GREEN;
+          if (Math.hypot(ex / 0.013, (ey + 0.004) / 0.028) < 1.0) hCol = INK;
+          if (Math.hypot((ex + 0.010) / 0.009, (ey - 0.012) / 0.009) < 1.0) hCol = [255, 255, 255];
+        }
+      }
+      // Cute pink triangle nose + w mouth
+      if (Math.abs(ph.x) < 0.020 && ph.y < -0.022 && ph.y > -0.048) hCol = PINK;
+      if (Math.abs(ph.y + 0.062 - Math.abs(Math.abs(ph.x) - 0.022) * 0.35) < 0.008 && Math.abs(ph.x) < 0.046) hCol = INK;
+    }
+    hit.add(dHead * scale, hCol, 0.11, 16);
+  }
+
+  // Sculpted Triangular Ears (with inner pink concave triangle)
+  for (const side of [-1, 1]) {
+    const dEar = sdTaperedCapsule(ph, v3(side * 0.095, 0.095, 0.0), v3(side * 0.125, 0.215, 0.01), 0.054, 0.012);
+    if (dEar < hit.d) {
+      const isInner = ph.z > 0.028 && Math.abs(ph.x - side * 0.105) < 0.028 && ph.y > 0.10 && ph.y < 0.185;
+      hit.add(dEar * scale, isInner ? PINK : ORANGE, 0.12, 16);
+    }
+  }
+  return hit;
+}
+
+function addHeartMug(hit, p, center, tiltZ = 0, scale = 1.0) {
+  const q0 = mul3(sub3(p, center), 1 / scale);
+  if ((len3(q0) - 0.42) * scale > hit.d) return;
+  const q = rotZ(q0, tiltZ);
+  const dBody = Math.max(sdRoundedCylinder(q, 0.135, 0.018, 0.155), -sdRoundedCylinder(sub3(q, v3(0, 0.07, 0)), 0.106, 0.008, 0.10));
+  if (dBody < hit.d) {
+    let col = [248, 246, 242];
+    if (Math.abs(q.y + 0.112) < 0.018) col = [212, 34, 42];
+    if (q.z > 0.05) {
+      const hx = q.x / 0.052;
+      const hy = (q.y + 0.008) / 0.052;
+      if (Math.hypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = [212, 34, 42];
+    }
+    hit.add(dBody * scale, col, 0.10, 21);
+  }
+  hit.add(sdRoundedCylinder(sub3(q, v3(0, 0.105, 0)), 0.102, 0.005, 0.018) * scale, [74, 38, 20], 0.18, 21);
+  // Crisp white C-handle loop on the right (+X)
+  const ph = rotY(sub3(q, v3(0.14, 0, 0)), Math.PI / 2);
+  const dHandle = Math.max(
+    sdRoundedCylinder(rotX(ph, Math.PI / 2), 0.088, 0.014, 0.022),
+    -sdRoundedCylinder(rotX(ph, Math.PI / 2), 0.052, 0.008, 0.045)
+  );
+  hit.add(dHandle * scale, [248, 246, 242], 0.10, 21);
+}
+
+function addDeskLaptop(hit, p, center, crashed = false) {
+  const q0 = sub3(p, center);
+  if (len3(q0) - 0.65 > hit.d) return;
+  const q = crashed ? rotZ(rotY(q0, 0.42), 0.58) : rotY(q0, 0.28);
+  hit.add(sdRoundBox(q, v3(0.28, 0.018, 0.20), 0.008), [196, 204, 216], 0.16, 24);
+  const pLid = rotX(sub3(q, v3(0, 0.16, -0.18)), crashed ? 0.45 : -0.22);
+  const dLid = sdRoundBox(pLid, v3(0.28, 0.17, 0.015), 0.008);
+  if (dLid < hit.d) {
+    let col = [182, 192, 206];
+    if (pLid.z > 0.006 && Math.abs(pLid.x) < 0.24 && Math.abs(pLid.y) < 0.13) col = [30, 41, 59];
+    if (pLid.z < -0.006 && Math.hypot(pLid.x, pLid.y) < 0.045) col = [245, 158, 11];
+    hit.add(dLid, col, 0.14, 24);
+  }
+}
+
+function addBrickUmbrella(hit, p, center, tiltX = 0, tiltZ = 0, scale = 1.0) {
+  const q0 = mul3(sub3(p, center), 1 / scale);
+  if ((len3(q0) - 1.3) * scale > hit.d) return;
+  const q = rotZ(rotX(q0, tiltX), tiltZ);
+  // Slim black pole (kept thin so it doesn't read as clipping through hands)
+  hit.add(sdRoundedCylinder(sub3(q, v3(0, 0.02, 0)), 0.018, 0.004, 0.62) * scale, [24, 28, 38], 0.18, 8);
+  // Warm striped translucent dome canopy
+  const pd = sub3(q, v3(0, 0.62, 0));
+  const dOuter = sdSphere(v3(pd.x, pd.y * 1.45, pd.z), 0.56);
+  const dInner = sdSphere(v3(pd.x, (pd.y + 0.03) * 1.45, pd.z), 0.52);
+  const dCanopy = Math.max(dOuter, -dInner, -pd.y);
+  if (dCanopy < hit.d) {
+    const ang = Math.atan2(pd.z, pd.x);
+    const wedge = ((Math.floor((ang + Math.PI) / (Math.PI / 3)) % 3) + 3) % 3;
+    const uCol = wedge === 0 ? [245, 158, 11] : wedge === 1 ? [248, 250, 252] : [56, 189, 248];
+    hit.add(dCanopy * scale, uCol, 0.09, 8);
+  }
+  hit.add(sdSphere(sub3(q, v3(0, 1.01, 0)), 0.034) * scale, [250, 204, 21], 0.12, 8);
+  hit.add(sdRoundedCylinder(sub3(q, v3(0, -0.60, 0)), 0.024, 0.005, 0.04) * scale, [250, 204, 21], 0.12, 8);
+}
+
+function addBrickFlowerProp(hit, p, center, phase = 0.5, scale = 1.0, bloomed = true) {
+  const q = mul3(sub3(p, center), 1 / scale);
+  if ((len3(q) - 0.55) * scale > hit.d) return;
+  // Molded 3-leaf green LEGO plant stem
+  hit.add(sdRoundedCylinder(sub3(q, v3(0, 0.14, 0)), 0.026, 0.006, 0.16) * scale, [22, 163, 74], 0.14, 55);
+  for (const side of [-1, 1]) {
+    hit.add(sdRoundBox(rotZ(sub3(q, v3(side * 0.095, 0.075, 0)), side * -0.45), v3(0.085, 0.018, 0.042), 0.008) * scale, [34, 197, 94], 0.14, 55);
+  }
+  if (bloomed) {
+    const pulse = 1.0 + Math.sin(phase * Math.PI * 4) * 0.05;
+    for (let k = 0; k < 5; k++) {
+      const a = (k * Math.PI * 2) / 5;
+      hit.add(sdRoundedCylinder(sub3(q, v3(Math.cos(a) * 0.078 * pulse, 0.30, Math.sin(a) * 0.078 * pulse)), 0.052, 0.012, 0.030) * scale, [236, 72, 153], 0.10, 56);
+    }
+    hit.add(sdRoundedCylinder(sub3(q, v3(0, 0.32, 0)), 0.048, 0.009, 0.028) * scale, [250, 204, 21], 0.08, 56);
+  }
+}
+
+// ---------- FLAGSHIP 6-SHOT CINEMATIC BRICKFILM:《别推》("Don't Push") ----------
+export function buildDontPushCatScene(shotIndex, phase = 0.5) {
+  const warmBgTop = [252, 245, 228];
+  const warmBgBot = [242, 232, 212];
+  const addWarmRoomBackdrop = (hit, p) => {
+    addBrickWallBackdrop(hit, p, [246, 238, 220], [234, 224, 204]);
+    // Large Sunlit Backlit Window pouring warm afternoon light from upper-right!
+    const pw = sub3(p, v3(0.68, 0.68, -1.00));
+    if (len3(pw) - 0.92 <= hit.d) {
+      hit.add(sdRoundBox(pw, v3(0.62, 0.58, 0.03), 0.012), [252, 248, 240], 0.18, 19);
+      const dGlass = sdRoundBox(sub3(pw, v3(0, 0, 0.015)), v3(0.55, 0.50, 0.022), 0.008);
+      if (dGlass < hit.d) {
+        const isMull = Math.abs(pw.x) < 0.026 || Math.abs(pw.y) < 0.026;
+        hit.add(dGlass, isMull ? [252, 248, 240] : [255, 250, 230], isMull ? 0.18 : 0.03, 19);
+      }
+    }
+  };
+  const addHoneyDesk = (hit, p, deskY = -0.34, deskZ = 0.05) => {
+    const pd = sub3(p, v3(-0.18, deskY, deskZ));
+    if (len3(pd) - 1.55 > hit.d) return;
+    // Sleek honey-wood desktop tile with warm beige bevel + white legs + coral rug underneath!
+    hit.add(sdRoundBox(pd, v3(0.92, 0.055, 0.52), 0.016), [194, 146, 98], 0.16, 20);
+    hit.add(sdRoundBox(sub3(pd, v3(0, -0.05, 0)), v3(0.88, 0.028, 0.48), 0.010), [168, 118, 72], 0.18, 20);
+    for (const lx of [-0.76, 0.76]) {
+      for (const lz of [-0.38, 0.38]) {
+        hit.add(sdRoundBox(sub3(pd, v3(lx, -0.29, lz)), v3(0.055, 0.25, 0.055), 0.012), [244, 242, 238], 0.18, 20);
+      }
+    }
+    // Pastel coral circular rug under the desk
+    hit.add(sdRoundedCylinder(sub3(p, v3(-0.22, -0.845, 0.12)), 0.92, 0.008, 0.012), [232, 174, 166], 0.35, 20);
+  };
+
+  // SHOT 0: Tight Macro Cat + Heart Mug on Desk Edge (cat subtly lifts paw!)
+  if (shotIndex === 0) {
+    const lift = smoothstep(0.35, 0.9, phase);
+    return {
+      cam: {
+        ro: v3(0.02, 0.28, 1.76 - phase * 0.08),
+        ta: v3(0.03, 0.08, 0.14),
+        fov: 1.95,
+        skyMode: "warm_room",
+        lightPreset: "warm_sun",
+        bgTop: warmBgTop,
+        bgBot: warmBgBot,
+        floorY: null,
+        bounceColor: [212, 168, 120]
+      },
+      sceneFn: (p) => {
+        const hit = new SceneHit();
+        addWarmRoomBackdrop(hit, p);
+        hit.add(sdRoundBox(sub3(p, v3(0, -0.26, 0.14)), v3(1.1, 0.065, 0.56), 0.016), [194, 146, 98], 0.16, 20);
+        hit.add(sdRoundBox(sub3(p, v3(0, -0.58, 0.12)), v3(1.05, 0.26, 0.52), 0.012), [236, 198, 188], 0.28, 20);
+        hit.merge(evalLegoCatSDF(p, { pos: v3(-0.18, -0.168, 0.14), yaw: 0.10, scale: 1.08, mood: "innocent", pawLift: lift }));
+        addHeartMug(hit, p, v3(0.27, -0.028, 0.18), 0, 1.08);
+        return hit;
+      }
+    };
+  }
+
+  // SHOT 1: Reverse Extreme Close-Up — Teal-Hoodie Owner Suspicious Side-Eye!
+  if (shotIndex === 1) {
+    return {
+      cam: {
+        ro: v3(-0.08, 0.52, 1.48),
+        ta: v3(0.0, 0.42, 0.0),
+        fov: 2.05,
+        skyMode: "warm_room",
+        lightPreset: "warm_sun",
+        bgTop: warmBgTop,
+        bgBot: warmBgBot,
+        floorY: null,
+        bounceColor: [224, 208, 184]
+      },
+      sceneFn: (p) => {
+        const hit = new SceneHit();
+        addWarmRoomBackdrop(hit, p);
+        hit.merge(
+          evalMinifigSDF(p, {
+            pos: v3(0, 0, 0),
+            yaw: 0.12,
+            headYaw: mix(0.02, 0.14, phase),
+            armLPitch: -0.55,
+            armRPitch: -0.78,
+            expression: "suspicious",
+            brows: "left-up-right-down",
+            gazeX: 0.72,
+            gazeY: -0.10,
+            theme: "teal"
+          })
+        );
+        // Dark gray desk chair backrest peeking behind right shoulder
+        addStuddedBrick(hit, p, v3(0.32, 0.28, -0.26), v3(0.18, 0.24, 0.08), [100, 116, 139], 0.18, 25, true);
+        return hit;
+      }
+    };
+  }
+
+  // SHOT 2: Macro Insert — Cat Switches to Half-Lidded Smug Stare & Pushes Heart Mug Over Edge!
+  if (shotIndex === 2) {
+    const pushT = smoothstep(0.1, 0.9, phase);
+    const pawPush = 0.30 + pushT * 0.50;
+    // Keep paw tip in contact with the mug surface (no interpenetration).
+    const catPos = v3(-0.18, -0.168, 0.14);
+    const catYaw = 0.08;
+    const catScale = 1.08;
+    const pawTipLocal = v3(0.10 + pawPush * 0.24, 0.18, 0.12);
+    const pawTipWorldX = catPos.x + (Math.cos(catYaw) * pawTipLocal.x - Math.sin(catYaw) * pawTipLocal.z) * catScale;
+    const pawTipWorldY = catPos.y + pawTipLocal.y * catScale;
+    const mugScale = 1.08;
+    const mugR = 0.135 * mugScale;
+    const mugHalfH = 0.155 * mugScale;
+    const deskTop = -0.26 + 0.065;
+    const mugTilt = -pushT * 0.58;
+    // Paw tip touches the mug's left side; keep a small gap = paw radius to avoid SDF penetration.
+    const pawRadius = 0.044 * catScale;
+    const mugX = pawTipWorldX + mugR + pawRadius + 0.006;
+    // Sit on desk at start, then drop as it tips over the edge.
+    const mugY = deskTop + mugHalfH - 0.002 - pushT * 0.095;
+    return {
+      cam: {
+        ro: v3(0.04, 0.28, 1.82),
+        ta: v3(0.06, 0.08, 0.14),
+        fov: 1.95,
+        skyMode: "warm_room",
+        lightPreset: "warm_sun",
+        bgTop: warmBgTop,
+        bgBot: warmBgBot,
+        floorY: null,
+        bounceColor: [212, 168, 120]
+      },
+      sceneFn: (p) => {
+        const hit = new SceneHit();
+        addWarmRoomBackdrop(hit, p);
+        hit.add(sdRoundBox(sub3(p, v3(0, -0.26, 0.14)), v3(1.1, 0.065, 0.56), 0.016), [194, 146, 98], 0.16, 20);
+        hit.add(sdRoundBox(sub3(p, v3(0, -0.58, 0.12)), v3(1.05, 0.26, 0.52), 0.012), [236, 198, 188], 0.28, 20);
+        hit.merge(evalLegoCatSDF(p, { pos: v3(catPos.x, -0.168, catPos.z), yaw: catYaw, scale: catScale, mood: "smug", pawPush }));
+        addHeartMug(hit, p, v3(mugX, mugY, 0.18), mugTilt, mugScale);
+        return hit;
+      }
+    };
+  }
+
+  // SHOT 3: Wide 3/4 Master Room Shot — Owner Dives Horizontally Across the Desk to Catch the Mug!
+  if (shotIndex === 3) {
+    const diveT = smoothstep(0.0, 0.92, phase);
+    const diveX = mix(-0.46, 0.56, diveT);
+    const diveY = mix(0.62, 0.08, diveT) + Math.sin(diveT * Math.PI) * 0.18;
+    const roll = mix(-0.12, -1.02, smoothstep(0.08, 0.72, diveT));
+    const catchT = smoothstep(0.28, 0.52, diveT);
+    const deskTop = -0.34 + 0.065;
+    const mugScale = 0.92;
+    const mugHalfH = 0.155 * mugScale;
+    // Mug tumbles off desk edge, then stays above desk/floor (no penetration).
+    const mugX = mix(0.44, 0.18, diveT);
+    const mugY = Math.max(
+      deskTop + mugHalfH - 0.01,
+      mix(deskTop + mugHalfH + 0.10, deskTop + mugHalfH + 0.02, diveT) - Math.sin(diveT * Math.PI) * 0.06
+    );
+    const mugZ = mix(0.02, 0.18, diveT);
+    return {
+      cam: {
+        ro: v3(0.38, 0.58, 3.42),
+        ta: v3(0.04, 0.04, 0.08),
+        fov: 1.85,
+        skyMode: "warm_room",
+        lightPreset: "warm_sun",
+        bgTop: warmBgTop,
+        bgBot: warmBgBot,
+        floorY: -0.86,
+        floorStyle: "wood_tile_bricks",
+        floorColor1: [204, 152, 98],
+        floorColor2: [186, 136, 84],
+        studColor: [204, 152, 98]
+      },
+      sceneFn: (p) => {
+        const hit = new SceneHit();
+        addWarmRoomBackdrop(hit, p);
+        addHoneyDesk(hit, p, -0.34, -0.06);
+        addDeskLaptop(hit, p, v3(-0.64, -0.257, -0.08), false);
+        // Cat sits on desk top (lowest paw reaches about -0.025 in local).
+        hit.merge(evalLegoCatSDF(p, { pos: v3(0.12, deskTop + 0.025 * 0.94, 0.04), yaw: 0.22, scale: 0.94, mood: "smug" }));
+        hit.merge(
+          evalMinifigSDF(p, {
+            pos: v3(diveX, diveY, 0.40),
+            yaw: 0.50,
+            roll,
+            armLPitch: -1.75,
+            armRPitch: -2.10 - catchT * 0.18,
+            expression: "shocked",
+            theme: "teal",
+            handPropR: null
+          })
+        );
+        // Independent mug stays visible and above the desk surface (no desk penetration).
+        addHeartMug(hit, p, v3(mugX, mugY, mugZ + 0.18), -0.65 + diveT * 0.25, mugScale);
+        return hit;
+      }
+    };
+  }
+
+  // SHOT 4: Extreme Close-Up Shock — Owner Holding Saved Heart Mug High ("Not that one—")!
+  if (shotIndex === 4) {
+    return {
+      cam: {
+        ro: v3(0.10, 0.52, 1.86),
+        ta: v3(0.08, 0.44, 0.0),
+        fov: 1.98,
+        skyMode: "warm_room",
+        lightPreset: "warm_sun",
+        bgTop: warmBgTop,
+        bgBot: warmBgBot,
+        floorY: null,
+        bounceColor: [224, 208, 184]
+      },
+      sceneFn: (p) => {
+        const hit = new SceneHit();
+        addWarmRoomBackdrop(hit, p);
+        hit.merge(
+          evalMinifigSDF(p, {
+            pos: v3(0, 0, 0),
+            yaw: 0.06,
+            armLPitch: -0.22,
+            armRPitch: -2.05,
+            expression: "shocked",
+            brows: "worried",
+            gazeX: -0.35,
+            gazeY: -0.15,
+            theme: "teal",
+            handPropR: "heart_mug"
+          })
+        );
+        return hit;
+      }
+    };
+  }
+
+  // SHOT 5: Brief Smash-Cut to Black (0.0..0.24) -> Wide Payoff with Laptop Crashed on Floor!
+  if (phase < 0.24) {
+    return { cam: { cutToBlack: true }, sceneFn: () => new SceneHit() };
+  }
+  return {
+    cam: {
+      ro: v3(0.32, 0.56, 3.28),
+      ta: v3(0.02, -0.04, 0.10),
+      fov: 1.85,
+      skyMode: "warm_room",
+      lightPreset: "warm_sun",
+      bgTop: warmBgTop,
+      bgBot: warmBgBot,
+      floorY: -0.86,
+      floorStyle: "wood_tile_bricks",
+      floorColor1: [204, 152, 98],
+      floorColor2: [186, 136, 84],
+      studColor: [204, 152, 98]
+    },
+    sceneFn: (p) => {
+      const hit = new SceneHit();
+      addWarmRoomBackdrop(hit, p);
+      addHoneyDesk(hit, p, -0.34, -0.06);
+      // Orange cat sitting completely innocent on the desk edge!
+      hit.merge(evalLegoCatSDF(p, { pos: v3(-0.62, -0.275 + 0.025 * 0.94, 0.06), yaw: 0.28, scale: 0.94, mood: "innocent" }));
+      // Laptop now CRASHED half-open on the floor (base rests on floor)!
+      addDeskLaptop(hit, p, v3(-0.34, -0.842, 0.54), true);
+      // Owner standing deadpan on the right holding his saved heart mug!
+      hit.merge(
+        evalMinifigSDF(p, {
+          pos: v3(0.46, 0.0, 0.22),
+          yaw: -0.28,
+          armLPitch: -0.18,
+          armRPitch: -0.92,
+          expression: "deadpan",
+          brows: "worried",
+          gazeX: -0.75,
+          gazeY: -0.45,
+          theme: "teal",
+          handPropR: "heart_mug"
+        })
+      );
+      return hit;
+    }
+  };
+}
+
+// ---------- RAINY NIGHT SHARED UMBRELLA (Cinematic Warm Bokeh City Lights + Rain!) ----------
+export function buildRainyUmbrellaScene(shotIndex, phase = 0.5) {
+  const arriveT = shotIndex === 1 ? smoothstep(0.05, 0.85, phase) : 1.0;
+  const leaveT = shotIndex === 3 ? smoothstep(0.05, 0.90, phase) : 0.0;
+  const redX = shotIndex === 2 ? -0.42 : -0.38;
+  const tealX = shotIndex === 0 ? 1.65 : shotIndex === 1 ? mix(1.05, 0.44, arriveT) : shotIndex === 2 ? 0.42 : mix(0.42, 1.15, leaveT);
+  const footZones = [{ x: redX, z: 0.08, yaw: 0.22 }, ...(Math.abs(tealX) < 1.2 ? [{ x: tealX, z: 0.08, yaw: -0.22 }] : [])];
+
+  return {
+    cam: {
+      ro: shotIndex === 2 ? v3(0.0, 0.36, 2.42) : v3(0.0, 0.30, 3.18),
+      ta: shotIndex === 2 ? v3(0.0, 0.30, 0.05) : v3(0.0, 0.14, 0.05),
+      fov: 1.92,
+      skyMode: "rainy_bokeh",
+      lightPreset: "rainy_night",
+      rainOverlay: true,
+      phase,
+      bgTop: [10, 16, 36],
+      bgBot: [24, 34, 62],
+      floorY: -0.86,
+      floorStyle: "studded_baseplate",
+      floorColor1: [42, 52, 74],
+      floorColor2: [34, 44, 64],
+      studColor: [52, 64, 90],
+      bounceColor: [110, 152, 210],
+      footZones
+    },
+    sceneFn: (p) => {
+      const hit = new SceneHit();
+      // Bus-stop overhead shelter bar peeking behind
+      addStuddedBrick(hit, p, v3(0, 0.94, -0.68), v3(1.5, 0.05, 0.28), [36, 48, 72], 0.16, 19, false);
+      // Shared umbrella as a standalone prop for the two "together" shots to avoid hand/head/body clipping.
+      const sharedUmbrella = shotIndex === 1 || shotIndex === 2;
+      if (sharedUmbrella) {
+        const umbX = shotIndex === 1 ? mix(0.06, 0.0, arriveT) : 0.0;
+        const umbTiltZ = shotIndex === 1 ? mix(0.08, 0.0, arriveT) : 0.0;
+        addBrickUmbrella(hit, p, v3(umbX, 0.44, 0.10), 0.0, umbTiltZ, 1.02);
+      }
+
+      // Red-hoodie minifigure waiting in the rain, then holding the gifted brick umbrella!
+      hit.merge(
+        evalMinifigSDF(p, {
+          pos: v3(redX, 0, 0.08),
+          yaw: shotIndex === 0 ? 0.10 : 0.22,
+          armLPitch: -0.20,
+          armRPitch: shotIndex === 3 ? -1.18 : shotIndex === 2 ? -0.86 : -0.32,
+          expression: shotIndex === 0 ? "sleepy" : shotIndex === 1 ? "shocked" : "smile",
+          gazeX: shotIndex === 0 ? -0.15 : 0.45,
+          gazeY: shotIndex === 1 ? 0.25 : 0.0,
+          brows: shotIndex === 0 ? "worried" : "",
+          theme: "red-hoodie",
+          handPropR: shotIndex === 3 ? "umbrella" : null
+        })
+      );
+
+      if (shotIndex >= 1) {
+        const walkSw = shotIndex === 1 || shotIndex === 3 ? Math.sin(phase * Math.PI * 4) * 0.46 : 0;
+        hit.merge(
+          evalMinifigSDF(p, {
+            pos: v3(tealX, 0, 0.08),
+            yaw: shotIndex === 3 ? 0.62 : -0.22,
+            armLPitch: shotIndex === 2 ? -0.92 : shotIndex === 1 ? -1.05 : -1.85,
+            armRPitch: shotIndex === 3 ? walkSw : -0.22,
+            legLPitch: walkSw,
+            legRPitch: -walkSw,
+            expression: "smile",
+            gazeX: shotIndex === 3 ? 0 : -0.45,
+            theme: "teal",
+            handPropL: null
+          })
+        );
+      }
+      return hit;
+    }
+  };
+}
+
+// ---------- MOON FLOWER ASTRONAUT (Earth-Rise Starry Space + Brick Flower!) ----------
+export function buildMoonFlowerScene(shotIndex, phase = 0.5) {
+  const footZones = [{ x: -0.26, z: 0.08, yaw: 0.26 }];
+  return {
+    cam: {
+      ro: shotIndex === 1 ? v3(0.18, 0.12, 2.48) : v3(-0.08, 0.24, 2.86),
+      ta: shotIndex === 1 ? v3(0.14, -0.14, 0.18) : v3(0.06, 0.10, 0.06),
+      fov: 1.90,
+      skyMode: "moon_earth",
+      lightPreset: "lunar_hard",
+      bgTop: [4, 6, 14],
+      bgBot: [10, 14, 26],
+      floorY: -0.86,
+      floorStyle: "space_crater_plate",
+      floorColor1: [118, 126, 140],
+      floorColor2: [104, 112, 126],
+      studColor: [132, 140, 154],
+      bounceColor: [96, 112, 138],
+      footZones
+    },
+    sceneFn: (p) => {
+      const hit = new SceneHit();
+      hit.merge(
+        evalMinifigSDF(p, {
+          pos: v3(-0.26, shotIndex === 3 ? Math.abs(Math.sin(phase * Math.PI * 2)) * 0.14 : 0, 0.08),
+          yaw: 0.26,
+          waistPitch: shotIndex === 1 ? 0.26 : 0,
+          armLPitch: shotIndex === 3 ? -2.28 : -0.35,
+          armRPitch: shotIndex === 1 ? -1.18 : shotIndex === 3 ? -2.28 : -0.78,
+          expression: shotIndex === 0 ? "shocked" : shotIndex === 1 ? "smile" : "grin",
+          gazeX: shotIndex < 3 ? 0.62 : 0.15,
+          gazeY: shotIndex < 3 ? -0.45 : 0.10,
+          theme: "spaceman",
+          handPropR: shotIndex === 0 ? "brick_flower" : null
+        })
+      );
+      // Small gray lunar crater brick outcrop + the blooming Magenta Brick Flower!
+      addStuddedBrick(hit, p, v3(0.42, -0.79, 0.22), v3(0.24, 0.07, 0.22), [92, 100, 114], 0.22, 50, true);
+      addBrickFlowerProp(hit, p, v3(0.42, -0.70, 0.22), phase, 1.25, shotIndex >= 1);
+      // Golden glow sparkle studs orbiting the flower as it blooms on the moon!
+      if (shotIndex >= 2) {
+        for (let k = 0; k < 4; k++) {
+          const ang = (k * Math.PI) / 2 + phase * 3.14;
+          hit.add(sdSphere(sub3(p, v3(0.42 + Math.cos(ang) * 0.26, -0.36 + Math.sin(phase * 6 + k) * 0.08, 0.22 + Math.sin(ang) * 0.14)), 0.036), [254, 240, 138], 0.03, 57);
+        }
+      }
+      return hit;
+    }
+  };
 }
 
 // ---------- SIX 100% AUTHENTIC AFOL / LEGO COMMUNITY BRICKFILM SCENES ----------
@@ -2181,6 +2942,9 @@ function buildDeclarativeEpisodeBuilder(specData) {
 
   const buildShotScene = (shotIdx, phase = 0.5) => {
     const shot = specData.shots[shotIdx] || specData.shots[0] || {};
+    if (shot.cutToBlack) {
+      return { cam: { cutToBlack: true }, autoBubble: { bubbleX: 160, bubbleY: 36 }, sceneFn: () => new SceneHit() };
+    }
     const backdrop = shot.backdrop || specData.backdrop || "studio";
     const cam = resolveDeclarativeCamera(shot, backdrop, phase);
     const actors = Array.isArray(shot.actors) && shot.actors.length > 0 ? shot.actors : [{ castId: primaryCast.id, pos: [0, 0, 0], pose: "idle" }];
@@ -2295,12 +3059,12 @@ export function buildEpisodeWavBuffer(shots = [], shotDurationsOrScalar = 2.0) {
   return Buffer.concat([header, Buffer.from(pcm.buffer)]);
 }
 
-// ---------- Repository Showcase & 6 Authentic AFOL Brickfilm Suite Renderer ----------
+// ---------- Repository Showcase & 6 Cinematic + AFOL Brickfilm Suite Renderer ----------
 export function renderRawPanelSet(tmpDir, force = false, shardIdx = 0, shardCount = 1, onlyPrefixes = null, shotsOnly = false) {
   fs.mkdirSync(tmpDir, { recursive: true });
   let taskCounter = 0;
   const writePng = (name, w, h, computeFn) => {
-    if (shotsOnly && !/_shot_[0-3]\.png$/.test(name)) return;
+    if (shotsOnly && !/_shot_[0-5]\.png$/.test(name)) return;
     if (onlyPrefixes && !onlyPrefixes.some((p) => name.startsWith(p + "_"))) return;
     const myTask = taskCounter++;
     if (myTask % shardCount !== shardIdx) return;
@@ -2322,47 +3086,52 @@ export function renderRawPanelSet(tmpDir, force = false, shardIdx = 0, shardCoun
     studColor: [74, 184, 92]
   };
 
-  // 1. 3-View Turnaround of Classic Smiley (zero stud clipping + crisp upright red brick mug!)
-  for (const [fname, yaw] of [
-    ["turn_front.png", 0.0],
-    ["turn_3q.png", 0.68],
-    ["turn_side.png", 1.52]
+  // 1. Scale-Locked 3-View Turnaround (Teal Hoodie Owner + Heart Mug + Molded Orange Cat Scale Lock on 3/4!)
+  for (const [fname, yaw, withCat] of [
+    ["turn_front.png", 0.0, false],
+    ["turn_3q.png", 0.62, true],
+    ["turn_side.png", 1.52, false]
   ]) {
     writePng(fname, 420, 520, () =>
       render3DViewport(
         420,
         520,
-        (p) => evalMinifigSDF(p, { yaw, armLPitch: -0.18, armRPitch: -0.72, hasMug: true, theme: "smiley", expression: "smile" }),
-        { ...studioCam, footZones: [{ x: 0, z: 0, yaw }] }
+        (p) => {
+          const hit = new SceneHit();
+          hit.merge(evalMinifigSDF(p, { pos: v3(withCat ? -0.18 : 0, 0, 0), yaw, armLPitch: -0.18, armRPitch: -0.78, handPropR: "heart_mug", theme: "teal", expression: "smile" }));
+          if (withCat) hit.merge(evalLegoCatSDF(p, { pos: v3(0.46, -0.86, 0.08), yaw: -0.18, scale: 0.92, mood: "innocent" }));
+          return hit;
+        },
+        { ...studioCam, lightPreset: "warm_sun", bgTop: [248, 246, 240], bgBot: [240, 238, 232], footZones: [{ x: withCat ? -0.18 : 0, z: 0, yaw }, ...(withCat ? [{ x: 0.46, z: 0.08, yaw: 0, hw: 0.24, hdBack: 0.20, hdFront: 0.20 }] : [])] }
       )
     );
   }
 
-  // 2. 4-Way Anti-Drift Comparison (clean Roblox R6 neutral pose!)
+  // 2. High-Impact Close-Up 4-Way Anti-Drift Comparison (inspired by《别推》28.5s close-up audit!)
   const driftModes = [
-    ["drift_1_fingers.png", "human-fingers", "shocked", "studded_baseplate", -0.42, -0.58],
-    ["drift_2_roblox.png", "roblox-r6", "deadpan", "roblox_smooth_grid", -0.06, -0.08],
-    ["drift_3_voxel.png", "minecraft-voxel", "deadpan", "roblox_smooth_grid", -0.32, -0.45],
-    ["drift_4_locked.png", "none", "smile", "studded_baseplate", -0.22, -0.68]
+    ["drift_1_fingers.png", "human-fingers", "shocked", "studded_baseplate", -0.58, -0.78],
+    ["drift_2_roblox.png", "roblox-r6", "deadpan", "roblox_smooth_grid", -0.12, -0.18],
+    ["drift_3_voxel.png", "minecraft-voxel", "deadpan", "roblox_smooth_grid", -0.38, -0.52],
+    ["drift_4_locked.png", "none", "suspicious", "studded_baseplate", -0.26, -0.82]
   ];
   for (const [fname, dMode, expr, fStyle, aL, aR] of driftModes) {
     writePng(fname, 320, 420, () =>
       render3DViewport(
         320,
         420,
-        (p) => evalMinifigSDF(p, { yaw: 0.34, armLPitch: aL, armRPitch: aR, driftMode: dMode, expression: expr, theme: "smiley" }),
-        { ...studioCam, ro: v3(0, 0.26, 2.72), ta: v3(0, 0.06, 0), floorStyle: fStyle, footZones: [{ x: 0, z: 0, yaw: 0.34 }] }
+        (p) => evalMinifigSDF(p, { yaw: 0.26, armLPitch: aL, armRPitch: aR, driftMode: dMode, expression: expr, brows: dMode === "none" ? "left-up-right-down" : "", gazeX: dMode === "none" ? 0.65 : 0, theme: "teal" }),
+        { ...studioCam, lightPreset: "warm_sun", ro: v3(0, 0.36, 1.98), ta: v3(0, 0.28, 0), floorStyle: fStyle, footZones: [{ x: 0, z: 0, yaw: 0.26 }] }
       )
     );
   }
 
   // 3. Classic Minifigures Lineup (6 Iconic Archetypes with Properly Oriented C-Claw Gear!)
   const classicFigs = [
-    ["minifig_smiley.png", "smiley", "smile", "mug", null],
+    ["minifig_smiley.png", "teal", "suspicious", "heart_mug", null],
     ["minifig_builder.png", "builder", "smirk", "separator", null],
-    ["minifig_spaceman.png", "spaceman", "grin", "crystal", null],
+    ["minifig_spaceman.png", "spaceman", "grin", "brick_flower", null],
     ["minifig_chef.png", "chef", "smile", "cleaver", null],
-    ["minifig_officer.png", "officer", "angry", "megaphone", null],
+    ["minifig_officer.png", "red-hoodie", "smile", "umbrella", null],
     ["minifig_knight.png", "knight", "grin", "sword", "shield"]
   ];
   for (const [fname, thm, expr, propR, propL] of classicFigs) {
@@ -2370,8 +3139,8 @@ export function renderRawPanelSet(tmpDir, force = false, shardIdx = 0, shardCoun
       render3DViewport(
         260,
         340,
-        (p) => evalMinifigSDF(p, { yaw: 0.32, armLPitch: propL ? -0.78 : -0.18, armRPitch: -0.78, theme: thm, expression: expr, handPropR: propR, handPropL: propL }),
-        { ...studioCam, ro: v3(0, 0.24, 2.78), ta: v3(0, 0.05, 0), footZones: [{ x: 0, z: 0, yaw: 0.32 }] }
+        (p) => evalMinifigSDF(p, { yaw: 0.30, armLPitch: propL ? -0.78 : -0.18, armRPitch: -0.78, theme: thm, expression: expr, brows: thm === "teal" ? "left-up-right-down" : "", gazeX: thm === "teal" ? 0.55 : 0, handPropR: propR, handPropL: propL }),
+        { ...studioCam, ro: v3(0, 0.24, 2.88), ta: v3(0, 0.08, 0), footZones: [{ x: 0, z: 0, yaw: 0.30 }] }
       )
     );
   }
@@ -2397,26 +3166,26 @@ export function renderRawPanelSet(tmpDir, force = false, shardIdx = 0, shardCoun
     );
   }
 
-  // 5. Six 100% Authentic AFOL / LEGO Community Brickfilm Suites
+  // 5. Six Diverse Showcase Suites: 3 Cinematic Brickfilms + 3 Authentic AFOL Hits!
   const suites = [
-    ["step", buildSteppingOnBrickScene],
-    ["sep", buildBrickSeparatorScene],
-    ["ramen", buildBrickRamenScene],
-    ["extra", buildLeftoverPieceScene],
-    ["space", buildClassicSpaceScene],
-    ["castle", buildCastleDragonScene]
+    ["dontpush", buildDontPushCatScene, 6, 6],
+    ["rainy", buildRainyUmbrellaScene, 4, 8],
+    ["moon", buildMoonFlowerScene, 4, 8],
+    ["step", buildSteppingOnBrickScene, 4, 8],
+    ["sep", buildBrickSeparatorScene, 4, 8],
+    ["ramen", buildBrickRamenScene, 4, 8]
   ];
-  for (const [prefix, builder] of suites) {
-    for (let s = 0; s < 4; s++) {
+  for (const [prefix, builder, shotCount, framesPerShot] of suites) {
+    for (let s = 0; s < shotCount; s++) {
       writePng(`${prefix}_shot_${s}.png`, 360, 640, () => {
-        const { cam, sceneFn } = builder(s, 0.55);
+        const { cam, sceneFn } = builder(s, 0.62);
         return render3DViewport(360, 640, sceneFn, cam);
       });
     }
     let frameIdx = 0;
-    for (let s = 0; s < 4; s++) {
-      for (let f = 0; f < 8; f++) {
-        const phase = (f + 0.5) / 8;
+    for (let s = 0; s < shotCount; s++) {
+      for (let f = 0; f < framesPerShot; f++) {
+        const phase = (f + 0.5) / framesPerShot;
         const idx = frameIdx++;
         writePng(`${prefix}_anim_${String(idx).padStart(2, "0")}.png`, 270, 480, () => {
           const { cam, sceneFn } = builder(s, phase);
@@ -2429,27 +3198,27 @@ export function renderRawPanelSet(tmpDir, force = false, shardIdx = 0, shardCoun
 
 export function buildBoardsManifest(rawDir) {
   const showcaseDir = path.join(ROOT, "assets", "showcase");
+  const catDir = path.join(ROOT, "examples", "dont-push-cat", "assets");
+  const rainyDir = path.join(ROOT, "examples", "rainy-night-umbrella", "assets");
+  const moonDir = path.join(ROOT, "examples", "moon-flower-astronaut", "assets");
   const stepDir = path.join(ROOT, "examples", "stepping-on-a-brick", "assets");
   const sepDir = path.join(ROOT, "examples", "brick-separator-rescue", "assets");
   const ramenDir = path.join(ROOT, "examples", "brick-ramen-cooking", "assets");
-  const extraDir = path.join(ROOT, "examples", "leftover-piece-panic", "assets");
-  const spaceDir = path.join(ROOT, "examples", "classic-space-mission", "assets");
-  const castleDir = path.join(ROOT, "examples", "castle-dragon-siege", "assets");
-  for (const d of [showcaseDir, stepDir, sepDir, ramenDir, extraDir, spaceDir, castleDir]) {
+  for (const d of [showcaseDir, catDir, rainyDir, moonDir, stepDir, sepDir, ramenDir]) {
     fs.mkdirSync(d, { recursive: true });
   }
 
   const wavMap = {};
-  for (const [prefix, cues] of [
-    ["step", ["click", "drop", "boing", "clatter"]],
-    ["sep", ["click", "clatter", "chime", "win"]],
-    ["ramen", ["snap", "clatter", "chime", "win"]],
-    ["extra", ["snap", "click", "win", "drop"]],
-    ["space", ["boing", "chime", "snap", "win"]],
-    ["castle", ["drop", "snap", "clatter", "win"]]
+  for (const [prefix, cues, durs] of [
+    ["dontpush", ["chime", "click", "drop", "boing", "snap", "clatter"], [0.75, 0.75, 0.75, 0.75, 0.75, 0.75]],
+    ["rainy", ["drop", "chime", "chime", "win"], [1.0, 1.0, 1.0, 1.0]],
+    ["moon", ["chime", "snap", "boing", "win"], [1.0, 1.0, 1.0, 1.0]],
+    ["step", ["click", "drop", "boing", "clatter"], [1.0, 1.0, 1.0, 1.0]],
+    ["sep", ["click", "clatter", "chime", "win"], [1.0, 1.0, 1.0, 1.0]],
+    ["ramen", ["snap", "clatter", "chime", "win"], [1.0, 1.0, 1.0, 1.0]]
   ]) {
     const wp = path.join(rawDir, `${prefix}_audio.wav`);
-    fs.writeFileSync(wp, buildEpisodeWavBuffer(cues.map((sfxCue) => ({ sfxCue })), [1.0, 1.0, 1.0, 1.0]));
+    fs.writeFileSync(wp, buildEpisodeWavBuffer(cues.map((sfxCue) => ({ sfxCue })), durs));
     wavMap[prefix] = wp;
   }
 
@@ -2461,9 +3230,9 @@ export function buildBoardsManifest(rawDir) {
       outEn: path.join(showcaseDir, "minifig_turnaround_sheet.en.png"),
       outDefault: [path.join(showcaseDir, "minifig_turnaround_sheet.png")],
       views: [
-        { file: "turn_front.png", labelZh: "正面 0°", labelEn: "Front 0°" },
-        { file: "turn_3q.png", labelZh: "斜侧 45°", labelEn: "3/4 View 45°" },
-        { file: "turn_side.png", labelZh: "侧面 90°", labelEn: "Profile 90°" }
+        { file: "turn_front.png", labelZh: "正面 0° · C型爪与心形杯", labelEn: "Front 0° · C-Claw & Mug" },
+        { file: "turn_3q.png", labelZh: "斜侧 45° · 橘猫等比锚定", labelEn: "3/4 View · Cat Scale Lock" },
+        { file: "turn_side.png", labelZh: "侧面 90° · 梯形与脚趾台阶", labelEn: "Profile 90° · Silhouette" }
       ]
     },
     drift: {
@@ -2471,10 +3240,10 @@ export function buildBoardsManifest(rawDir) {
       outEn: path.join(showcaseDir, "drift_rescue_comparison.en.png"),
       outDefault: path.join(showcaseDir, "drift_rescue_comparison.png"),
       panels: [
-        { file: "drift_1_fingers.png", labelZh: "× 真人手指 / 鼻子", labelEn: "× Human Fingers / Nose", r: 225, g: 29, b: 72 },
+        { file: "drift_1_fingers.png", labelZh: "× 长出鼻子与五指", labelEn: "× 3D Nose & Five Fingers", r: 225, g: 29, b: 72 },
         { file: "drift_2_roblox.png", labelZh: "× Roblox 矩形箱体", labelEn: "× Roblox R6 Box Body", r: 217, g: 119, b: 6 },
         { file: "drift_3_voxel.png", labelZh: "× MC 直角像素块", labelEn: "× Voxel Cube Head", r: 124, g: 58, b: 237 },
-        { file: "drift_4_locked.png", labelZh: "✓ 纯正乐高人仔比例", labelEn: "✓ Brick Minifigure", r: 5, g: 150, b: 105 }
+        { file: "drift_4_locked.png", labelZh: "✓ 印刷五官 + C型爪", labelEn: "✓ 2D Print + C-Claw", r: 5, g: 150, b: 105 }
       ]
     },
     classicAssetSheet: {
@@ -2485,11 +3254,11 @@ export function buildBoardsManifest(rawDir) {
       facesOutEn: path.join(showcaseDir, "classic_faces_atlas.en.png"),
       facesOutDefault: path.join(showcaseDir, "classic_faces_atlas.png"),
       minifigs: [
-        { file: "minifig_smiley.png", labelZh: "Classic Smiley · 经典黄人仔", labelEn: "Classic Smiley" },
+        { file: "minifig_smiley.png", labelZh: "Teal Owner · 卫衣铲屎官", labelEn: "Teal Owner + Heart Mug" },
         { file: "minifig_builder.png", labelZh: "AFOL Builder · 橙色起件器", labelEn: "Builder + Separator" },
-        { file: "minifig_spaceman.png", labelZh: "1979 Spaceman · 复古太空", labelEn: "Classic Spaceman" },
+        { file: "minifig_spaceman.png", labelZh: "Moon Explorer · 月球种花", labelEn: "Astronaut + Moon Flower" },
         { file: "minifig_chef.png", labelZh: "ASMR Chef · 积木料理厨师", labelEn: "Brick Ramen Chef" },
-        { file: "minifig_officer.png", labelZh: "City Officer · 城市警官", labelEn: "City Officer" },
+        { file: "minifig_officer.png", labelZh: "Rainy Night · 雨夜分享伞", labelEn: "Rainy Night + Umbrella" },
         { file: "minifig_knight.png", labelZh: "Castle Knight · 剑盾骑士", labelEn: "Castle Knight" }
       ],
       faces: [
@@ -2504,6 +3273,66 @@ export function buildBoardsManifest(rawDir) {
       ]
     },
     cases: [
+      {
+        prefix: "dontpush",
+        cinemaMode: true,
+        darkBoard: true,
+        framesPerShot: 6,
+        totalFrames: 36,
+        inFps: 8,
+        wavPath: wavMap.dontpush,
+        sheetZh: path.join(catDir, "dontpush_storyboard_sheet.zh.png"),
+        sheetEn: path.join(catDir, "dontpush_storyboard_sheet.en.png"),
+        sheetDefault: path.join(catDir, "dontpush_storyboard_sheet.png"),
+        gifPath: path.join(catDir, "dont_push_cat.gif"),
+        mp4Path: path.join(catDir, "dont_push_cat.mp4"),
+        shots: [
+          { labelZh: "01 · 橘猫盯上心形杯", labelEn: "01 · Cat Eyes Heart Mug", subtitleEn: "", subtitleZh: "", savePath: path.join(catDir, "shot_01_cat.png") },
+          { labelZh: "02 · 主人斜眼紧盯 (反打)", labelEn: "02 · Owner Side-Eye (Reverse)", subtitleEn: "Don't...", subtitleZh: "别动……", savePath: path.join(catDir, "shot_02_owner.png") },
+          { labelZh: "03 · 半眯眼挑衅推杯", labelEn: "03 · Smug Eye-Contact Push", subtitleEn: "Don't push.", subtitleZh: "别推。", savePath: path.join(catDir, "shot_03_push.png") },
+          { labelZh: "04 · 飞身跃桌救杯子", labelEn: "04 · Flying Desk Dive-Catch", subtitleEn: "GOT IT!", subtitleZh: "接住了！", savePath: path.join(catDir, "shot_04_dive.png") },
+          { labelZh: "05 · 等等…电脑不行!!", labelEn: "05 · Wait... Not the Laptop!", subtitleEn: "Not that one—", subtitleZh: "那个不行——", savePath: path.join(catDir, "shot_05_shock.png") },
+          { labelZh: "06 · 黑场巨响 → 电脑坠地", labelEn: "06 · Smash Cut → Floor Payoff", subtitleEn: "DON'T PUSH", subtitleZh: "《别推》", titleOverlay: true, savePath: path.join(catDir, "shot_06_payoff.png") }
+        ]
+      },
+      {
+        prefix: "rainy",
+        cinemaMode: true,
+        darkBoard: true,
+        framesPerShot: 8,
+        inFps: 8,
+        wavPath: wavMap.rainy,
+        sheetZh: path.join(rainyDir, "rainy_storyboard_sheet.zh.png"),
+        sheetEn: path.join(rainyDir, "rainy_storyboard_sheet.en.png"),
+        sheetDefault: path.join(rainyDir, "rainy_storyboard_sheet.png"),
+        gifPath: path.join(rainyDir, "rainy_night_umbrella.gif"),
+        mp4Path: path.join(rainyDir, "rainy_night_umbrella.mp4"),
+        shots: [
+          { labelZh: "01 · 暴雨霓虹焦外独等", labelEn: "01 · Rainy Bokeh Bus Stop", subtitleEn: "Pouring rain...", subtitleZh: "雨越下越大…" },
+          { labelZh: "02 · 陌生人撑伞走近", labelEn: "02 · Shared Brick Umbrella", subtitleEn: "Here, step in.", subtitleZh: "进来躲会儿雨" },
+          { labelZh: "03 · 伞下暖光相视一笑", labelEn: "03 · Warm Bokeh Smile", subtitleEn: "Thank you.", subtitleZh: "谢谢你。" },
+          { labelZh: "04 · 把伞留给陌生人", labelEn: "04 · Leaving the Umbrella", subtitleEn: "Keep it!", subtitleZh: "伞留给你！" }
+        ]
+      },
+      {
+        prefix: "moon",
+        cinemaMode: true,
+        darkBoard: true,
+        framesPerShot: 8,
+        inFps: 8,
+        wavPath: wavMap.moon,
+        sheetZh: path.join(moonDir, "moon_storyboard_sheet.zh.png"),
+        sheetEn: path.join(moonDir, "moon_storyboard_sheet.en.png"),
+        sheetDefault: path.join(moonDir, "moon_storyboard_sheet.png"),
+        gifPath: path.join(moonDir, "moon_flower_astronaut.gif"),
+        mp4Path: path.join(moonDir, "moon_flower_astronaut.mp4"),
+        shots: [
+          { labelZh: "01 · 地出星空发现嫩芽", labelEn: "01 · Earth-Rise Lunar Sprout", subtitleEn: "A green stem?!", subtitleZh: "月球上有嫩芽？" },
+          { labelZh: "02 · C型爪轻扣洋红花瓣", labelEn: "02 · C-Claw Flower Snap", subtitleEn: "Click...", subtitleZh: "轻轻扣上……" },
+          { labelZh: "03 · 月面绽放微光颗粒", labelEn: "03 · Lunar Bloom Glow", subtitleEn: "It bloomed!", subtitleZh: "开花了！" },
+          { labelZh: "04 · 地球升起·月球之花", labelEn: "04 · Flower Under Earth-Rise", subtitleEn: "Home, look!", subtitleZh: "地球，你看！" }
+        ]
+      },
       {
         prefix: "step",
         framesPerShot: 8,
@@ -2553,57 +3382,6 @@ export function buildBoardsManifest(rawDir) {
           { labelZh: "02 · 蓝水粒黄面条下锅", labelEn: "02 · Studs Into Pot", chatEn: "Clack-clack!", bubbleX: 160, bubbleY: 36 },
           { labelZh: "03 · 透明橙火粒爆炒", labelEn: "03 · Brick Simmer", chatEn: "Sizzle!", bubbleX: 160, bubbleY: 36 },
           { labelZh: "04 · 积木拉面出锅!", labelEn: "04 · Brick Ramen!", chatEn: "Bon Appetit!", bubbleX: 160, bubbleY: 36 }
-        ]
-      },
-      {
-        prefix: "extra",
-        framesPerShot: 8,
-        inFps: 8,
-        wavPath: wavMap.extra,
-        sheetZh: path.join(extraDir, "extra_storyboard_sheet.zh.png"),
-        sheetEn: path.join(extraDir, "extra_storyboard_sheet.en.png"),
-        sheetDefault: path.join(extraDir, "extra_storyboard_sheet.png"),
-        gifPath: path.join(extraDir, "leftover_piece_panic.gif"),
-        mp4Path: path.join(extraDir, "leftover_piece_panic.mp4"),
-        shots: [
-          { labelZh: "01 · 翻开说明书开工", labelEn: "01 · Step 1 Chassis", chatEn: "Let's build!", bubbleX: 118, bubbleY: 38 },
-          { labelZh: "02 · 咔嗒极速拼装赛车", labelEn: "02 · Speed-Build Snap", chatEn: "CLICK! CLICK!", bubbleX: 118, bubbleY: 38 },
-          { labelZh: "03 · 完工插旗庆祝!", labelEn: "03 · Set Complete!", chatEn: "DONE!!", bubbleX: 122, bubbleY: 32 },
-          { labelZh: "04 · 等等…多出一块件?!", labelEn: "04 · ONE PIECE LEFT?!", chatEn: "WAIT... WHAT?!", bubbleX: 124, bubbleY: 36 }
-        ]
-      },
-      {
-        prefix: "space",
-        framesPerShot: 8,
-        inFps: 8,
-        wavPath: wavMap.space,
-        sheetZh: path.join(spaceDir, "space_storyboard_sheet.zh.png"),
-        sheetEn: path.join(spaceDir, "space_storyboard_sheet.en.png"),
-        sheetDefault: path.join(spaceDir, "space_storyboard_sheet.png"),
-        gifPath: path.join(spaceDir, "classic_space_mission.gif"),
-        mp4Path: path.join(spaceDir, "classic_space_mission.mp4"),
-        shots: [
-          { labelZh: "01 · 1979 月面低重力跳", labelEn: "01 · Crater Moon Hop", chatEn: "1979 Space!", bubbleX: 124, bubbleY: 36 },
-          { labelZh: "02 · 发现透明晶矿与散件", labelEn: "02 · Bricks & Crystal!", chatEn: "PARTS!!", bubbleX: 124, bubbleY: 36 },
-          { labelZh: "03 · 现场极速拼出蓝飞船", labelEn: "03 · Speed-Build Jet!", chatEn: "SPACESHIP!!", bubbleX: 124, bubbleY: 32 },
-          { labelZh: "04 · 透明橙尾焰点火升空", labelEn: "04 · Trans-Orange Blast!", chatEn: "LIFTOFF!!", bubbleX: 124, bubbleY: 32 }
-        ]
-      },
-      {
-        prefix: "castle",
-        framesPerShot: 8,
-        inFps: 8,
-        wavPath: wavMap.castle,
-        sheetZh: path.join(castleDir, "castle_storyboard_sheet.zh.png"),
-        sheetEn: path.join(castleDir, "castle_storyboard_sheet.en.png"),
-        sheetDefault: path.join(castleDir, "castle_storyboard_sheet.png"),
-        gifPath: path.join(castleDir, "castle_dragon_siege.gif"),
-        mp4Path: path.join(castleDir, "castle_dragon_siege.mp4"),
-        shots: [
-          { labelZh: "01 · 积木巨龙突袭石桥", labelEn: "01 · Brick Dragon Raid", chatEn: "A DRAGON?!", bubbleX: 118, bubbleY: 36 },
-          { labelZh: "02 · 剑盾骑士迎战喷火", labelEn: "02 · Sword & Shield!", chatEn: "HOLD BRIDGE!", bubbleX: 118, bubbleY: 36 },
-          { labelZh: "03 · 投石机圆石砸中龙!", labelEn: "03 · Catapult BONK!", chatEn: "BONK!!", bubbleX: 118, bubbleY: 36 },
-          { labelZh: "04 · 巨龙逃离骑士凯旋", labelEn: "04 · Castle Saved!", chatEn: "VICTORY!", bubbleX: 118, bubbleY: 34 }
         ]
       }
     ]

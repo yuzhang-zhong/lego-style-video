@@ -29,12 +29,12 @@ test("minifig_spec locks trapezoid torso, open hollow top stud, C-claws, and T-h
   assert.match(spec.negativePromptEn, /Minecraft sharp voxel/);
 });
 
-test("shot_compiler compiles 4 shots for 15s, 8 unique shots for 30s, and acting-first prompts for custom specs", () => {
-  const klingPlan = compileStoryboard({ template: "stepping-on-a-brick", duration: 15, engine: "kling" });
-  assert.equal(klingPlan.shotCount, 4);
-  assert.match(klingPlan.shots[0].i2vPromptZh, /可灵I2V/);
+test("shot_compiler compiles 6 shots for dont-push-cat, 4 shots for 15s, 8 unique shots for 30s, and acting-first prompts", () => {
+  const catPlan = compileStoryboard({ template: "dont-push-cat", duration: 15, engine: "kling" });
+  assert.equal(catPlan.shotCount, 6);
+  assert.match(catPlan.shots[0].i2vPromptZh, /可灵I2V/);
 
-  const hailuoPlan = compileStoryboard({ template: "classic-space-mission", duration: 30, engine: "hailuo" });
+  const hailuoPlan = compileStoryboard({ template: "moon-flower-astronaut", duration: 30, engine: "hailuo" });
   assert.equal(hailuoPlan.shotCount, 8);
   assert.equal(new Set(hailuoPlan.shots.map((s) => s.actionEn)).size, 8);
   assert.match(hailuoPlan.shots[0].i2vPromptEn, /^\[Push in\]/);
@@ -160,5 +160,5 @@ test("render_preview smoke-renders a valid PNG from custom_story_spec.json witho
 
 test("validate_skill CLI verifies repository files, versions, and synced skill bundle", () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, "scripts", "validate_skill.mjs")], { cwd: ROOT, encoding: "utf8" });
-  assert.match(out, /lego-style-video v1\.1\.0 package is valid/);
+  assert.match(out, /lego-style-video v1\.2\.0 package is valid/);
 });

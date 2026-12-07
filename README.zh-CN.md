@@ -9,7 +9,7 @@
 [![命令行需要 Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#深入使用与脚本工具)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 
-**[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.1.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
+**[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.2.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
 
 [English](README.md) · **简体中文**
 
@@ -25,15 +25,15 @@
 
 ## 9:16 乐高定格预览
 
-项目内置 6 套乐高玩家与定格动画（AFOL / Brickfilm）圈最高频的短片题材，包括深夜踩到 2×4 红砖、亮橙色起件器掰开死锁薄片、积木拉面 ASMR、拼完说明书多出一块积木、1979 复古太空和城堡战积木龙。下面每段动图均在本地离线渲染（点击动图可播放完整 9:16 MP4）。
+项目内置 6 套乐高玩家与定格动画（AFOL / Brickfilm）圈高频短片题材，包括别推橘猫推杯、雨夜霓虹共享伞、宇航员月球种花、深夜踩到 2×4 红砖、亮橙色起件器救场和积木拉面 ASMR。下面每段动图均由 `scripts/render_preview.mjs` 在本地离线渲染（点击动图可播放完整 9:16 MP4）。
 
 <p align="center">
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="深夜踩2x4红砖 9:16 定格动画预览" /></a>
-  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="亮橙色起件器掰开死锁薄片 9:16 定格动画预览" /></a>
-  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="1x1颗粒乐高定格做饭ASMR 9:16 预览" /></a>
-  <a href="examples/leftover-piece-panic/assets/leftover_piece_panic.mp4"><img src="examples/leftover-piece-panic/assets/leftover_piece_panic.gif" width="134" alt="拼完说明书多出一块神秘积木 9:16 预览" /></a>
-  <a href="examples/classic-space-mission/assets/classic_space_mission.mp4"><img src="examples/classic-space-mission/assets/classic_space_mission.gif" width="134" alt="1979复古经典太空拼飞船起飞 9:16 预览" /></a>
-  <a href="examples/castle-dragon-siege/assets/castle_dragon_siege.mp4"><img src="examples/castle-dragon-siege/assets/castle_dragon_siege.gif" width="134" alt="中世纪城堡剑盾投石机战积木龙 9:16 预览" /></a>
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="134" alt="别推：橙色乐高猫与爱心马克杯 9:16 预览" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="134" alt="雨夜霓虹共享积木伞 9:16 预览" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="134" alt="宇航员月球种花与地球升起 9:16 预览" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="深夜踩 2x4 红砖 9:16 定格动画预览" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="亮橙色起件器救场 9:16 定格动画预览" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="乐高定格做拉面 ASMR 9:16 预览" /></a>
 </p>
 
 <a name="单变量-ab-表演对照实验"></a>
@@ -50,10 +50,10 @@
 
 ## 作为 Agent Skill 安装调用
 
-固定安装 [v1.1.0 Git 标签](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.1.0)即可获得完整六套模板和本地预演工具：
+固定安装 [v1.2.0 Git 标签](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.2.0)即可获得正反打电影节奏、雨夜散景 / 地球升起光照、橙色模制猫与六套定格模板：
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.1.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.2.0
 ```
 
 也可以通过跨 Agent 的 Skills CLI 从默认分支安装（支持 Claude Code、GitHub Copilot、Codex、Cursor、Gemini CLI、OpenClaw 与 Pi）：
@@ -85,13 +85,13 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 <details>
 <summary>展开查看全部 6 套乐高圈经典题材的四格分镜联系表</summary>
 
-| 01 · 深夜踩到 2×4 红砖（可灵 · 经典乐高名梗） | 02 · 橙色起件器救场（即梦 · 死锁双薄片） |
+| 01 · 别推橘猫（可灵 · 办公桌喜剧） | 02 · 雨夜霓虹共享伞（Sora · 城市散景） |
 | :---: | :---: |
-| <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.zh.png" width="410" alt="深夜踩2x4红砖四镜分镜" /></a> | <a href="examples/brick-separator-rescue/"><img src="examples/brick-separator-rescue/assets/sep_storyboard_sheet.zh.png" width="410" alt="亮橙色起件器救场四镜分镜" /></a> |
-| **03 · 乐高定格做饭 ASMR（Runway · 1×1颗粒拉面）** | **04 · 拼完多出一块神秘积木（通义万相 · 说明书拼装）** |
-| <a href="examples/brick-ramen-cooking/"><img src="examples/brick-ramen-cooking/assets/ramen_storyboard_sheet.zh.png" width="410" alt="乐高定格做饭ASMR四镜分镜" /></a> | <a href="examples/leftover-piece-panic/"><img src="examples/leftover-piece-panic/assets/extra_storyboard_sheet.zh.png" width="410" alt="拼完多出一块神秘积木四镜分镜" /></a> |
-| **05 · 1979 复古经典太空（海螺 · 现场拼飞船起飞）** | **06 · 中世纪城堡剑盾战积木龙（Sora · 投石机暴击）** |
-| <a href="examples/classic-space-mission/"><img src="examples/classic-space-mission/assets/space_storyboard_sheet.zh.png" width="410" alt="1979复古经典太空四镜分镜" /></a> | <a href="examples/castle-dragon-siege/"><img src="examples/castle-dragon-siege/assets/castle_storyboard_sheet.zh.png" width="410" alt="中世纪城堡剑盾战积木龙四镜分镜" /></a> |
+| <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.zh.png" width="410" alt="别推橘猫 6 镜分镜联系表" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.zh.png" width="410" alt="雨夜霓虹共享积木伞四镜分镜" /></a> |
+| **03 · 月球种花宇航员（Hailuo · 地球升起）** | **04 · 深夜踩到 2×4 红砖（可灵 · 经典乐高名梗）** |
+| <a href="examples/moon-flower-astronaut/"><img src="examples/moon-flower-astronaut/assets/moon_storyboard_sheet.zh.png" width="410" alt="月球种花宇航员四镜分镜" /></a> | <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.zh.png" width="410" alt="深夜踩2x4红砖四镜分镜" /></a> |
+| **05 · 橙色起件器救场（即梦 · 死锁双薄片）** | **06 · 乐高定格做拉面 ASMR（Runway · 1×1 颗粒拉面）** |
+| <a href="examples/brick-separator-rescue/"><img src="examples/brick-separator-rescue/assets/sep_storyboard_sheet.zh.png" width="410" alt="亮橙色起件器救场四镜分镜" /></a> | <a href="examples/brick-ramen-cooking/"><img src="examples/brick-ramen-cooking/assets/ramen_storyboard_sheet.zh.png" width="410" alt="乐高定格做拉面 ASMR 四镜分镜" /></a> |
 
 </details>
 
@@ -149,7 +149,7 @@ node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-di
 | [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | 把自定义 JSON 或 6 套模板编译成按表演优先排序的分镜提示词。 |
 | [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 10 项中英防串味检查，覆盖几何/商标跑偏、视线与夹爪可读性及缩略图对比度。 |
 
-参考手册：[人仔几何与高光 ABS 材质](references/minifigure-geometry-and-materials.md) · [经典人仔与配件库](references/classic-brick-catalog.md) · [各视频模型定格参数](references/model-prompt-playbook.md) · [跑偏诊断与补丁](references/rescue-and-anti-drift.md) · [竖屏节奏与积木音效](references/short-video-beats-and-audio.md) · [6 套 AFOL 模板目录](references/brickfilm-archetypes-catalog.md)
+参考手册：[正反打与电影布光](references/cinematic-brickfilm-craft.md) · [人仔几何与高光 ABS 材质](references/minifigure-geometry-and-materials.md) · [经典人仔与配件库](references/classic-brick-catalog.md) · [各视频模型定格参数](references/model-prompt-playbook.md) · [跑偏诊断与补丁](references/rescue-and-anti-drift.md) · [竖屏节奏与积木音效](references/short-video-beats-and-audio.md) · [6 套 AFOL 模板目录](references/brickfilm-archetypes-catalog.md)
 
 本地验证：
 

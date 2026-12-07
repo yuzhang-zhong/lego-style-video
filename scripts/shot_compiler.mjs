@@ -51,6 +51,210 @@ const ENGINE_PROFILES = {
 };
 
 export const TEMPLATES = {
+  "dont-push-cat": {
+    titleZh: "《别推》橘猫与心形咖啡杯（6镜正反打）",
+    titleEn: "Don't Push: Orange LEGO Cat vs. Heart Mug (6-Shot)",
+    defaultRig: "classic-minifig",
+    defaultMaterial: "stopmotion-studio",
+    subjectEn: "a glossy teal-hoodie LEGO-style minifigure with swept brown molded ABS hair, yellow C-shaped claw hands, and charcoal T-hip legs, opposite a glossy molded orange tabby LEGO cat with white chest oval and expressive green eyes",
+    subjectZh: "高光青色连帽卫衣乐高人仔（深棕注塑偏分假发、黄C型夹爪手、深灰双腿），对手戏搭档为高光注塑橘白条纹乐高橘猫（绿豆眼可切换半眯挑衅眼）",
+    shots: [
+      {
+        role: "01 · Macro Trigger / 橘猫盯杯",
+        durationSec: 2.2,
+        actionEn: "the molded orange LEGO cat sits on the sunlit honey-wood desk edge beside a white red-heart brick mug and lifts one cream-tipped front paw subtly toward it",
+        actionZh: "注塑高光橘猫端坐在暖阳照射的木书桌边缘，紧挨白色红心积木咖啡杯，悄悄抬起一只白尖前爪",
+        faceEn: "wide innocent pad-printed green cat eyes staring straight into the lens",
+        faceZh: "纯平2D移印无辜大绿眼直视镜头",
+        cameraEn: "Tight 50mm f/2.8 macro close-up framing cat and heart mug with soft backlit sunlit window bokeh behind",
+        cameraZh: "50mm f/2.8紧凑微距特写框入橘猫与红心杯，背景为柔和暖阳窗景虚化",
+        hailuoTag: "[Push in]",
+        sfx: "轻柔桌面寂静 + 塑料猫爪轻抬",
+        caption: ""
+      },
+      {
+        role: "02 · Reverse ECU / 主人斜眼紧盯",
+        durationSec: 1.6,
+        actionEn: "reverse close-up of the teal-hoodie owner turning its cylindrical yellow head slightly while holding dead suspicious eye-line contact across the desk",
+        actionZh: "正反打大特写切到青卫衣主人，黄色圆柱头微转、高低眉斜眼死盯桌边橘猫",
+        faceEn: "pad-printed suspicious narrowed squinting eyes with pupils darting right and asymmetrical eyebrows",
+        faceZh: "纯平2D移印高低眉斜眼警惕眯视（瞳孔右锁）",
+        cameraEn: "Extreme close-up reaction shot (face filling 55% of vertical frame), warm window rim light",
+        cameraZh: "面部占画面过半的大特写反应镜头，暖阳轮廓光勾勒头肩",
+        hailuoTag: "[Static shot]",
+        sfx: "轻脆塑料转轴停顿声",
+        caption: "别动……"
+      },
+      {
+        role: "03 · Subversive Push / 半眯眼推杯",
+        durationSec: 1.7,
+        actionEn: "maintaining unbroken eye contact with the camera, the orange LEGO cat extends its front paw horizontally to tip the white heart mug over the desk edge",
+        actionZh: "橘猫全程死盯镜头不移开目光，伸直前爪把白色红心杯稳稳推向桌沿倾倒",
+        faceEn: "half-lidded smug flat-eyelid green cat eyes radiating pure feline defiance",
+        faceZh: "切换为半眯平眼睑挑衅绿眼，眼神写满「我就推」",
+        cameraEn: "Tight macro prop insert locking onto the paw-to-mug push contact",
+        cameraZh: "紧凑微距道具特写死锁猫爪推杯瞬间",
+        hailuoTag: "[Static shot]",
+        sfx: "塑料杯沿刮桌清脆声",
+        caption: "别推。"
+      },
+      {
+        role: "04 · Wide Slapstick / 飞身救杯",
+        durationSec: 3.5,
+        actionEn: "in a wide 3/4 sunlit room shot, the teal-hoodie owner dives horizontally through the air over the honey desk and catches the falling heart mug cleanly in its right C-claw",
+        actionZh: "切回3/4房间大全景，青卫衣主人腾空水平飞扑跃过木书桌，右黄C型爪凌空接住下坠红心杯",
+        faceEn: "panicked wide eyes switching to triumphant grin upon landing",
+        faceZh: "惊恐圆眼落地瞬间切换为得意露齿笑",
+        cameraEn: "Wide 3/4 room master shot showing sunlit window, desk, coral rug, and laptop",
+        cameraZh: "3/4暖阳房间全景收入书桌、珊瑚色圆地毯、笔记本与飞扑轨迹",
+        hailuoTag: "[Pan right]",
+        sfx: "呼啸飞扑声 + 塑料清脆接杯咔嗒",
+        caption: "接住了！"
+      },
+      {
+        role: "05 · Twist ECU / 电脑不行!!",
+        durationSec: 2.5,
+        actionEn: "holding the rescued white heart mug triumphantly high in its right C-claw, the owner freezes in horror realizing the cat is now eyeing the laptop on the desk",
+        actionZh: "主人高举救下的红心杯正要松口气，突然眼神僵住——发现橘猫盯上了桌上的笔记本电脑",
+        faceEn: "extreme wide shocked O_O ring eyes, worried brows, and open gasp mouth",
+        faceZh: "极度震惊圆圈眼(O_O)、八字眉与张嘴惨叫",
+        cameraEn: "Extreme close-up snap push-in isolating the terrified yellow face and raised heart mug",
+        cameraZh: "极速推镜大特写锁定惊恐黄脸与高举红心杯",
+        hailuoTag: "[Push in, Shake]",
+        sfx: "悬疑急停重音",
+        caption: "那个不行——"
+      },
+      {
+        role: "06 · Smash Cut Payoff / 黑场→坠地",
+        durationSec: 3.5,
+        actionEn: "after a crisp 0.6s smash-cut to black with a plastic crash sound, the wide room returns revealing the gray laptop crashed on the floor beside the deadpan owner while the orange cat sits innocently on the desk",
+        actionZh: "0.6秒干脆切黑伴随塑料摔地巨响后切回全景：灰笔记本翻倒在地，主人手举咖啡杯死鱼眼石化，橘猫在桌上无辜端坐",
+        faceEn: "resigned Deadpan (-_-) eyes under worried brows on the owner; wide innocent eyes on the cat",
+        faceZh: "主人八字眉配死鱼眼(-_-)生无可恋，橘猫恢复无辜大眼",
+        cameraEn: "Locked-off wide master room payoff with floating title card",
+        cameraZh: "固定全景定格收尾并浮现片名《别推》",
+        hailuoTag: "[Static shot]",
+        sfx: "黑场塑料重摔咔啦声 + 寂静余韵",
+        caption: "《别推》"
+      }
+    ]
+  },
+  "rainy-night-umbrella": {
+    titleZh: "雨夜，他把伞留给了陌生人",
+    titleEn: "Rainy Night: Leaving the Brick Umbrella for a Stranger",
+    defaultRig: "classic-minifig",
+    defaultMaterial: "trans-neon-brick",
+    subjectEn: "two glossy ABS LEGO-style minifigures on a dark wet studded city baseplate under falling rain streaks and glowing warm amber city bokeh lights, sharing a translucent warm-striped brick umbrella",
+    subjectZh: "两位高光ABS乐高人仔立于雨夜深色凸粒街面，背景为暖金色与冷蓝色圆形城市焦外光斑及斜落雨丝，共撑一把透明条纹积木雨伞",
+    shots: [
+      {
+        role: "01 · Hook / 雨夜独等",
+        actionEn: "the red-hoodie minifigure huddles under the dark bus-stop bar as rain streaks fall past glowing warm-amber city bokeh discs",
+        actionZh: "穿红卫衣的乐高人仔独自站在雨夜候车棚下，暖金焦外光斑与细密雨丝斜落",
+        faceEn: "flat 2D pad-printed sleepy worried eyes glancing out at the rain",
+        faceZh: "纯平2D移印委屈微垂睡眼望向雨幕",
+        cameraEn: "50mm f/2.8 macro medium shot with deep cinematic warm-gold bokeh behind",
+        cameraZh: "50mm f/2.8微距中景配深邃暖金圆形焦外光斑",
+        hailuoTag: "[Push in]",
+        sfx: "柔和雨夜滴答声",
+        caption: "雨越下越大…"
+      },
+      {
+        role: "02 · Arrival / 陌生人递伞",
+        actionEn: "the teal-hoodie stranger steps smoothly into frame holding a translucent amber-and-white striped brick umbrella clipped in its left C-claw over them both",
+        actionZh: "穿青卫衣的陌生人走入画幅，左C型爪稳稳撑起半透明暖黄条纹积木伞遮住两人头顶",
+        faceEn: "surprised wide eyes on red-hoodie; warm classic smile on teal stranger",
+        faceZh: "红卫衣惊喜瞪眼，青卫衣露出温暖微笑",
+        cameraEn: "Macro two-shot holding warm amber umbrella key light against cool blue night rim",
+        cameraZh: "双人微距中景以伞下暖光对撞冷蓝雨夜轮廓光",
+        hailuoTag: "[Static shot]",
+        sfx: "清脆伞骨咔嗒撑开音",
+        caption: "进来躲会儿雨"
+      },
+      {
+        role: "03 · Close-Up / 伞下相视一笑",
+        actionEn: "in a tight warm macro close-up beneath the striped brick canopy, both minifigures turn their cylindrical heads slightly to share a gentle smile",
+        actionZh: "镜头推近至伞下双人近景特写，两人微转圆柱头在暖金光斑前相视一笑",
+        faceEn: "warm pad-printed Classic Smiles (:)) with directional pupils meeting each other",
+        faceZh: "纯平2D移印温暖微笑(:))四目相对",
+        cameraEn: "Tight cinematic macro two-shot with glowing golden bokeh circles filling background",
+        cameraZh: "电影感双人近景特写，满屏暖金焦外光斑",
+        hailuoTag: "[Push in]",
+        sfx: "轻柔温暖钢琴和弦",
+        caption: "谢谢你。"
+      },
+      {
+        role: "04 · Payoff / 把伞留给你",
+        actionEn: "the teal stranger clips the umbrella bar cleanly into the red minifigure's right C-claw and jogs cheerfully into the rain waving back",
+        actionZh: "青卫衣把积木雨伞杆稳稳卡进红卫衣右C型爪，挥手轻快跑入雨幕之中",
+        faceEn: "touched beaming smile on red-hoodie watching the departing stranger",
+        faceZh: "红卫衣露出被治愈的灿烂微笑目送远去",
+        cameraEn: "Gentle macro pull-back framing the glowing umbrella under rain streaks",
+        cameraZh: "微距轻拉远定格雨幕中的温暖积木雨伞",
+        hailuoTag: "[Pull out]",
+        sfx: "雨声渐柔 + 治愈叮咚余音",
+        caption: "伞留给你！"
+      }
+    ]
+  },
+  "moon-flower-astronaut": {
+    titleZh: "宇航员在月球上种出一朵花",
+    titleEn: "Astronaut Planting a Brick Flower Under Earth-Rise",
+    defaultRig: "classic-minifig",
+    defaultMaterial: "trans-neon-brick",
+    subjectEn: "a glossy white Classic Space LEGO astronaut minifigure with open-face helmet, twin oxygen air tanks, and yellow C-shaped claw hands on dark gray lunar crater studs beneath a soft-bokeh blue-and-green Earth rising in pitch-black starry space",
+    subjectZh: "纯白复古高光ABS乐高宇航员人仔（开口头盔、双联氧气瓶、黄C型夹爪手），立于深灰月面凸粒陨石坑，漆黑星空右上方悬挂柔和虚化的蔚蓝地球",
+    shots: [
+      {
+        role: "01 · Discovery / 月面发现嫩芽",
+        actionEn: "stands on dark gray studded lunar terrain holding a bright magenta brick flower in its right C-claw while spotting a lone green 3-leaf stem sprout",
+        actionZh: "白头盔宇航员立于漆黑星海与地出奇观下的月面凸粒，右C型爪轻托洋红积木花，惊喜发现月面长出一株绿叶茎",
+        faceEn: "pad-printed amazed O_O eyes inside the white open helmet looking down at the stem",
+        faceZh: "白色头盔内移印惊喜大眼望向脚下绿茎",
+        cameraEn: "Heroic lunar macro shot with glowing soft-bokeh Earth suspended upper-right",
+        cameraZh: "月面微距英雄构图，右上方蔚蓝地球柔和虚化悬挂",
+        hailuoTag: "[Push in]",
+        sfx: "深空静谧星光叮声",
+        caption: "月球上有嫩芽？"
+      },
+      {
+        role: "02 · Macro Snap / 轻扣花瓣",
+        actionEn: "leans gently forward on hinged white legs and clicks the 5-petal magenta brick flower squarely onto the green stem with its yellow C-claw",
+        actionZh: "宇航员轻身前倾，用黄色C型爪将五瓣洋红积木花与明黄花芯轻脆扣上月面绿茎",
+        faceEn: "warm gentle Classic Smile (:)) tracking the flower click",
+        faceZh: "温柔经典微笑(:))专注盯住扣合瞬间",
+        cameraEn: "Tight macro close-up isolating the yellow C-claw snapping the magenta brick flower",
+        cameraZh: "超近微距特写聚焦黄C型爪轻扣洋红积木花",
+        hailuoTag: "[Static shot]",
+        sfx: "清脆温柔ABS卡扣声 (Click)",
+        caption: "轻轻扣上……"
+      },
+      {
+        role: "03 · Bloom / 微光绽放",
+        actionEn: "steps back in awe as four glowing translucent yellow sparkle studs orbit gently around the blooming magenta lunar brick flower",
+        actionZh: "宇航员惊喜后退半步，四颗发光透明黄星光圆粒环绕绽放的月球积木花轻柔漂浮",
+        faceEn: "radiant Big Grin (:D) illuminated by the glowing petals",
+        faceZh: "洋溢幸福的露齿大笑(:D)",
+        cameraEn: "Medium lunar shot balancing glowing flower foreground and starry Earth background",
+        cameraZh: "中景平衡前景发光积木花与远景璀璨地球",
+        hailuoTag: "[Pull out]",
+        sfx: "梦幻星光和弦叮咚声",
+        caption: "开花了！"
+      },
+      {
+        role: "04 · Payoff / 地出星空合影",
+        actionEn: "raises both curved white arms overhead in pure lunar joy beside the vivid magenta brick flower under the rising blue-and-green Earth",
+        actionZh: "宇航员在鲜艳洋红积木花旁高举双臂欢呼起跳，漆黑星空中蔚蓝地球静静照耀",
+        faceEn: "beaming Big Grin (:D) facing camera",
+        faceZh: "面向镜头绽放灿烂笑容(:D)",
+        cameraEn: "Wide poetic lunar lock-off framing astronaut, brick flower, crater studs, and Earth",
+        cameraZh: "诗意月面全景定格宇航员、积木花与地出奇观",
+        hailuoTag: "[Static shot]",
+        sfx: "温暖管弦胜利尾音",
+        caption: "地球，你看！"
+      }
+    ]
+  },
   "stepping-on-a-brick": {
     titleZh: "深夜踩到 2×4 红砖痛击",
     titleEn: "Stepping on a Lone 2x4 Red Brick at 2 AM",
@@ -427,7 +631,7 @@ function formatTimeWindow(start, end, exact = false) {
 }
 
 function expandShotsForDuration(baseShots, targetDuration) {
-  if (targetDuration <= 20) return baseShots.slice(0, 4);
+  if (targetDuration <= 20) return baseShots.slice(0, Math.min(6, baseShots.length));
   const expanded = [...baseShots];
   const extras = [
     { role: "Mid-Beat A / 停顿反差", actionEn: "freezes on the studded baseplate for a snappy 12fps double-take before pivoting its cylindrical head 45 degrees", actionZh: "在凸粒底板上干脆定格半拍，仅转动圆柱头45度做喜剧双回头", faceEn: "flat 2D pad-printed raised-brow surprise", faceZh: "纯平2D移印挑眉惊讶表情", cameraEn: "Tight macro close-up snap", cameraZh: "紧凑微距特写快切", hailuoTag: "[Static shot]", sfx: "塑料转轴轻响", caption: "等等，好像哪里不对？" },

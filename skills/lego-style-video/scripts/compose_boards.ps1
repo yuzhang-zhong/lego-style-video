@@ -297,6 +297,30 @@ if ($manifest.classicAssetSheet -and (Test-Path (Join-Path $rawDir $manifest.cla
   }
 }
 
+$fSubEn = New-Object System.Drawing.Font("Segoe UI", 12, [System.Drawing.FontStyle]::Bold)
+$fSubZh = New-Object System.Drawing.Font("Microsoft YaHei UI", 12, [System.Drawing.FontStyle]::Bold)
+$fTitleEn = New-Object System.Drawing.Font("Segoe UI", 18, [System.Drawing.FontStyle]::Bold)
+$fTitleZh = New-Object System.Drawing.Font("Microsoft YaHei UI", 18, [System.Drawing.FontStyle]::Bold)
+$bDarkSlateBg = New-Object System.Drawing.SolidBrush((New-Color 15 18 24))
+$bDarkCard = New-Object System.Drawing.SolidBrush((New-Color 26 31 42))
+$pDarkCardBorder = New-Object System.Drawing.Pen((New-Color 51 60 78), 1.5)
+$bLightText = New-Object System.Drawing.SolidBrush((New-Color 241 245 249))
+
+function Draw-CinemaSubtitle($g, [float]$imgX, [float]$imgY, [float]$imgW, [float]$imgH, [string]$text, $font, [bool]$isTitle = $false) {
+  if (-not $text) { return }
+  $sz = $g.MeasureString($text, $font)
+  $tx = $imgX + ($imgW - $sz.Width) / 2.0
+  $ty = if ($isTitle) { $imgY + $imgH * 0.16 } else { $imgY + $imgH * 0.84 }
+  $pillAlpha = if ($isTitle) { 155 } else { 125 }
+  $bSh = New-Object System.Drawing.SolidBrush((New-Color 0 0 0 185))
+  $bPill = New-Object System.Drawing.SolidBrush((New-Color 15 18 26 $pillAlpha))
+  Fill-RoundedRect $g $bPill ($tx - 12) ($ty - 4) ($sz.Width + 24) ($sz.Height + 6) 10
+  $g.DrawString($text, $font, $bSh, ($tx + 1.5), ($ty + 1.5))
+  $g.DrawString($text, $font, $bWhite, $tx, $ty)
+  $bSh.Dispose()
+  $bPill.Dispose()
+}
+
 # 3. Multi-Shot 9:16 Brickfilm Storyboard Sheets + Stop-Motion GIF & MP4 (stepped 12fps-style cadence inside 24fps H.264)
 foreach ($case in $manifest.cases) {
   $shotCount = $case.shots.Count
@@ -304,10 +328,12 @@ foreach ($case in $manifest.cases) {
   $lastShotIdx = $shotCount - 1
   if (-not (Test-Path (Join-Path $rawDir ($case.prefix + "_shot_" + $lastShotIdx + ".png")))) { continue }
 
-  $cols = [Math]::Min(4, $shotCount)
-  $rows = [Math]::Ceiling($shotCount / 4.0)
+  $cols = if ($shotCount -eq 6) { 3 } else { [Math]::Min(4, $shotCount) }
+  $rows = [Math]::Ceiling($shotCount / [double]$cols)
   $boardW = 24 + $cols * 340
   $boardH = 20 + $rows * 628
+  $isDark = [bool]$case.darkBoard
+  $isCinema = [bool]$case.cinemaMode
 
   foreach ($lang in @("zh", "en")) {
     if ($lang -eq "zh" -and -not $case.sheetZh) { continue }
@@ -317,22 +343,30 @@ foreach ($case in $manifest.cases) {
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
-    $g.FillRectangle($bBg, 0, 0, [int]$boardW, [int]$boardH)
+    $bgBrush = if ($isDark) { $bDarkSlateBg } else { $bBg }
+    $cardBrush = if ($isDark) { $bDarkCard } else { $bCard }
+    $cardPen = if ($isDark) { $pDarkCardBorder } else { $pCardBorder }
+    $g.FillRectangle($bgBrush, 0, 0, [int]$boardW, [int]$boardH)
 
     $fontLabel = if ($lang -eq "zh") { $fLabelZh } else { $fLabelEn }
+    $fontSub = if ($lang -eq "zh") { $fSubZh } else { $fSubEn }
+    $fontTit = if ($lang -eq "zh") { $fTitleZh } else { $fTitleEn }
+    $textBrush = if ($isDark) { $bLightText } else { $bDarkText }
 
     for ($s = 0; $s -lt $shotCount; $s++) {
       $sh = $case.shots[$s]
-      $cIdx = $s % 4
-      $rIdx = [Math]::Floor($s / 4)
+      $cIdx = $s % $cols
+      $rIdx = [Math]::Floor($s / $cols)
       $sx = 20 + $cIdx * 340
       $sy = 18 + $rIdx * 626
-      Fill-RoundedRect $g $bCard $sx $sy 324 612 14
-      Draw-RoundedRect $g $pCardBorder $sx $sy 324 612 14
+      Fill-RoundedRect $g $cardBrush $sx $sy 324 612 14
+      Draw-RoundedRect $g $cardPen $sx $sy 324 612 14
 
       $rawShotPath = Join-Path $rawDir ($case.prefix + "_shot_" + $s + ".png")
       $img = [System.Drawing.Image]::FromFile($rawShotPath)
       $chatText = $sh.chatEn
+      $subText = if ($lang -eq "zh" -and $sh.subtitleZh) { $sh.subtitleZh } else { $sh.subtitleEn }
+      $isTit = [bool]$sh.titleOverlay
       $bx = if ($sh.bubbleX) { [float]$sh.bubbleX } else { 160.0 }
       $by = if ($sh.bubbleY) { [float]$sh.bubbleY } else { 38.0 }
 
@@ -342,7 +376,12 @@ foreach ($case in $manifest.cases) {
         $sg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
         $sg.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
         $sg.DrawImage($img, 0, 0, 360, 640)
-        Draw-BrickComicBubble $sg ($bx * 1.1) ($by * 1.1) $chatText $fBubbleEn
+        if ($isCinema -and $subText) {
+          $fEnUse = if ($isTit) { $fTitleEn } else { $fSubEn }
+          Draw-CinemaSubtitle $sg 0 0 360 640 $subText $fEnUse $isTit
+        } elseif ($chatText) {
+          Draw-BrickComicBubble $sg ($bx * 1.1) ($by * 1.1) $chatText $fBubbleEn
+        }
         $shotBmp.Save($sh.savePath, [System.Drawing.Imaging.ImageFormat]::Png)
         $sg.Dispose()
         $shotBmp.Dispose()
@@ -351,11 +390,16 @@ foreach ($case in $manifest.cases) {
       $g.DrawImage($img, ($sx + 6), ($sy + 6), 312, 554)
       $img.Dispose()
 
-      Draw-BrickComicBubble $g ($sx + $bx) ($sy + $by) $chatText $fBubbleEn
+      if ($isCinema -and $subText) {
+        $fBoardUse = if ($isTit) { $fontTit } else { $fontSub }
+        Draw-CinemaSubtitle $g ($sx + 6) ($sy + 6) 312 554 $subText $fBoardUse $isTit
+      } elseif ($chatText) {
+        Draw-BrickComicBubble $g ($sx + $bx) ($sy + $by) $chatText $fBubbleEn
+      }
 
       $label = if ($lang -eq "zh") { $sh.labelZh } else { $sh.labelEn }
       $lsz = $g.MeasureString($label, $fontLabel)
-      $g.DrawString($label, $fontLabel, $bDarkText, ($sx + (324 - $lsz.Width) / 2), ($sy + 570))
+      $g.DrawString($label, $fontLabel, $textBrush, ($sx + (324 - $lsz.Width) / 2), ($sy + 570))
     }
 
     $outSheet = if ($lang -eq "zh") { $case.sheetZh } else { $case.sheetEn }
@@ -400,6 +444,8 @@ foreach ($case in $manifest.cases) {
       $srcImg = [System.Drawing.Image]::FromFile((Join-Path $rawDir $fname))
       $fw = $srcImg.Width
       $fh = $srcImg.Height
+      $centerPx = $srcImg.GetPixel([int]($fw / 2), [int]($fh / 2))
+      $isBlackBeat = ($centerPx.R -lt 14 -and $centerPx.G -lt 14 -and $centerPx.B -lt 18)
       $scaleX = $fw / 324.0
       $scaleY = $fh / 576.0
       $frameBmp = New-Object System.Drawing.Bitmap($fw, $fh)
@@ -409,7 +455,15 @@ foreach ($case in $manifest.cases) {
       $fg.DrawImage($srcImg, 0, 0, $fw, $fh)
       $srcImg.Dispose()
 
-      Draw-BrickComicBubble $fg ($bx * $scaleX) ($by * $scaleY) $sh.chatEn $fBubbleEn
+      if (-not $isBlackBeat) {
+        if ($isCinema -and $sh.subtitleEn) {
+          $isTit = [bool]$sh.titleOverlay
+          $fAnimUse = if ($isTit) { $fTitleEn } else { $fSubEn }
+          Draw-CinemaSubtitle $fg 0 0 $fw $fh $sh.subtitleEn $fAnimUse $isTit
+        } elseif ($sh.chatEn) {
+          Draw-BrickComicBubble $fg ($bx * $scaleX) ($by * $scaleY) $sh.chatEn $fBubbleEn
+        }
+      }
 
       $outFrame = Join-Path $hudDir ("frame_" + $f.ToString($padFmt) + ".png")
       $frameBmp.Save($outFrame, [System.Drawing.Imaging.ImageFormat]::Png)

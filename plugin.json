@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lego-style-video",
   "description": "LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "Yuzhang Zhong",
     "url": "https://github.com/yuzhang-zhong"

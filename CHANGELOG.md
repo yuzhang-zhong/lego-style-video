@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- **Cinematic Brickfilm Storytelling & Atmosphere Engine (`scripts/render_preview.mjs`, `compose_boards.ps1`, `references/cinematic-brickfilm-craft.md`)**:
+  - Added shot-reverse-shot 6-shot grammar (`ECU ↔ Macro Insert ↔ Wide Master`) plus comedic `"cutToBlack": true` smash-cut beats, lower-third cinema subtitles (`cinemaMode: true`), title overlays, and dark-slate `3×2` storyboard contact sheets (`darkBoard: true`).
+  - Added three motivated atmospheric lighting & skybox pipelines: `warm_room` + `warm_sun` (backlit sunlit window), `rainy_bokeh` + `rainy_night` (14 layered warm-amber & cool-cyan circular city bokeh discs + animated falling rain streaks), and `moon_earth` + `lunar_hard` (pitch-black starry sky with soft-bokeh blue-and-green Earth rise).
+  - Added molded glossy ABS Orange LEGO Cat (`evalLegoCatSDF` with innocent & half-lidded smug green eyes, white belly oval, and swiping paw), white red-heart brick mug, translucent striped brick umbrella, blooming magenta brick flower, and `suspicious` side-eye squint expression.
+  - Upgraded `minifig_turnaround_sheet` with companion pet scale lock on the 3/4 panel, and zoomed `drift_rescue_comparison` into a high-impact close-up face/hand audit.
+- **New Flagship Cinematic Examples**:
+  - `dont-push-cat` (`《别推》` 6-shot shot-reverse-shot orange cat vs. heart mug & laptop comedy), `rainy-night-umbrella` (rainy bokeh shared umbrella vignette), and `moon-flower-astronaut` (Earth-rise lunar brick flower fable), paired alongside `stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`, and `missing-last-piece-ab`.
+
 ## 1.1.0
 
 - **Studio-grade 3D ABS brickfilm visual overhaul (`scripts/render_preview.mjs`)**:

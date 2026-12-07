@@ -9,7 +9,7 @@ An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns a s
 [![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#under-the-hood)
 [![MIT license](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 
-**[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.1.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
+**[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.2.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -25,15 +25,15 @@ This skill helps you plan and preview a brickfilm right inside your coding agent
 
 ## 9:16 brickfilm previews
 
-Six classic brickfilm and AFOL community stories are built in, from stepping on a red brick at midnight and prying apart stuck plates to brick ramen cooking, Classic Space, and a castle siege. Each loop below is an offline 3D animatic rendered locally (click any GIF to play its 9:16 MP4).
+Six brickfilm and AFOL community stories are built in, from a cat pushing a mug off a desk and a rainy shared umbrella to a moon flower, stepping on a red brick, and brick ramen. Each loop below is an offline 3D animatic rendered locally by `scripts/render_preview.mjs` (click any GIF to play its 9:16 MP4).
 
 <p align="center">
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="Stepping on a 2x4 Red Brick 9:16 stop-motion preview" /></a>
-  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="Bright Orange Brick Separator Rescue 9:16 stop-motion preview" /></a>
-  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="Stop-Motion Brick Ramen ASMR 9:16 preview" /></a>
-  <a href="examples/leftover-piece-panic/assets/leftover_piece_panic.mp4"><img src="examples/leftover-piece-panic/assets/leftover_piece_panic.gif" width="134" alt="Leftover Extra Piece Panic 9:16 stop-motion preview" /></a>
-  <a href="examples/classic-space-mission/assets/classic_space_mission.mp4"><img src="examples/classic-space-mission/assets/classic_space_mission.gif" width="134" alt="1979 Classic Space Mission 9:16 stop-motion preview" /></a>
-  <a href="examples/castle-dragon-siege/assets/castle_dragon_siege.mp4"><img src="examples/castle-dragon-siege/assets/castle_dragon_siege.gif" width="134" alt="Castle Dragon Siege 9:16 stop-motion preview" /></a>
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="134" alt="Don't Push: orange LEGO cat vs heart mug 9:16 preview" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="134" alt="Rainy night shared brick umbrella 9:16 preview" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="134" alt="Astronaut planting a brick flower under Earth-rise 9:16 preview" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="Stepping on a 2x4 red brick 9:16 stop-motion preview" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="Bright orange brick separator rescue 9:16 stop-motion preview" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="Stop-motion brick ramen ASMR 9:16 preview" /></a>
 </p>
 
 <a name="afol-acting-comparison"></a>
@@ -50,10 +50,10 @@ Both 15-second local animatics share the exact same cast (Master Bob and Classic
 
 ## Install as an Agent Skill
 
-Pin the [v1.1.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.1.0) to get the full brickfilm templates and local previewer:
+Pin the [v1.2.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.2.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.1.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.2.0
 ```
 
 Or install from the default branch with the cross-agent Skills CLI (Claude Code, GitHub Copilot, Codex, Cursor, Gemini CLI, OpenClaw, and Pi):
@@ -85,13 +85,13 @@ Chaining several movements inside a 4-5 second clip causes video models to softe
 <details>
 <summary>Browse 4-shot contact sheets for all 6 brickfilm stories</summary>
 
-| 01 · Stepping on a 2×4 Brick (`Kling` · Midnight Meme) | 02 · Orange Brick Separator (`Seedance` · AFOL Rescue) |
+| 01 · Don't Push the Cat (`Kling` · Desk Comedy) | 02 · Rainy Night Umbrella (`Sora` · City Bokeh) |
 | :---: | :---: |
-| <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.en.png" width="410" alt="Stepping on a 2x4 Red Brick 4-shot storyboard" /></a> | <a href="examples/brick-separator-rescue/"><img src="examples/brick-separator-rescue/assets/sep_storyboard_sheet.en.png" width="410" alt="Bright Orange Brick Separator Rescue 4-shot storyboard" /></a> |
-| **03 · Brick Ramen ASMR (`Runway` · Stop-Motion Cooking)** | **04 · Leftover Piece Panic (`Wan` · Speed-Build)** |
-| <a href="examples/brick-ramen-cooking/"><img src="examples/brick-ramen-cooking/assets/ramen_storyboard_sheet.en.png" width="410" alt="Stop-Motion Brick Ramen ASMR 4-shot storyboard" /></a> | <a href="examples/leftover-piece-panic/"><img src="examples/leftover-piece-panic/assets/extra_storyboard_sheet.en.png" width="410" alt="Leftover Extra Piece Panic 4-shot storyboard" /></a> |
-| **05 · 1979 Classic Space (`Hailuo` · Spaceship Liftoff)** | **06 · Castle Dragon Siege (`Sora` · Sword, Shield & Catapult)** |
-| <a href="examples/classic-space-mission/"><img src="examples/classic-space-mission/assets/space_storyboard_sheet.en.png" width="410" alt="1979 Classic Space Mission 4-shot storyboard" /></a> | <a href="examples/castle-dragon-siege/"><img src="examples/castle-dragon-siege/assets/castle_storyboard_sheet.en.png" width="410" alt="Castle Dragon Siege 4-shot storyboard" /></a> |
+| <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.en.png" width="410" alt="Don't Push the Cat 6-shot storyboard" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.en.png" width="410" alt="Rainy Night Shared Umbrella 4-shot storyboard" /></a> |
+| **03 · Moon Flower Astronaut (`Hailuo` · Earth-Rise)** | **04 · Stepping on a 2×4 Brick (`Kling` · Midnight Meme)** |
+| <a href="examples/moon-flower-astronaut/"><img src="examples/moon-flower-astronaut/assets/moon_storyboard_sheet.en.png" width="410" alt="Moon Flower Astronaut 4-shot storyboard" /></a> | <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.en.png" width="410" alt="Stepping on a 2x4 Red Brick 4-shot storyboard" /></a> |
+| **05 · Bright Orange Brick Separator (`Seedance` · AFOL Rescue)** | **06 · Brick Ramen ASMR (`Runway` · Stop-Motion Cooking)** |
+| <a href="examples/brick-separator-rescue/"><img src="examples/brick-separator-rescue/assets/sep_storyboard_sheet.en.png" width="410" alt="Bright Orange Brick Separator Rescue 4-shot storyboard" /></a> | <a href="examples/brick-ramen-cooking/"><img src="examples/brick-ramen-cooking/assets/ramen_storyboard_sheet.en.png" width="410" alt="Stop-Motion Brick Ramen ASMR 4-shot storyboard" /></a> |
 
 </details>
 
@@ -149,7 +149,7 @@ node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-di
 | [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | Compiles custom JSON specs or 6 built-in templates into acting-first shot prompts across `local3d`, Kling, Seedance, Hailuo, Wan, Sora, and Runway. |
 | [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 10-gate prompt and asset checker covering geometry/brand leaks, gaze and C-claw readability, 9:16 safe-zone checks, and `64×64` thumbnail contrast. |
 
-Reference guides: [Minifigure geometry & materials](references/minifigure-geometry-and-materials.md) · [Classic brick cast & gear](references/classic-brick-catalog.md) · [Model prompt playbook](references/model-prompt-playbook.md) · [Anti-drift rescue matrix](references/rescue-and-anti-drift.md) · [Pacing & brick-click audio](references/short-video-beats-and-audio.md) · [6 AFOL brickfilm templates](references/brickfilm-archetypes-catalog.md)
+Reference guides: [Cinematic shot-reverse-shot & lighting craft](references/cinematic-brickfilm-craft.md) · [Minifigure geometry & materials](references/minifigure-geometry-and-materials.md) · [Classic brick cast & gear](references/classic-brick-catalog.md) · [Model prompt playbook](references/model-prompt-playbook.md) · [Anti-drift rescue matrix](references/rescue-and-anti-drift.md) · [Pacing & brick-click audio](references/short-video-beats-and-audio.md) · [6 brickfilm templates](references/brickfilm-archetypes-catalog.md)
 
 Local verification:
 

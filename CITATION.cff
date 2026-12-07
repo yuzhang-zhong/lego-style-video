@@ -3,7 +3,7 @@ date-released: "2026-12-04"
 message: "If you use or reference this project, please cite it using the metadata below."
 type: software
 title: "LEGO Style Video Skill: Minifigure 9:16 Stop-Motion 3D Animatics, Instant-Acting Grammar, and 10-Gate Anti-Drift Prompts"
-version: "1.1.0"
+version: "1.2.0"
 authors:
   - family-names: "Zhong"
     given-names: "Yuzhang"

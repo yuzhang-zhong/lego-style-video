@@ -1,4 +1,4 @@
-# LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.1.0)
+# LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.2.0)
 
 ## 1. Problem Statement & Differentiation
 General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway, Veo) frequently drift when given vague "LEGO animation" prompts:
@@ -19,18 +19,18 @@ General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runwa
 3. **`scripts/shot_compiler.mjs`**: Acting-first prompt compiler ordering `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifig DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` across `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway.
 4. **`scripts/drift_check.mjs`**: 10-gate Unicode-safe linter reporting separate **Geometry & Brand Gates (1–8)** and **Acting & Readability Gates (9–10)**, including `64×64` PNG avatar crop contrast checks via `--assets-dir`.
 
-## 3. Built-In AFOL / LEGO Community Brickfilm Examples (7 Packages)
-1. `examples/stepping-on-a-brick/` — Midnight bedroom walk onto a lone glowing `2×4` red brick
-2. `examples/brick-separator-rescue/` — Bright Orange Brick Separator rescuing two impossibly stuck `2×4` plates
-3. `examples/brick-ramen-cooking/` — Stop-motion brick food ASMR (chopping orange brick carrot into `1×1` studs & cooking brick ramen)
-4. `examples/leftover-piece-panic/` — Speed-building a red brick sports car from an instruction booklet only to find one leftover cyan `1×2` brick
-5. `examples/classic-space-mission/` — 1979 Classic Space lunar crater speed-build of a blue-and-gray delta-wing spaceship (`Trans-Yellow` canopy, `Trans-Orange` flame cones)
-6. `examples/castle-dragon-siege/` — Red-plumed Castle Knight wielding broadsword & heraldic shield + catapult boulder vs. brick-built Green Castle Dragon over lava studs
+## 3. Built-In Cinematic & AFOL Brickfilm Examples (7 Packages)
+1. `examples/dont-push-cat/` — Flagship 6-shot shot-reverse-shot pet comedy (`《别推》` orange LEGO cat pushing heart mug & crashing laptop after smash-cut to black)
+2. `examples/rainy-night-umbrella/` — Rainy night warm bokeh city lights vignette with falling rain streaks & shared striped brick umbrella
+3. `examples/moon-flower-astronaut/` — Poetic Earth-rise lunar space fable: white astronaut planting a magenta brick flower under a glowing blue-and-green Earth
+4. `examples/stepping-on-a-brick/` — Midnight bedroom walk onto a lone glowing `2×4` red brick
+5. `examples/brick-separator-rescue/` — Bright Orange Brick Separator rescuing two impossibly stuck `2×4` plates
+6. `examples/brick-ramen-cooking/` — Stop-motion brick food ASMR (chopping orange brick carrot into `1×1` studs & cooking brick ramen)
 7. `examples/missing-last-piece-ab/` — Controlled AFOL workbench A/B acting study (Master Bob + Classic Smiley competing for the last cyan `2×2` nose brick, which Smiley clips onto a classic 6-brick yellow duck)
 
 ## 4. CLI Quick Reference & Verification
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.1.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.2.0
 npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
 node scripts/render_preview.mjs --spec templates/custom_story_spec.json --out-dir out/brick-demo --force
 node scripts/shot_compiler.mjs --spec templates/custom_story_spec.json --engine local3d --lang en

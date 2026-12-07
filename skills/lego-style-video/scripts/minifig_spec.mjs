@@ -292,10 +292,22 @@ export const FACE_OVERRIDES = {
   sleepy: {
     en: "flat 2D pad-printed sleepy half-lidded commuter eyes with tiny yawn mouth",
     zh: "纯平2D移印半睁困倦眼与迷你哈欠嘴"
+  },
+  suspicious: {
+    en: "flat 2D pad-printed suspicious narrowed side-eye squint with asymmetrical left-up-right-down brows and tight flat mouth",
+    zh: "纯平2D移印高低眉斜眼警惕眯视配紧抿平嘴"
   }
 };
 
 export const COMPANIONS = {
+  "orange-cat": {
+    nameEn: "Molded Glossy Orange LEGO Cat",
+    nameZh: "高光注塑乐高橘猫",
+    specEn:
+      "glossy injection-molded ABS sitting orange tabby LEGO cat companion with sculpted pointed ears, creamy white chest oval, curved white-tipped tail, poseable swiping front paw, and flat 2D pad-printed green eyes capable of switching from innocent wide stare to half-lidded smug defiance (zero realistic fur strands)",
+    specZh:
+      "高光注塑ABS坐姿乐高橘白条纹小猫（立体尖耳、奶油白肚皮、白尖卷尾、可抬起推杯的前爪，纯平2D移印绿豆眼支持无辜大眼与半眯挑衅眼切换；零真实毛发丝）"
+  },
   "brick-dragon": {
     nameEn: "Brick-Built Green Castle Dragon",
     nameZh: "积木拼搭绿色城堡小龙",

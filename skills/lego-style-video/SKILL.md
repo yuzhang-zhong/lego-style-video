@@ -6,7 +6,7 @@ description: |
   中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、竖屏剧情分镜、角色一致性、C型夹爪手、凸粒底板、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # LEGO Style Video Skill
@@ -42,7 +42,7 @@ Generic "LEGO video" prompts drift easily into **Roblox R6 rectangular box bodie
 2. **Storyboard · 黄金分镜**: turn a 15s (4-shot) or 30s (8-shot) 9:16 story into a 0–3.5s hook, escalation beats, concise comic bubbles (`<= 4` words), and a payoff or seamless loop (`references/short-video-beats-and-audio.md`).
 3. **Prompt-Compile · 提示词编译**: compile acting-first positive/negative prompts (`Beat Intent -> Gaze -> C-Claw Clip -> Minifig DNA -> Single Action -> Brickfilm Guard`) for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, or Runway (`scripts/shot_compiler.mjs`).
 4. **Rescue · 翻车救场**: audit prompts, episode specs, and rendered avatar crops with the **10-gate linter** (`scripts/drift_check.mjs`) to catch human fingers, Roblox box-body fusion, Minecraft voxel drift, rubbery limbs, embossed brand leaks, and lifeless stares.
-5. **Remix · 爆款积木模板二创**: adapt one of six authentic AFOL / LEGO community brickfilm templates (`stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`, `leftover-piece-panic`, `classic-space-mission`, `castle-dragon-siege`).
+5. **Remix · 爆款积木模板二创**: adapt one of six cinematic & AFOL brickfilm templates (`dont-push-cat` 6-shot shot-reverse-shot, `rainy-night-umbrella` rainy bokeh vignette, `moon-flower-astronaut` Earth-rise lunar fable, `stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`).
 6. **Render & Package · 本地3D定格直出**: render 3D turnaround sheets, Cast Acting Sheets, `256×256` avatar crops, 9:16 storyboards, and playable `.gif` / `.mp4` brickfilm animatics with synthesized ABS brick-click audio (`scripts/render_preview.mjs`).
 
 ## End-to-End Direct Brickfilm Workflow / 本地直出成片工作流
@@ -85,7 +85,19 @@ node scripts/drift_check.mjs --pack ./my-episode/episode.json --assets-dir ./my-
 - **Zero external npm dependencies.** All CLI scripts run on Node.js 18+ built-in modules; full MP4/GIF packaging uses Windows PowerShell `System.Drawing` and `ffmpeg` (PNG frames render on Linux/macOS/Windows without `ffmpeg`).
 - **Independent open-source project.** "LEGO-style" describes the interlocking plastic brick & minifigure stop-motion aesthetic (`brickfilm`). This Skill is unaffiliated with and not endorsed by the LEGO Group, and keeps all stud tops and chest badges strictly unbranded.
 
+## Cinematic Brickfilm Construction Rules / 电影感乐高短片构建法则
+
+Apply these five filmmaking patterns (detailed in [`references/cinematic-brickfilm-craft.md`](references/cinematic-brickfilm-craft.md)) so every generated 9:16 brickfilm reads like a real miniature movie rather than flat tripod clips:
+
+1. **Shot-Scale Alternation (`ECU ↔ Macro Insert ↔ Wide Master`)**: Alternate tight eye-line reaction close-ups (`ro.z ≈ 1.48–1.60`, face filling 55%+ of frame), macro prop inserts, and wide 3/4 spatial master shots (`ro.z ≈ 3.25`).
+2. **6-Shot Shot-Reverse-Shot & Beat-of-Black Smash Cuts**: For two-character or pet-vs-owner comedy, use a 6-shot cadence (`1.5s–3.5s` beats) with `"cutToBlack": true` (`0.5s–0.8s` black-frame crash beat) before revealing the wide aftermath.
+3. **Motivated Atmospheric Lighting (`skyMode` + `lightPreset`)**: Pair scenes with `warm_room` + `warm_sun` (sunlit backlit window), `rainy_bokeh` + `rainy_night` (city bokeh discs + `rainOverlay: true`), or `moon_earth` + `lunar_hard` (Earth-rise starry sky + crisp hard solar contrast).
+4. **Companion Scale Lock on Turnaround**: Lock minifigure + molded pet/hero prop side-by-side on the `3/4` turnaround sheet before shot generation.
+5. **Clean Cinema Subtitles & Close-Up Drift Audit**: Use minimal lower-third subtitles (`cinemaMode: true`, `subtitleEn`/`subtitleZh`, `<= 4` words) and `3×2` dark-slate storyboards (`darkBoard: true`) on cinematic shorts; audit faces and C-claws at close-up distance so 3D noses and five fingers never slip through.
+
 ## Reference Navigation / 参考文档索引
+
+- [`references/cinematic-brickfilm-craft.md`](references/cinematic-brickfilm-craft.md): shot-reverse-shot grammar, ECU/macro/wide alternation, smash-cut to black, rainy bokeh & Earth-rise lighting presets.
 
 - [`references/minifigure-geometry-and-materials.md`](references/minifigure-geometry-and-materials.md): canonical trapezoid torso, hollow head stud, C-claws, T-hip legs, ABS shaders, and studded baseplate rules.
 - [`references/classic-brick-catalog.md`](references/classic-brick-catalog.md): 10 minifigure archetypes, 8 pad-printed expressions, 3.18mm C-claw gear, and brick-built companions.
