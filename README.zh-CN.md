@@ -9,7 +9,7 @@
 [![命令行需要 Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#深入使用与脚本工具)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 
-**[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.3.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
+**[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.4.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
 
 [English](README.md) · **简体中文**
 
@@ -50,10 +50,10 @@
 
 ## 作为 Agent Skill 安装调用
 
-固定安装 [v1.3.0 Git 标签](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.3.0)即可获得正反打电影节奏、雨夜散景 / 地球升起光照、橙色模制猫与六套定格模板：
+固定安装 [v1.4.0 Git 标签](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.4.0)即可获得正反打电影节奏、雨夜散景 / 地球升起光照、橙色模制猫与六套定格模板：
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.3.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
 ```
 
 也可以通过跨 Agent 的 Skills CLI 从默认分支安装（支持 Claude Code、GitHub Copilot、Codex、Cursor、Gemini CLI、OpenClaw 与 Pi）：
@@ -71,6 +71,10 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 在绿色立体凸粒底板上，经典黄人仔拼命掰不开死锁的蓝黄 2x4 薄片，直到亮橙色起件器天降一撬清脆弹开。
 请直接渲染本地 MP4/GIF 预演、输出人仔设定卡、4 镜分镜与可灵/Sora 提示词。
 ```
+
+### 每个人仔都有自己的造型
+
+`"theme3d": "auto"` 自动生成一套每集不同的人仔造型；`"look": "红色卫衣、牛仔裤、黑色马尾、戴眼镜"`（中英文都行）用文字给任何人仔换装：12 种发件、8 种帽子、11 种躯干印花（可加条纹、格子）、印花短裤短裙、经典黄或肉色皮肤、眼镜、胡子、雀斑。剧本里用 CAST 的 `look=`、`LOOK <id>:` 和 `LOOKSEED:`。详见 [角色造型](references/character-looks.md)。
 
 ## 一支积木定格短片是怎么拆出来的
 

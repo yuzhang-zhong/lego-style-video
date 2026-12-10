@@ -45,6 +45,7 @@ export function getBundleFiles() {
     "scripts/cinema_rig.mjs",
     "scripts/acting.mjs",
     "scripts/spring_motion.mjs",
+    "scripts/look_kit.mjs",
     "scripts/edit_pipeline.mjs",
     "scripts/film_finish.mjs",
     "scripts/story_arc.mjs",

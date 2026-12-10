@@ -1,6 +1,6 @@
 {
   "name": "lego-style-video",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": false,
   "type": "module",
   "description": "LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.",
@@ -52,7 +52,7 @@
     "test:discovery": "node scripts/discovery_audit.mjs",
     "test:discovery:remote": "node scripts/discovery_audit.mjs --remote",
     "validate": "node scripts/validate_skill.mjs",
-    "test": "node --test tests/run_tests.mjs"
+    "test": "node --test tests/run_tests.mjs tests/look_tests.mjs"
   },
   "pi": {
     "skills": [

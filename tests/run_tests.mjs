@@ -160,7 +160,7 @@ test("render_preview smoke-renders a valid PNG from custom_story_spec.json witho
 
 test("validate_skill CLI verifies repository files, versions, and synced skill bundle", () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, "scripts", "validate_skill.mjs")], { cwd: ROOT, encoding: "utf8" });
-  assert.match(out, /lego-style-video v1.3.0 package is valid/);
+  assert.match(out, /lego-style-video v1.4.0 package is valid/);
 });
 
 // ---------- 1.3.0 director engine: camera, acting, edit, finish, story arc ----------

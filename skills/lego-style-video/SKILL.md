@@ -6,7 +6,7 @@ description: |
   中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、竖屏剧情分镜、角色一致性、C型夹爪手、凸粒底板、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # LEGO Style Video Skill
@@ -60,6 +60,7 @@ node scripts/render_preview.mjs --spec ./my-episode/episode.json --out-dir ./my-
 ```
 
 - **Screenplay**: `TITLE`, `TONE`, `TARGET`, `HOOK`, `HOOKTEXT`, `CAST: bob=builder:Bob:smirk`, `## SCENE build_table | 周六 10:00 / Sat 10:00 | bob:left sam:right`, dialogue lines `bob: 中文 / English (emotion)` and beats `[establish]` `[insert last_brick]` `[reaction sam deadpan]` `[action bob reach -> last_brick sfx=brick_click]` `[gag bob faceplant]` `[reveal sam snap smirk]` `[time_skip 三小时后 / 3 hours later]` `[button sam smirk]` `[cta 你会让出最后一块吗？/ Would you give it up?]` (full syntax at the top of `scripts/director.mjs`).
+- **Looks / 角色造型**: do not dress a whole cast in presets. `CAST: ava=auto:Ava` (or `"theme3d": "auto"`) generates a minifig outfit that changes per episode, `look=red hoodie+black ponytail` or a line `LOOK sam: 黄色毛线帽、戴眼镜、格子衬衫` describes anyone in words, and `builder~2` is a recoloured twin. `LOOKSEED:` re-rolls the generated looks; the shot list's *Cast looks* line says what each minifig wears. See [`references/character-looks.md`](references/character-looks.md).
 - **What it decides**: establishing wide per set (framed through a soft foreground brick), two-shot then singles with the 180° rule, reaction cutaways, macro inserts, no jump cuts, reading-time dialogue shots, a cold open, a time / place slate chip from the scene heading, the film's title over the last picture (`endTitle`), stop motion at 12 pictures a second.
 - **Cameras** (`shot.camera`): `size` (`ews` … `ecu`, `insert`), `subject` (cast id, stage target, `bob:hand_r`), `angle` (`eye` `low` `high` `overhead` `dutch`), `lens` (mm), `move` (`push_in` `pull_out` `truck_right` `crane_down` `handheld` `zoom_punch` …), `foreground` (`true` | `left` | `right`), `focus` / `focusTo` rack focus. Old presets (`push_in`, `close_up`, `wide_two_shot`) still work.
 - **Finish**: `--style cinematic` (default) = tabletop window light, macro depth of field on every shot, film look, bloom and light grain; `--style in_game` keeps it clean. `--stop-motion 12|8|off`, `--motion smooth|bounce`, `--quality draft|standard|high`.
@@ -122,3 +123,4 @@ Apply these five filmmaking patterns (detailed in [`references/cinematic-brickfi
 - [`references/rescue-and-anti-drift.md`](references/rescue-and-anti-drift.md): diagnostic matrix for Roblox fusion, human fingers, Minecraft voxels, rubbery limbs, and brand leaks.
 - [`references/short-video-beats-and-audio.md`](references/short-video-beats-and-audio.md): 9:16 brickfilm pacing, 12fps stop-motion holds, comic bubbles, and tactile ABS sound cues.
 - [`references/brickfilm-archetypes-catalog.md`](references/brickfilm-archetypes-catalog.md): 6 reusable 4-shot brickfilm story formats.
+- [`references/character-looks.md`](references/character-looks.md): generated and described minifig looks (`auto`, `look`, `~N`, `LOOK` / `LOOKSEED`), the words they understand and how they print.

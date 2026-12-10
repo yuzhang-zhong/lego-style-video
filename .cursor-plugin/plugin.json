@@ -1,7 +1,7 @@
 {
   "name": "lego-style-video",
   "description": "LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "yuzhang-zhong"
   },

@@ -42,7 +42,8 @@ import {
 import { resolveStopMotion } from "./film_finish.mjs";
 import { perform, speakingWindows } from "./acting.mjs";
 import { BOUNCE_CHANNELS, buildBounceTrack } from "./spring_motion.mjs";
-import { evalInstance, isAssetPlacement, placeInstance } from "./scene_kit.mjs";
+import { evalInstance, isAssetPlacement, normalizePalette, placeInstance } from "./scene_kit.mjs";
+import { colorway, describeLook, episodeLookSeed, isAutoTheme, resolveCastLooks, shadeRGB as lookShade, splitVariant } from "./look_kit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -265,7 +266,62 @@ function addStuddedBrick(hit, p, center, halfSize, color, rough = 0.15, id = 20,
 }
 
 // ---------- Smooth Anti-Aliased 2D Pad-Printed Minifigure Face Evaluator ----------
+/**
+ * Face print plus the look's face features (faceMod.features): blush, freckles, a beard and a
+ * mustache print under the expression; glasses and sunglasses over it.
+ */
 function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254, 205, 22]) {
+  const feats = faceMod.features;
+  if (!feats || !feats.length) return evalFaceDecalBase(u, v, expression, faceMod, baseSkin);
+  if (Math.abs(u) > 0.48 || Math.abs(v) > 0.48) return baseSkin;
+  const ink = [15, 18, 26];
+  // Facial hair is a shade lighter than very dark hair so the mouth print still reads on it.
+  const furBase = faceMod.featureColor || [74, 44, 24];
+  const fur = furBase[0] + furBase[1] + furBase[2] < 150 ? mixColor(furBase, [96, 74, 60], 0.45) : furBase;
+  const soft = (sd, w = 0.008) => clamp(0.5 - sd / w, 0, 1);
+  let base = baseSkin;
+  if (feats.includes("blush")) {
+    for (const s of [-1, 1]) {
+      const a = soft(fastHypot((u - s * 0.215) / 0.06, (v + 0.035) / 0.032) - 1, 0.3) * 0.55;
+      if (a > 0) base = mixColor(base, [244, 128, 140], a);
+    }
+  }
+  if (feats.includes("freckles")) {
+    for (const s of [-1, 1]) {
+      for (const [fx, fy] of [[0.17, -0.005], [0.21, 0.015], [0.2, -0.03], [0.245, -0.01]]) {
+        const a = soft(fastHypot(u - s * fx, v - fy) - 0.009, 0.004);
+        if (a > 0) base = mixColor(base, [168, 98, 40], a * 0.85);
+      }
+    }
+  }
+  if (feats.includes("beard")) {
+    const edge = -0.06 - 0.16 * (1 - Math.min(1, (u / 0.34) * (u / 0.34)));
+    const a = soft(v - edge, 0.012) * soft(Math.abs(u) - 0.34, 0.012);
+    if (a > 0) base = mixColor(base, fur, a);
+  }
+  if (feats.includes("mustache")) {
+    for (const s of [-1, 1]) {
+      const a = soft(fastHypot((u - s * 0.06) / 0.07, (v + 0.085 - Math.abs(u) * 0.2) / 0.026) - 1, 0.25);
+      if (a > 0) base = mixColor(base, fur, a);
+    }
+  }
+  let col = evalFaceDecalBase(u, v, expression, faceMod, base);
+  const sun = feats.includes("sunglasses");
+  if (sun || feats.includes("glasses")) {
+    for (const s of [-1, 1]) {
+      const qx = Math.abs(u - s * 0.13) - 0.075;
+      const qy = Math.abs(v - 0.07) - 0.05;
+      const dBox = Math.min(Math.max(qx, qy), 0) + fastHypot(Math.max(qx, 0), Math.max(qy, 0)) - 0.014;
+      if (sun && dBox < 0) col = mixColor([22, 26, 34], [110, 124, 144], clamp((v - 0.07 + (u - s * 0.13) * 0.6) * 5 + 0.15, 0, 0.35));
+      const ring = soft(Math.abs(dBox) - 0.009, 0.005);
+      if (ring > 0) col = mixColor(col, ink, ring);
+    }
+    if (Math.abs(u) < 0.045 && Math.abs(v - 0.085) < 0.008) col = ink;
+  }
+  return col;
+}
+
+function evalFaceDecalBase(u, v, expression = "smile", faceMod = {}, baseSkin = [254, 205, 22]) {
   if (Math.abs(u) > 0.44 || Math.abs(v) > 0.44) return baseSkin;
 
   const ink = [15, 18, 26];
@@ -492,11 +548,157 @@ export function getMinifigPreset(theme = "builder") {
   return { skin: YELLOW, top: [37, 99, 235], sleeve: [37, 99, 235], hip: [30, 41, 59], pants: [51, 65, 85], accent: [250, 204, 21], hairStyle: "messy", hairColor: [110, 54, 22], hat: null, details: ["hoodie_neat", "moon_badge"] };
 }
 
+// ---------- Free looks (look_kit) as hairpieces and prints ----------
+const LOOK_HAIR = new Set(["buzz", "short", "spiky", "curly", "long", "ponytail", "pigtails", "bun", "side_part"]);
+
+/** Hairpiece for a look hairstyle; covered = under a hat (only what hangs below it). */
+function legoLookHairSDF(p, style, covered) {
+  let d = 1e9;
+  const tc = (a, b, r1, r2) => {
+    d = Math.min(d, sdTaperedCapsule(p, a, b, r1, r2));
+  };
+  if (!covered) {
+    const q = { x: p.x / 0.246, y: (p.y - 0.165) / (style === "buzz" ? 0.12 : 0.145), z: (p.z + 0.015) / 0.25 };
+    d = Math.max((len3(q) - 1.0) * 0.15, -(p.y - 0.095 - p.z * 0.16));
+    if (style !== "buzz" && style !== "curly") tc(v3(-0.17, 0.2, 0.15), v3(0.17, 0.2, 0.15), 0.05, 0.05);
+    if (style === "short" || style === "spiky" || style === "bun" || style === "side_part") {
+      tc(v3(-0.222, 0.13, -0.01), v3(-0.228, 0.03, -0.01), 0.045, 0.034);
+      tc(v3(0.222, 0.13, -0.01), v3(0.228, 0.03, -0.01), 0.045, 0.034);
+      d = Math.min(d, sdRoundBox(sub3(p, v3(0, 0.07, -0.19)), v3(0.2, 0.12, 0.06), 0.04));
+    }
+    if (style === "spiky") {
+      for (const [x, z, tx, tz] of [[-0.13, 0.08, -0.2, 0.16], [0, 0.11, 0, 0.22], [0.13, 0.08, 0.2, 0.16], [-0.09, -0.08, -0.16, -0.16], [0.09, -0.08, 0.16, -0.16], [0, -0.02, 0, -0.04]]) {
+        tc(v3(x, 0.24, z), v3(tx, 0.37, tz), 0.065, 0.012);
+      }
+    }
+    if (style === "curly") {
+      for (const [x, y, z, r] of [[-0.15, 0.25, 0.1, 0.09], [0, 0.29, 0.06, 0.1], [0.15, 0.25, 0.1, 0.09], [-0.17, 0.24, -0.1, 0.1], [0.17, 0.24, -0.1, 0.1], [0, 0.27, -0.16, 0.1], [-0.24, 0.1, -0.04, 0.08], [0.24, 0.1, -0.04, 0.08], [-0.19, 0.05, -0.17, 0.085], [0.19, 0.05, -0.17, 0.085], [-0.08, 0.21, 0.17, 0.06], [0.08, 0.21, 0.17, 0.06]]) {
+        d = Math.min(d, sdSphere(sub3(p, v3(x, y, z)), r));
+      }
+    }
+    if (style === "bun") d = Math.min(d, sdSphere(sub3(p, v3(0, 0.33, -0.08)), 0.1));
+    if (style === "side_part") tc(v3(-0.19, 0.225, 0.12), v3(0.2, 0.26, 0.1), 0.055, 0.075);
+  }
+  if (style === "long") {
+    d = Math.min(d, sdRoundBox(sub3(p, v3(0, -0.08, -0.2)), v3(0.225, 0.27, 0.07), 0.05));
+    tc(v3(-0.235, 0.14, -0.01), v3(-0.25, -0.3, 0.0), 0.062, 0.05);
+    tc(v3(0.235, 0.14, -0.01), v3(0.25, -0.3, 0.0), 0.062, 0.05);
+  }
+  if (style === "ponytail") {
+    if (!covered) d = Math.min(d, sdRoundBox(sub3(p, v3(0, 0.06, -0.19)), v3(0.2, 0.13, 0.06), 0.04));
+    tc(v3(0, 0.13, -0.27), v3(0, -0.22, -0.33), 0.07, 0.042);
+  }
+  if (style === "pigtails") {
+    if (!covered) d = Math.min(d, sdRoundBox(sub3(p, v3(0, 0.06, -0.19)), v3(0.2, 0.13, 0.06), 0.04));
+    tc(v3(-0.265, 0.05, -0.04), v3(-0.33, -0.22, -0.04), 0.065, 0.04);
+    tc(v3(0.265, 0.05, -0.04), v3(0.33, -0.22, -0.04), 0.065, 0.04);
+  }
+  return d;
+}
+
+const LEGO_TOPS = {
+  hoodie: ["hoodie_neat"], tee: [], shirt: ["buttons", "collar"], jacket: ["jacket_open"], sweater: [], tank: ["tank_neck"],
+  dress: ["dress_waist"], suit: ["suit"], coat: ["buttons", "belt"], jersey: ["collar_v"], tunic: ["belt"]
+};
+const LEGO_HATS = { cap: "cap", beanie: "beanie", crown: "crown", hardhat: "hardhat_yellow", tophat: "tophat", headphones: "headphones", chef: "toque_white", bow: "bow" };
+const LEGO_PATTERNS = { stripes: "stripes_horiz", plaid: "plaid", star: "print_star", heart: "print_heart" };
+const LEGO_HAIR_ALIASES = { messy: "messy", bob: "bob" };
+
+/** A resolved look (look_kit) as a minifig palette override on top of the theme's preset. */
+function lookToMinifigPalette(entry, theme) {
+  if (!entry) return null;
+  const base = getMinifigPreset(theme);
+  const out = {};
+  if (entry.variant) for (const k of ["top", "sleeve", "hip", "pants", "accent", "hairColor"]) if (Array.isArray(base[k])) out[k] = colorway(base[k], entry.variant);
+  const L = entry.look;
+  if (!L) return out;
+  const full = entry.mode === "auto";
+  const has = (k) => full || (L.given || []).includes(k);
+  if (has("top") && L.top) {
+    out.top = L.top;
+    out.sleeve = L.top;
+  }
+  if (has("accent") && L.accent) out.accent = out.stripe = L.accent;
+  if (has("pants") && L.pants) out.pants = out.hip = L.pants;
+  if ((L.given || []).includes("shoes") && L.shoes) out.shoes = L.shoes;
+  if (has("skin") && L.skin) out.skin = L.skin;
+  if (has("hair") && L.hair) out.hairColor = L.hair;
+  if (has("hairStyle") && L.hairStyle) {
+    out.hairStyle = LEGO_HAIR_ALIASES[L.hairStyle] || L.hairStyle;
+    if (L.hairStyle === "bald") out.hairColor = null;
+    else if (!out.hairColor && !base.hairColor) out.hairColor = [74, 44, 24];
+  } else if (out.hairColor && (!base.hairStyle || base.hairStyle === "bald")) out.hairStyle = "short";
+  let details = null;
+  if (has("topStyle") && LEGO_TOPS[L.topStyle]) {
+    details = LEGO_TOPS[L.topStyle].slice();
+    if (L.topStyle === "tank") out.sleeve = L.skin && has("skin") ? L.skin : base.skin;
+  }
+  if (has("pattern") && L.pattern) {
+    details = details || (base.details || []).filter((d) => !Object.values(LEGO_PATTERNS).includes(d));
+    if (LEGO_PATTERNS[L.pattern]) details.push(LEGO_PATTERNS[L.pattern]);
+  }
+  if (has("pantsStyle") && L.pantsStyle === "overalls") details = [...(details || base.details || []), "overalls"];
+  if (details) out.details = details;
+  if (has("pantsStyle") && (L.pantsStyle === "shorts" || L.pantsStyle === "skirt")) out.legStyle = L.pantsStyle;
+  // A suit is one colour top to bottom unless the trousers are named.
+  if (has("topStyle") && L.topStyle === "suit" && !(L.given || []).includes("pants") && out.top) out.pants = out.hip = out.top;
+  if (has("topStyle") && L.topStyle === "dress") {
+    out.legStyle = "skirt";
+    out.pants = out.hip = out.top || base.top;
+  }
+  if (has("hat")) {
+    out.hat = L.hat ? LEGO_HATS[L.hat] || null : null;
+    out.hatColor = L.hatColor || null;
+    if (out.hat) out.defaultBackProp = null;
+  }
+  // A named hairstyle shows: the preset's work hat comes off unless the look keeps a hat.
+  else if (has("hairStyle") && L.hairStyle && L.hairStyle !== "bald" && base.hat) out.hat = null;
+  if (has("features")) out.features = (L.features || []).slice();
+  return out;
+}
+
+function minifigThemeOf(c = {}) {
+  const vis = c.visualDNA && typeof c.visualDNA === "object" ? c.visualDNA : {};
+  const explicit = splitVariant(vis.theme3d || c.theme3d || "").theme;
+  const arch = vis.archetype || c.archetype;
+  if (isAutoTheme(explicit) || (!explicit && isAutoTheme(arch))) return "teal";
+  return mapArchetypeTo3DTheme(arch, explicit);
+}
+
+/** Looks of an episode's cast, exactly as the renderer dresses them (null for a plain preset). */
+export function resolveEpisodeLooks(specData = {}) {
+  const castList = Array.isArray(specData.cast) ? specData.cast : [];
+  return resolveCastLooks(castList, { platform: "lego", seed: episodeLookSeed(specData), topOf: (i) => getMinifigPreset(minifigThemeOf(castList[i])).top });
+}
+
+/** One line per dressed cast member, for shot lists and prompts. */
+export function describeEpisodeLooks(specData = {}, lang = "zh") {
+  const castList = Array.isArray(specData.cast) ? specData.cast : [];
+  return resolveEpisodeLooks(specData)
+    .map((e, i) => {
+      if (!e) return null;
+      const c = castList[i] || {};
+      const who = c.name || c.id || `#${i + 1}`;
+      if (e.look) return `${who}: ${describeLook(e.look, lang)}`;
+      return lang === "zh" ? `${who}: 配色变体 ${e.variant}` : `${who}: colourway ${e.variant}`;
+    })
+    .filter(Boolean);
+}
+
 // ---------- Molded Glossy ABS Hairpieces & Headgear (Complete Stud Coverage!) ----------
 function evalMinifigHeadgearSDF(hit, pHead, pal, driftMode) {
   if (driftMode !== "none") return;
 
-  if (pal.hairColor && pal.hairStyle && pal.hairStyle !== "bald") {
+  // A hat (not headphones / a bow / a crown) hides the crown of the hairpiece: only what hangs
+  // below it (long hair, a bob, tails) stays.
+  const covered = Boolean(pal.hat) && !["headphones", "bow", "crown"].includes(pal.hat);
+  if (pal.hairColor && pal.hairStyle && pal.hairStyle !== "bald" && LOOK_HAIR.has(pal.hairStyle)) {
+    hit.add(legoLookHairSDF(pHead, pal.hairStyle, covered), pal.hairColor, 0.15, 5);
+    if ((pal.hairStyle === "ponytail" || pal.hairStyle === "pigtails") && !covered) {
+      const ties = pal.hairStyle === "ponytail" ? [v3(0, 0.14, -0.262)] : [v3(-0.262, 0.05, -0.04), v3(0.262, 0.05, -0.04)];
+      for (const t of ties) hit.add(sdSphere(sub3(pHead, t), 0.04), pal.accent || [236, 72, 153], 0.12, 5);
+    }
+  } else if (pal.hairColor && pal.hairStyle && pal.hairStyle !== "bald" && !covered) {
     // High-crowned sculpted dome that completely encloses the hollow top stud (y up to 0.285!)
     const qCap = { x: pHead.x / 0.246, y: (pHead.y - 0.165) / 0.145, z: (pHead.z + 0.015) / 0.250 };
     let dHair = (len3(qCap) - 1.0) * 0.15;
@@ -518,6 +720,49 @@ function evalMinifigHeadgearSDF(hit, pHead, pal, driftMode) {
 
   const hat = pal.hat;
   if (!hat) return;
+  const hc = pal.hatColor;
+  if (hat === "cap") {
+    const c = hc || [220, 38, 38];
+    hit.add(sdRoundedCylinder(sub3(pHead, v3(0, 0.17, 0)), 0.244, 0.072, 0.108), c, 0.14, 5);
+    hit.add(sdRoundBox(rotX(sub3(pHead, v3(0, 0.095, 0.195)), 0.14), v3(0.182, 0.020, 0.125), 0.012), mixColor(c, [0, 0, 0], 0.22), 0.14, 5);
+    return;
+  }
+  if (hat === "beanie") {
+    const c = hc || [24, 28, 38];
+    hit.add(sdRoundedCylinder(sub3(pHead, v3(0, 0.18, 0)), 0.240, 0.078, 0.112), c, 0.18, 5);
+    hit.add(sdRoundedCylinder(sub3(pHead, v3(0, 0.108, 0)), 0.250, 0.022, 0.032), mixColor(c, [0, 0, 0], 0.2), 0.18, 5);
+    hit.add(sdSphere(sub3(pHead, v3(0, 0.32, 0)), 0.06), mixColor(c, [255, 255, 255], 0.55), 0.3, 5);
+    return;
+  }
+  if (hat === "tophat") {
+    const c = hc || [30, 32, 38];
+    hit.add(Math.min(sdRoundedCylinder(sub3(pHead, v3(0, 0.135, 0)), 0.3, 0.01, 0.014), sdRoundedCylinder(sub3(pHead, v3(0, 0.3, 0)), 0.2, 0.014, 0.16)), c, 0.12, 5);
+    hit.add(sdRoundedCylinder(sub3(pHead, v3(0, 0.18, 0)), 0.204, 0.006, 0.03), [196, 40, 50], 0.14, 5);
+    return;
+  }
+  if (hat === "crown") {
+    const c = hc || [250, 204, 21];
+    let d = Math.max(sdRoundedCylinder(sub3(pHead, v3(0, 0.25, 0)), 0.17, 0.01, 0.035), -sdRoundedCylinder(sub3(pHead, v3(0, 0.26, 0)), 0.135, 0.006, 0.06));
+    for (let k = 0; k < 5; k++) {
+      const a = (k * Math.PI * 2) / 5 + Math.PI / 2;
+      d = Math.min(d, sdTaperedCapsule(pHead, v3(Math.cos(a) * 0.152, 0.27, Math.sin(a) * 0.152), v3(Math.cos(a) * 0.16, 0.35, Math.sin(a) * 0.16), 0.03, 0.008));
+    }
+    hit.add(d, c, 0.08, 5);
+    return;
+  }
+  if (hat === "headphones") {
+    const c = hc || [244, 246, 250];
+    const dBand = Math.max(Math.abs(fastHypot(pHead.x, pHead.y - 0.02) - 0.27) - 0.02, Math.abs(pHead.z) - 0.04, -pHead.y + 0.02);
+    hit.add(dBand, c, 0.12, 5);
+    hit.add(Math.min(sdRoundedCylinder(rotZ(sub3(pHead, v3(-0.245, 0.0, 0)), Math.PI / 2), 0.085, 0.02, 0.035), sdRoundedCylinder(rotZ(sub3(pHead, v3(0.245, 0.0, 0)), Math.PI / 2), 0.085, 0.02, 0.035)), mixColor(c, [0, 0, 0], 0.15), 0.12, 5);
+    return;
+  }
+  if (hat === "bow") {
+    const c = hc || [236, 72, 153];
+    const q = sub3(pHead, v3(0.13, 0.28, 0.06));
+    hit.add(Math.min(sdRoundBox(rotZ(sub3(q, v3(-0.065, 0, 0)), 0.35), v3(0.06, 0.04, 0.03), 0.02), sdRoundBox(rotZ(sub3(q, v3(0.065, 0, 0)), -0.35), v3(0.06, 0.04, 0.03), 0.02), sdSphere(q, 0.035)), c, 0.12, 5);
+    return;
+  }
   if (hat === "hardhat_yellow") {
     const dDome = sdRoundedCylinder(sub3(pHead, v3(0, 0.17, 0)), 0.246, 0.082, 0.112);
     const dRidge = sdRoundBox(sub3(pHead, v3(0, 0.268, 0)), v3(0.038, 0.030, 0.215), 0.012);
@@ -809,7 +1054,48 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
         const ang = Math.atan2(sy, sx);
         if (fastHypot(sx, sy) < 0.042 + 0.018 * Math.cos(ang * 5)) col = [250, 204, 21];
       }
-      if (det.includes("stripes_horiz") && (Math.floor((pTorso.y + 0.5) / 0.085) & 1)) col = [241, 245, 249];
+      if (det.includes("stripes_horiz") && (Math.floor((pTorso.y + 0.5) / 0.085) & 1)) col = pal.stripe || [241, 245, 249];
+      if (det.includes("plaid")) {
+        const bx = Math.floor((pTorso.x + 1) / 0.07) & 1;
+        const by = Math.floor((pTorso.y + 1) / 0.07) & 1;
+        if (bx && by) col = mixColor(col, [0, 0, 0], 0.32);
+        else if (bx || by) col = mixColor(col, pal.accent || [255, 255, 255], 0.3);
+      }
+      if (det.includes("tank_neck") && pTorso.y > 0.1 && Math.abs(pTorso.x) < 0.05 + (pTorso.y - 0.1) * 0.6) col = pal.skin;
+      if (det.includes("dress_waist") && Math.abs(pTorso.y + 0.12) < 0.012) col = mixColor(col, [0, 0, 0], 0.25);
+      if (det.includes("jacket_open")) {
+        const half = 0.062 + Math.max(0, pTorso.y - 0.1) * 0.35;
+        if (Math.abs(pTorso.x) < half) col = pTorso.y > 0.225 && Math.abs(pTorso.x) < 0.05 ? pal.skin : pal.accent || [244, 244, 240];
+        else if (Math.abs(Math.abs(pTorso.x) - half) < 0.011) col = mixColor(pal.top, [0, 0, 0], 0.3);
+      }
+      if (det.includes("suit")) {
+        const half = pTorso.y > -0.06 ? (pTorso.y + 0.06) * 0.42 : -1;
+        if (Math.abs(pTorso.x) < half) col = Math.abs(pTorso.x) < 0.02 && pTorso.y < 0.2 ? pal.accent || [190, 30, 45] : [244, 244, 240];
+        else if (Math.abs(Math.abs(pTorso.x) - half) < 0.01) col = mixColor(pal.top, [0, 0, 0], 0.3);
+        if (Math.abs(pTorso.x) < 0.022 && pTorso.y <= -0.06 && pTorso.y > -0.12) col = pal.accent || [190, 30, 45];
+      }
+      if (det.includes("buttons")) {
+        if (Math.abs(pTorso.x) < 0.006 && pTorso.y < 0.2) col = mixColor(col, [0, 0, 0], 0.25);
+        for (const by of [0.12, 0.02, -0.08, -0.18]) col = mixColor(col, [240, 240, 236], smoothstep(0.016, 0.01, fastHypot(pTorso.x - 0.024, pTorso.y - by)));
+      }
+      if (det.includes("collar") && pTorso.y > 0.19 && Math.abs(pTorso.x) > 0.012 && Math.abs(pTorso.x) < 0.11 && pTorso.y - 0.19 < (0.11 - Math.abs(pTorso.x)) * 0.8) {
+        col = mixColor(pal.top, [255, 255, 255], 0.35);
+      }
+      if (det.includes("overalls")) {
+        const strap = Math.abs(Math.abs(pTorso.x) - 0.1) < 0.02 && pTorso.y >= 0.08;
+        if ((Math.abs(pTorso.x) < 0.13 && pTorso.y < 0.08) || strap || pTorso.y < -0.17) col = pal.pants;
+        col = mixColor(col, [234, 190, 64], Math.max(smoothstep(0.02, 0.012, fastHypot(pTorso.x - 0.1, pTorso.y - 0.07)), smoothstep(0.02, 0.012, fastHypot(pTorso.x + 0.1, pTorso.y - 0.07))));
+      }
+      if (det.includes("print_star")) {
+        const sx = pTorso.x - 0.09;
+        const sy = pTorso.y - 0.07;
+        if (fastHypot(sx, sy) < 0.04 + 0.018 * Math.cos(Math.atan2(sy, sx) * 5)) col = pal.accent || [250, 204, 21];
+      }
+      if (det.includes("print_heart")) {
+        const hx = (pTorso.x - 0.09) / 0.05;
+        const hy = (pTorso.y - 0.07) / 0.05;
+        if (fastHypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = pal.accent || [236, 72, 153];
+      }
       if (det.includes("knight_crest")) {
         const ty = 0.14 - pTorso.y;
         if (ty >= 0 && ty <= 0.24 && Math.abs(pTorso.x) < 0.12 - Math.max(0, ty - 0.10) * 0.8) {
@@ -873,7 +1159,7 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
         if ((vx + vy + vz) % 2 === 0) hCol = [hCol[0] - 32, hCol[1] - 32, hCol[2] - 20];
       }
       if (dHead < 0.012 && pHeadLocal.z > 0.08) {
-        hCol = evalFaceDecal(pHeadLocal.x / 0.42, pHeadLocal.y / 0.37, expression, { gazeX, gazeY, brows, blink, mouth }, hCol);
+        hCol = evalFaceDecal(pHeadLocal.x / 0.42, pHeadLocal.y / 0.37, expression, { gazeX, gazeY, brows, blink, mouth, features: pal.features || null, featureColor: pal.hairColor || null }, hCol);
       }
       hit.add(dHead, hCol, isRobloxDrift ? 0.30 : 0.12, 4);
     }
@@ -951,7 +1237,16 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
       const dBarrel = sdRoundedCylinder(rotZ(pLegLoc, Math.PI / 2), 0.146, 0.012, 0.128);
       const dShaft = sdRoundBox(sub3(pLegLoc, v3(0, legCenterY, 0)), v3(0.130, legH, 0.148), 0.014);
       const dToe = sdRoundBox(sub3(pLegLoc, v3(0, toeY, 0.036)), v3(0.130, 0.060, 0.145), 0.012);
-      hit.add(Math.min(dBarrel, dShaft, dToe), pal.pants, 0.15, 9);
+      let legCol = pal.pants;
+      // Printed shorts / skirt legs (bare lower leg) and printed shoes (looks).
+      if (pal.legStyle && pLegLoc.y < (shortLegs ? -0.2 : -0.25)) legCol = pal.skin;
+      if (pal.shoes && pLegLoc.y < toeY + 0.04) legCol = pal.shoes;
+      hit.add(Math.min(dBarrel, dShaft, dToe), legCol, 0.15, 9);
+    }
+    if (pal.legStyle === "skirt") {
+      const q = sub3(p, v3(0, -0.3, 0.004));
+      const w = 0.31 + Math.max(0, -q.y) * 0.25;
+      hit.add(sdRoundBox(q, v3(w, 0.105, 0.17 + Math.max(0, -q.y) * 0.1), 0.03), pal.pants, 0.15, 9);
     }
   }
   }
@@ -3451,16 +3746,27 @@ function resolveSignatureActingPose(ce = {}, idx = 0) {
 
 export function buildDeclarativeEpisodeBuilder(specData = {}) {
   const rawCast = Array.isArray(specData.cast) && specData.cast.length > 0 ? specData.cast : [{ id: "builder", name: "Master Bob", archetype: "classic-builder", rig: "classic-minifig" }];
+  // Free looks: "auto" themes get a generated outfit, look text dresses a preset, "builder~2" recolours it.
+  const castLooks = resolveEpisodeLooks({ ...specData, cast: rawCast });
   const castEntries = rawCast.map((c, idx) => {
     const vis = c.visualDNA && typeof c.visualDNA === "object" ? c.visualDNA : {};
+    const theme = minifigThemeOf(c);
+    const lookPal = lookToMinifigPalette(castLooks[idx], theme);
+    // Friendly colours ({ shirt: "teal", pants: "navy", hair: "brown" }) dress the matching parts.
+    const friendly = normalizePalette({ ...(vis.colors || {}), ...(c.colors || c.palette || {}) }) || {};
+    if (friendly.top && !friendly.sleeve) friendly.sleeve = friendly.top;
+    if (friendly.pants && !friendly.hip) friendly.hip = friendly.pants;
+    const explicit = { ...(vis.customPalette || {}), ...(c.customPalette || {}), ...friendly };
+    const customPalette = lookPal || Object.keys(explicit).length ? { ...(lookPal || {}), ...explicit } : null;
+    const look = castLooks[idx] && castLooks[idx].look;
     return {
       id: c.id || `cast_${idx}`,
       name: c.name || `Minifig ${idx + 1}`,
       rig: vis.rig || c.rig || specData.rig || "classic-minifig",
-      theme: mapArchetypeTo3DTheme(vis.archetype || c.archetype, vis.theme3d || c.theme3d),
-      customPalette: c.customPalette || vis.customPalette || null,
+      theme,
+      customPalette,
       noAccessories: Boolean(vis.noAccessories ?? c.noAccessories),
-      shortLegs: (vis.rig || c.rig) === "short-legs",
+      shortLegs: (vis.rig || c.rig) === "short-legs" || Boolean(look && look.build === "kid" && (look.given || []).includes("build")),
       defaultFace: vis.face || c.face || "smile",
       defaultBackProp: c.backProp ?? null,
       holds: c.holds || null,
@@ -4259,7 +4565,7 @@ function plateName(prefix, s, k) {
 }
 
 // Bump when the renderer output changes so kept plates (--keep-tmp) are re-rendered.
-const PLATE_RENDERER_VERSION = "1.3.0-director-plates";
+const PLATE_RENDERER_VERSION = "1.4.0-director-plates";
 
 // Spec keys only the edit stage reads (finish, captions, sound, publishing): re-grading,
 // re-captioning or re-scoring reuses kept plates.

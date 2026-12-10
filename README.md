@@ -9,7 +9,7 @@ An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns a s
 [![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#under-the-hood)
 [![MIT license](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 
-**[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.3.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
+**[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.4.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -50,10 +50,10 @@ Both 15-second local animatics share the exact same cast (Master Bob and Classic
 
 ## Install as an Agent Skill
 
-Pin the [v1.3.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.3.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
+Pin the [v1.4.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.4.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.3.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
 ```
 
 Or install from the default branch with the cross-agent Skills CLI (Claude Code, GitHub Copilot, Codex, Cursor, Gemini CLI, OpenClaw, and Pi):
@@ -71,6 +71,10 @@ Use $lego-style-video to generate a 15-second 9:16 brickfilm on a green studded 
 two stuck 2x4 plates refuse to separate until a Bright Orange Brick Separator descends and snaps them apart.
 Produce the local MP4/GIF animatic, minifigure sheet, 4-shot storyboard, and optional Kling / Sora I2V prompts.
 ```
+
+### Every minifig, their own look
+
+`"theme3d": "auto"` gives a cast member a generated minifig outfit that changes per episode, and `"look": "red hoodie, blue jeans, black ponytail, glasses"` (or `红色卫衣、牛仔裤、黑色马尾、戴眼镜`) dresses anyone in words: 12 hairpieces, 8 hats, 11 torso prints with stripes or plaid, printed shorts and skirts, yellow or nougat skin, glasses, beards and freckles. In a screenplay: `look=` on a CAST entry, `LOOK <id>:` and `LOOKSEED:`. See [character looks](references/character-looks.md).
 
 ## How a brickfilm short comes together
 
