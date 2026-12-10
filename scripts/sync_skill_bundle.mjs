@@ -41,6 +41,14 @@ export function getBundleFiles() {
     "scripts/shot_compiler.mjs",
     "scripts/drift_check.mjs",
     "scripts/render_preview.mjs",
+    "scripts/director.mjs",
+    "scripts/cinema_rig.mjs",
+    "scripts/acting.mjs",
+    "scripts/spring_motion.mjs",
+    "scripts/edit_pipeline.mjs",
+    "scripts/film_finish.mjs",
+    "scripts/story_arc.mjs",
+    "scripts/scene_kit.mjs",
     "scripts/compose_boards.ps1"
   ]
     .map(normalizeRelativePath)

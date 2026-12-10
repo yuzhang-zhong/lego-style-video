@@ -1,4 +1,4 @@
-# LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.2.0)
+# LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.3.0)
 
 ## 1. Problem Statement & Differentiation
 General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway, Veo) frequently drift when given vague "LEGO animation" prompts:
@@ -30,7 +30,7 @@ General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runwa
 
 ## 4. CLI Quick Reference & Verification
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.2.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.3.0
 npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
 node scripts/render_preview.mjs --spec templates/custom_story_spec.json --out-dir out/brick-demo --force
 node scripts/shot_compiler.mjs --spec templates/custom_story_spec.json --engine local3d --lang en

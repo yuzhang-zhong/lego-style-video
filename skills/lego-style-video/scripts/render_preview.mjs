@@ -19,11 +19,37 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import os from "node:os";
+import crypto from "node:crypto";
+import { ANGLES, describeCamera, ease, hash01, isCinematicCamera, projectPoint, solveCinematicCamera } from "./cinema_rig.mjs";
+import {
+  buildAssSubtitles,
+  buildEditTimeline,
+  buildSoundtrack,
+  createFrameSource,
+  encodeDepth,
+  encodeEpisode,
+  finishStill,
+  hasFfmpeg,
+  makePreviewGif,
+  planShotDurations,
+  prepareFinish,
+  resolveEpisodeStyle,
+  resolveFinish,
+  resolveQualityProfile,
+  stripEmphasis
+} from "./edit_pipeline.mjs";
+import { resolveStopMotion } from "./film_finish.mjs";
+import { perform, speakingWindows } from "./acting.mjs";
+import { BOUNCE_CHANNELS, buildBounceTrack } from "./spring_motion.mjs";
+import { evalInstance, isAssetPlacement, placeInstance } from "./scene_kit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+// Math.hypot is several times slower than a square root in V8 and runs in every SDF sample.
+const fastHypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 const mix = (a, b, t) => a + (b - a) * t;
 const smoothstep = (e0, e1, x) => {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
@@ -37,7 +63,7 @@ const add3 = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const mul3 = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
 const dot3 = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
-const len3 = (a) => Math.hypot(a.x, a.y, a.z);
+const len3 = (a) => fastHypot(a.x, a.y, a.z);
 const norm3 = (a) => {
   const l = len3(a) || 1;
   return { x: a.x / l, y: a.y / l, z: a.z / l };
@@ -72,13 +98,13 @@ function sdRoundBox(p, b, r) {
   const qx = Math.abs(p.x) - b.x + r;
   const qy = Math.abs(p.y) - b.y + r;
   const qz = Math.abs(p.z) - b.z + r;
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
+  return fastHypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
 }
 
 function sdRoundedCylinder(p, ra, rb, h) {
-  const dx = Math.hypot(p.x, p.z) - ra + rb;
+  const dx = fastHypot(p.x, p.z) - ra + rb;
   const dy = Math.abs(p.y) - h + rb;
-  return Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - rb;
+  return Math.min(Math.max(dx, dy), 0) + fastHypot(Math.max(dx, 0), Math.max(dy, 0)) - rb;
 }
 
 function sdSphere(p, r) {
@@ -111,7 +137,7 @@ function sdTrapezoidTorso(p, botW, topW, h, d, r) {
   const s = bx < 0 && qy < 0 ? -1 : 1;
   const d2 = s * Math.sqrt(Math.min(qx * qx + qy * qy, bx * bx + by * by));
   const dz = Math.abs(p.z) - hz;
-  return Math.hypot(Math.max(d2, 0), Math.max(dz, 0)) + Math.min(Math.max(d2, dz), 0) - r;
+  return fastHypot(Math.max(d2, 0), Math.max(dz, 0)) + Math.min(Math.max(d2, dz), 0) - r;
 }
 
 function sdMinifigCClaw(p, side = 1, wristRoll = 0) {
@@ -211,7 +237,7 @@ function addBaseplateStuds(hit, p, floorY, studCol, opts = {}) {
 
 function addStuddedBrick(hit, p, center, halfSize, color, rough = 0.15, id = 20, studTop = true) {
   const q = sub3(p, center);
-  const boundR = Math.hypot(halfSize.x, halfSize.y, halfSize.z) + 0.12;
+  const boundR = fastHypot(halfSize.x, halfSize.y, halfSize.z) + 0.12;
   if (len3(q) - boundR > hit.d) return;
 
   const dBox = sdRoundBox(q, halfSize, Math.min(0.014, halfSize.y * 0.42));
@@ -224,7 +250,9 @@ function addStuddedBrick(hit, p, center, halfSize, color, rough = 0.15, id = 20,
     hit.add(dBox, col, rough, id);
   }
 
-  if (studTop && q.y > halfSize.y - 0.03 && q.y < halfSize.y + 0.09 && Math.abs(q.x) < halfSize.x - 0.015 && Math.abs(q.z) < halfSize.z - 0.015) {
+  // Studs are evaluated at any height above the top (nearest stud cell, clamped to the brick):
+  // skipping them above a thin band let rays from above step straight into a stud.
+  if (studTop && q.y > halfSize.y - 0.03 && q.y - (halfSize.y + 0.064) < hit.d) {
     const nx = Math.max(1, Math.round((halfSize.x * 2) / STUD_PITCH));
     const nz = Math.max(1, Math.round((halfSize.z * 2) / STUD_PITCH));
     const sx = clamp(Math.floor((q.x + (nx * STUD_PITCH) / 2) / STUD_PITCH), 0, nx - 1);
@@ -251,6 +279,9 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
   const gx = clamp(Number(faceMod.gazeX) || 0, -1, 1);
   const gy = clamp(Number(faceMod.gazeY) || 0, -1, 1);
   const browMode = String(faceMod.brows || "").toLowerCase();
+  // Blinks and talking mouths are replacement prints, the way brickfilmers swap faces.
+  const blinkNow = Number(faceMod.blink) > 0.5 && !["deadpan", "sleepy", "dizzy"].includes(expression);
+  const talk = clamp(Number(faceMod.mouth) || 0, 0, 1);
 
   const eyeSign = u >= 0 ? 1 : -1;
   const eyeCx = eyeSign * 0.128;
@@ -293,22 +324,25 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
   }
 
   // 3. Anti-Aliased Pad-Printed Eyes with Directional Pupil Tracking
-  if (expression === "deadpan") {
+  if (blinkNow) {
+    const lidM = smoothstep(0.058 + aa, 0.058 - aa, Math.abs(lx)) * smoothstep(0.013 + aa, 0.013 - aa, Math.abs(ey + 0.004 + lx * lx * 2.2));
+    if (lidM > 0) col = mixColor(col, ink, lidM);
+  } else if (expression === "deadpan") {
     const slx = lx - gx * 0.024;
     const sey = ey - gy * 0.012;
     const barM = smoothstep(0.068 + aa, 0.068 - aa, Math.abs(slx)) * smoothstep(0.017 + aa, 0.017 - aa, Math.abs(sey));
     if (barM > 0) col = mixColor(col, ink, barM);
-    if (Math.hypot(gx, gy) > 0.18 && ey < sey) {
+    if (fastHypot(gx, gy) > 0.18 && ey < sey) {
       const px = lx - gx * 0.036;
       const py = ey - gy * 0.014 + 0.022;
-      const pM = smoothstep(1.0 + 0.25, 1.0 - 0.25, Math.hypot(px / 0.026, py / 0.026));
+      const pM = smoothstep(1.0 + 0.25, 1.0 - 0.25, fastHypot(px / 0.026, py / 0.026));
       if (pM > 0) col = mixColor(col, ink, pM);
     }
   } else if (expression === "sleepy") {
     const slx = lx - gx * 0.020;
     const barM = smoothstep(0.070 + aa, 0.070 - aa, Math.abs(slx)) * smoothstep(0.016 + aa, 0.016 - aa, Math.abs(ey + 0.008));
     if (barM > 0) col = mixColor(col, ink, barM);
-    const lidR = Math.hypot(slx / 0.058, (ey + 0.008) / 0.038);
+    const lidR = fastHypot(slx / 0.058, (ey + 0.008) / 0.038);
     if (ey < -0.008) {
       const arcM = smoothstep(1.08, 0.92, lidR) * smoothstep(0.62, 0.74, lidR);
       if (arcM > 0) col = mixColor(col, ink, arcM);
@@ -318,24 +352,24 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
     const xM = Math.max(smoothstep(0.021 + aa, 0.021 - aa, Math.abs(ex - ey)), smoothstep(0.021 + aa, 0.021 - aa, Math.abs(ex + ey)));
     if (boxM * xM > 0) col = mixColor(col, ink, boxM * xM);
   } else if (expression === "shocked") {
-    const rOut = Math.hypot((lx - gx * 0.006) / 0.074, (ey - gy * 0.005) / 0.082);
+    const rOut = fastHypot((lx - gx * 0.006) / 0.074, (ey - gy * 0.005) / 0.082);
     const outM = smoothstep(1.08, 0.92, rOut);
     if (outM > 0) {
       const ringM = smoothstep(0.74, 0.84, rOut);
       let eCol = mixColor(white, ink, ringM);
       const px = lx - gx * 0.030;
       const py = ey - gy * 0.028;
-      const pupM = smoothstep(1.15, 0.85, Math.hypot(px / 0.031, py / 0.035));
+      const pupM = smoothstep(1.15, 0.85, fastHypot(px / 0.031, py / 0.035));
       eCol = mixColor(eCol, ink, pupM);
       col = mixColor(col, eCol, outM);
     }
   } else if (expression === "suspicious") {
     const elx = lx - gx * 0.036;
     const eey = ey - gy * 0.010;
-    const rEye = Math.hypot(elx / 0.046, eey / 0.044);
+    const rEye = fastHypot(elx / 0.046, eey / 0.044);
     const eyeM = smoothstep(1.12, 0.88, rEye) * smoothstep(0.026, 0.008, ey);
     if (eyeM > 0) {
-      const hlM = smoothstep(1.15, 0.80, Math.hypot((elx + 0.014) / 0.015, (eey - 0.006) / 0.015));
+      const hlM = smoothstep(1.15, 0.80, fastHypot((elx + 0.014) / 0.015, (eey - 0.006) / 0.015));
       col = mixColor(col, mixColor(ink, white, hlM), eyeM);
     }
     const lidM = smoothstep(0.068 + aa, 0.068 - aa, Math.abs(lx)) * smoothstep(0.014 + aa, 0.014 - aa, Math.abs(ey - 0.020));
@@ -343,10 +377,10 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
   } else {
     const elx = lx - gx * 0.028;
     const eey = ey - gy * 0.018;
-    const rEye = Math.hypot(elx / 0.049, eey / 0.063);
+    const rEye = fastHypot(elx / 0.049, eey / 0.063);
     const eyeM = smoothstep(1.10, 0.90, rEye);
     if (eyeM > 0) {
-      const rHl = Math.hypot((elx - gx * 0.005 + 0.016) / 0.019, (eey - gy * 0.005 - 0.021) / 0.019);
+      const rHl = fastHypot((elx - gx * 0.005 + 0.016) / 0.019, (eey - gy * 0.005 - 0.021) / 0.019);
       const hlM = smoothstep(1.15, 0.80, rHl);
       col = mixColor(col, mixColor(ink, white, hlM), eyeM);
     }
@@ -354,8 +388,20 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
 
   // 4. Anti-Aliased Pad-Printed Mouth
   const my = v + 0.125;
-  if (expression === "shocked") {
-    const rM = Math.hypot(u / 0.080, my / 0.088);
+  if (talk > 0.2 && expression !== "shocked") {
+    // Open-mouth replacement print: half open or fully open on the dialogue blips.
+    const rxT = 0.062 + 0.03 * talk;
+    const ryT = 0.024 + 0.05 * talk;
+    const rM = fastHypot(u / rxT, (my + 0.004) / ryT);
+    const mMask = smoothstep(1.08, 0.92, rM);
+    if (mMask > 0) {
+      let mCol = mouthIn;
+      if (talk > 0.7 && my + 0.004 < -ryT * 0.35) mCol = mixColor(mCol, tongue, 0.85);
+      mCol = mixColor(mCol, ink, smoothstep(0.7, 0.84, rM));
+      col = mixColor(col, mCol, mMask);
+    }
+  } else if (expression === "shocked") {
+    const rM = fastHypot(u / 0.080, my / 0.088);
     const mMask = smoothstep(1.08, 0.92, rM);
     if (mMask > 0) {
       let mCol = mouthIn;
@@ -367,7 +413,7 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
   } else if (expression === "tears" || expression === "grin") {
     const rx = 0.134;
     const ry = 0.088;
-    const rArc = Math.hypot(u / rx, (my - 0.035) / (ry + 0.035));
+    const rArc = fastHypot(u / rx, (my - 0.035) / (ry + 0.035));
     const topClip = smoothstep(0.042, 0.028, my);
     const arcMask = smoothstep(1.06, 0.94, rArc) * topClip;
     if (arcMask > 0) {
@@ -379,7 +425,7 @@ function evalFaceDecal(u, v, expression = "smile", faceMod = {}, baseSkin = [254
       col = mixColor(col, mCol, arcMask);
     }
   } else if (expression === "sleepy") {
-    const rY = Math.hypot(u / 0.044, my / 0.050);
+    const rY = fastHypot(u / 0.044, my / 0.050);
     const mMask = smoothstep(1.12, 0.88, rY);
     if (mMask > 0) col = mixColor(col, mixColor(mouthIn, ink, smoothstep(0.66, 0.80, rY)), mMask);
   } else if (expression === "deadpan" || expression === "dizzy" || expression === "suspicious") {
@@ -542,7 +588,7 @@ function evalClawPropSDF(hit, pClawCenter, propType, armPitch = 0) {
         if (pm.z > 0.04) {
           const hx = pm.x / 0.042;
           const hy = (pm.y + 0.005) / 0.042;
-          if (Math.hypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = [212, 34, 42];
+          if (fastHypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = [212, 34, 42];
         }
       }
       hit.add(dBody, col, 0.11, 8);
@@ -650,6 +696,19 @@ function evalClawPropSDF(hit, pClawCenter, propType, armPitch = 0) {
 }
 
 // ---------- Canonical LEGO Minifigure SDF Evaluator ----------
+function resolveMinifigPalette(theme = "builder", customPalette = null, noAccessories = false) {
+  const basePal = getMinifigPreset(theme);
+  const mergedPal = customPalette ? { ...basePal, ...customPalette } : basePal;
+  return noAccessories ? { ...mergedPal, hat: null, hairStyle: "bald", hairColor: null, defaultBackProp: null } : mergedPal;
+}
+
+/** A minifig config with its palette and back accessory resolved once (per frame, not per sample). */
+export function prepareMinifigConfig(cfg = {}) {
+  const pal = resolveMinifigPalette(cfg.theme || "builder", cfg.customPalette || null, Boolean(cfg.noAccessories));
+  const bp = cfg.backProp;
+  return { ...cfg, __pal: pal, __backProp: cfg.noAccessories ? null : bp !== undefined && bp !== null ? bp : pal.defaultBackProp || null };
+}
+
 export function evalMinifigSDF(pWorld, cfg = {}) {
   const {
     pos = v3(0, 0, 0),
@@ -659,6 +718,9 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
     waistPitch = 0,
     headYaw = 0,
     headPitch = 0,
+    headRoll = 0,
+    blink = 0,
+    mouth = 0,
     armLPitch = -0.10,
     armRPitch = -0.15,
     legLPitch = 0,
@@ -678,12 +740,10 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
     backProp = null
   } = cfg;
 
-  const basePal = getMinifigPreset(theme);
-  const mergedPal = customPalette ? { ...basePal, ...customPalette } : basePal;
-  const pal = noAccessories
-    ? { ...mergedPal, hat: null, hairStyle: "bald", hairColor: null, defaultBackProp: null }
-    : mergedPal;
-  const effectiveBackProp = noAccessories ? null : backProp !== undefined && backProp !== null ? backProp : pal.defaultBackProp || null;
+  // Episode configs carry their palette precomputed (prepareMinifigConfig): the preset lookup
+  // and merges below cost more than half of a sample otherwise.
+  const pal = cfg.__pal || resolveMinifigPalette(theme, customPalette, noAccessories);
+  const effectiveBackProp = cfg.__pal ? cfg.__backProp : noAccessories ? null : backProp !== undefined && backProp !== null ? backProp : pal.defaultBackProp || null;
 
   let p = sub3(pWorld, pos);
   if (roll !== 0) p = add3(rotZ(sub3(p, v3(0, -0.82, 0)), -roll), v3(0, -0.82, 0));
@@ -691,7 +751,7 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
   if (bodyPitch !== 0) p = add3(rotX(sub3(p, v3(0, -0.78, 0)), -bodyPitch), v3(0, -0.78, 0));
 
   const hit = new SceneHit();
-  const dBound = Math.hypot(p.x, p.y - 0.08, p.z) - 1.32;
+  const dBound = fastHypot(p.x, p.y - 0.08, p.z) - 1.32;
   if (dBound > 0.18) {
     hit.d = dBound;
     return hit;
@@ -725,17 +785,17 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
         else if (Math.abs(pTorso.y + 0.10) < 0.044) col = ink;
       }
       if (det.includes("space_orbit")) {
-        const rOrb = Math.hypot(pTorso.x * 0.85 + pTorso.y * 0.35, pTorso.y * 1.45 - pTorso.x * 0.45);
-        const mPlanet = smoothstep(0.078, 0.068, Math.hypot(pTorso.x, pTorso.y - 0.02));
+        const rOrb = fastHypot(pTorso.x * 0.85 + pTorso.y * 0.35, pTorso.y * 1.45 - pTorso.x * 0.45);
+        const mPlanet = smoothstep(0.078, 0.068, fastHypot(pTorso.x, pTorso.y - 0.02));
         const mRing = smoothstep(0.020, 0.012, Math.abs(rOrb - 0.145));
-        const mShip = smoothstep(0.038, 0.028, Math.hypot(pTorso.x - 0.13, pTorso.y - 0.09));
+        const mShip = smoothstep(0.038, 0.028, fastHypot(pTorso.x - 0.13, pTorso.y - 0.09));
         col = mixColor(col, [250, 204, 21], Math.max(mPlanet, mRing));
         col = mixColor(col, [220, 38, 38], mShip);
       }
       if (det.includes("chef_buttons")) {
         if (Math.abs(pTorso.x - 0.02) < 0.008 && pTorso.y < 0.14) col = [203, 213, 225];
         for (const by of [0.06, -0.04, -0.14]) {
-          const bm = Math.max(smoothstep(0.021, 0.014, Math.hypot(pTorso.x - 0.068, pTorso.y - by)), smoothstep(0.021, 0.014, Math.hypot(pTorso.x + 0.068, pTorso.y - by)));
+          const bm = Math.max(smoothstep(0.021, 0.014, fastHypot(pTorso.x - 0.068, pTorso.y - by)), smoothstep(0.021, 0.014, fastHypot(pTorso.x + 0.068, pTorso.y - by)));
           col = mixColor(col, ink, bm);
         }
       }
@@ -747,7 +807,7 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
         const sx = pTorso.x + 0.13;
         const sy = pTorso.y - 0.08;
         const ang = Math.atan2(sy, sx);
-        if (Math.hypot(sx, sy) < 0.042 + 0.018 * Math.cos(ang * 5)) col = [250, 204, 21];
+        if (fastHypot(sx, sy) < 0.042 + 0.018 * Math.cos(ang * 5)) col = [250, 204, 21];
       }
       if (det.includes("stripes_horiz") && (Math.floor((pTorso.y + 0.5) / 0.085) & 1)) col = [241, 245, 249];
       if (det.includes("knight_crest")) {
@@ -759,13 +819,13 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
       if (det.includes("pajama_buttons")) {
         if (Math.abs(pTorso.x) < 0.010 && pTorso.y < 0.20) col = [59, 130, 246];
         for (const by of [0.10, -0.02, -0.14]) {
-          const bm = smoothstep(0.022, 0.014, Math.hypot(pTorso.x, pTorso.y - by));
+          const bm = smoothstep(0.022, 0.014, fastHypot(pTorso.x, pTorso.y - by));
           col = mixColor(col, [255, 255, 255], bm);
         }
       }
       if (det.includes("moon_badge")) {
-        const d1 = Math.hypot(pTorso.x + 0.12, pTorso.y - 0.08);
-        const d2 = Math.hypot(pTorso.x + 0.098, pTorso.y - 0.095);
+        const d1 = fastHypot(pTorso.x + 0.12, pTorso.y - 0.08);
+        const d2 = fastHypot(pTorso.x + 0.098, pTorso.y - 0.095);
         if (d1 < 0.056 && d2 > 0.042) col = [253, 224, 71];
       }
       if (det.includes("hoodie_neat")) {
@@ -795,7 +855,9 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
   if (pUpper.y > 0.12 || hit.d > 0.22) {
     hit.add(sdRoundedCylinder(sub3(pUpper, v3(0, 0.415, 0)), 0.104, 0.010, 0.052), pal.skin, 0.14, 4);
 
-    const pHeadLocal = rotY(rotX(sub3(pUpper, v3(0, 0.625, 0)), -headPitch), -headYaw);
+    let pHeadRel = sub3(pUpper, v3(0, 0.625, 0));
+    if (headRoll) pHeadRel = rotZ(pHeadRel, -headRoll);
+    const pHeadLocal = rotY(rotX(pHeadRel, -headPitch), -headYaw);
     const dHead = isVoxelDrift
       ? sdRoundBox(pHeadLocal, v3(0.23, 0.23, 0.23), 0.002)
       : isRobloxDrift
@@ -811,7 +873,7 @@ export function evalMinifigSDF(pWorld, cfg = {}) {
         if ((vx + vy + vz) % 2 === 0) hCol = [hCol[0] - 32, hCol[1] - 32, hCol[2] - 20];
       }
       if (dHead < 0.012 && pHeadLocal.z > 0.08) {
-        hCol = evalFaceDecal(pHeadLocal.x / 0.42, pHeadLocal.y / 0.37, expression, { gazeX, gazeY, brows }, hCol);
+        hCol = evalFaceDecal(pHeadLocal.x / 0.42, pHeadLocal.y / 0.37, expression, { gazeX, gazeY, brows, blink, mouth }, hCol);
       }
       hit.add(dHead, hCol, isRobloxDrift ? 0.30 : 0.12, 4);
     }
@@ -939,7 +1001,7 @@ function evalFloorSurface(fp, floorStyle, col1, col2, phase = 0.5) {
   const gz = Math.floor((fp.z + STUD_PITCH * 0.5) / STUD_PITCH);
   const fx = fp.x / STUD_PITCH - gx - 0.5;
   const fz = fp.z / STUD_PITCH - gz;
-  const r = Math.hypot(fx, fz);
+  const r = fastHypot(fx, fz);
   const base = (gx + gz) & 1 ? col1 : col2;
   if (r < 0.34 && (Math.abs(fp.x) > 2.6 || Math.abs(fp.z) > 2.6)) {
     return [clamp(base[0] * 1.08, 0, 255), clamp(base[1] * 1.08, 0, 255), clamp(base[2] * 1.08, 0, 255)];
@@ -989,7 +1051,7 @@ function evalStudioSky(rd, bgTop, bgBot, skyMode = "studio") {
     // Soft-bokeh blue & green Earth globe hanging cleanly inside the 9:16 upper-right sky
     const ex = (rd.x - 0.10) / 0.175;
     const ey = (rd.y - 0.23) / 0.175;
-    const er = Math.hypot(ex, ey);
+    const er = fastHypot(ex, ey);
     if (er < 1.28) {
       const atmo = Math.exp(-Math.max(0, er - 0.92) * 5.2) * 0.45;
       r += 48 * atmo;
@@ -1031,7 +1093,7 @@ function evalStudioSky(rd, bgTop, bgBot, skyMode = "studio") {
     ];
     for (let k = 0; k < bkLights.length; k++) {
       const [bx, by, br, bc] = bkLights[k];
-      const d = Math.hypot(rd.x - bx, rd.y - by);
+      const d = fastHypot(rd.x - bx, rd.y - by);
       const disc = smoothstep(br * 1.18, br * 0.72, d) * 0.78 + Math.exp(-(d * d) / (br * br * 2.2)) * 0.25;
       r = clamp(r + bc[0] * disc, 0, 255);
       g = clamp(g + bc[1] * disc, 0, 255);
@@ -1105,8 +1167,15 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
   const enableBokeh = camCfg.bokeh !== false && width >= 220;
   const aaMode = camCfg.aaMode || (camCfg.fastAA ? "fast" : "adaptive");
   const lightPreset = camCfg.lightPreset || "studio";
+  // "tabletop": toy photography by a window. A warm soft key from high front-left, a cool weak
+  // fill, a warm back rim, low ambient, deep contact shadows and saturated plastic in the shade
+  // (ABS glows its own colour where the light is gone; it does not turn grey). Episode plates
+  // use it unless a shot or theme names another preset.
+  const tabletop = lightPreset === "tabletop";
   const keyTint =
-    lightPreset === "warm_sun"
+    tabletop
+      ? [1.1, 1.0, 0.84]
+      : lightPreset === "warm_sun"
       ? [1.06, 0.99, 0.88]
       : lightPreset === "rainy_night"
       ? [1.08, 0.92, 0.72]
@@ -1114,14 +1183,18 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
       ? [1.05, 1.05, 1.08]
       : [1.0, 1.0, 1.0];
   const rimTint =
-    lightPreset === "warm_sun"
+    tabletop
+      ? [255, 214, 160]
+      : lightPreset === "warm_sun"
       ? [255, 232, 186]
       : lightPreset === "rainy_night"
       ? [138, 198, 255]
       : lightPreset === "lunar_hard"
       ? [120, 182, 255]
       : [250, 248, 255];
-  const ambBoost = lightPreset === "rainy_night" ? 0.58 : lightPreset === "lunar_hard" ? 0.42 : 1.0;
+  const ambBoost = tabletop ? 0.44 : lightPreset === "rainy_night" ? 0.58 : lightPreset === "lunar_hard" ? 0.42 : 1.0;
+  const shadowFloor = tabletop ? 0.2 : 0.48;
+  const aoFloor = tabletop ? 0.3 : 0.52;
 
   const sceneFn =
     floorY !== null && floorStyle !== "roblox_smooth_grid" && floorStyle !== "smooth_tile_floor"
@@ -1133,18 +1206,33 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
       : rawSceneFn;
 
   const fw = norm3(sub3(ta, ro));
-  const rt = norm3(cross3(fw, v3(0, 1, 0)));
-  const up = cross3(rt, fw);
+  let rt = norm3(cross3(fw, v3(0, 1, 0)));
+  let up = cross3(rt, fw);
+  // Camera roll (dutch angle / handheld roll from the camera rig).
+  const camRoll = Number(camCfg.roll) || 0;
+  if (camRoll !== 0) {
+    const c = Math.cos(camRoll);
+    const s = Math.sin(camRoll);
+    const rt2 = add3(mul3(rt, c), mul3(up, s));
+    up = add3(mul3(up, c), mul3(rt, -s));
+    rt = rt2;
+  }
+  // depthAlpha: store camera distance along the view axis in alpha (encodeDepth codes, 0 = sky)
+  // so the edit stage can render depth of field; stills keep an opaque alpha.
+  const wantDepth = Boolean(camCfg.depthAlpha);
+  const axialBuf = wantDepth ? new Float32Array(width * height).fill(Infinity) : null;
 
   const keyLight = norm3(
-    lightPreset === "lunar_hard"
+    tabletop
+      ? v3(-0.78, 0.62, 0.34)
+      : lightPreset === "lunar_hard"
       ? v3(0.72, 0.68, 0.45)
       : lightPreset === "warm_sun"
       ? v3(0.68, 0.76, 0.52)
       : v3(0.56, 0.84, 0.64)
   );
-  const fillLight = norm3(v3(-0.68, 0.40, 0.54));
-  const rimLight = norm3(v3(-0.52, 0.60, -0.74));
+  const fillLight = norm3(tabletop ? v3(0.74, 0.3, 0.6) : v3(-0.68, 0.40, 0.54));
+  const rimLight = norm3(tabletop ? v3(0.5, 0.55, -0.68) : v3(-0.52, 0.60, -0.74));
   const maxSteps = camCfg.maxSteps || 44;
 
   const calcNormal = (p, centerDist) => {
@@ -1156,12 +1244,17 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
   const calcSoftShadow = (orig, dir) => {
     const h1 = sceneFn(add3(orig, mul3(dir, 0.10))).d;
     const h2 = sceneFn(add3(orig, mul3(dir, 0.26))).d;
+    if (tabletop) {
+      const h3 = sceneFn(add3(orig, mul3(dir, 0.5))).d;
+      return clamp(shadowFloor + (1 - shadowFloor) * clamp(Math.min(h1 * 8.0, h2 * 3.6, h3 * 2.2), 0, 1), shadowFloor, 1.0);
+    }
     return clamp(0.48 + 0.52 * clamp(Math.min(h1 * 9.0, h2 * 4.5), 0, 1), 0.48, 1.0);
   };
 
   const calcAO = (pos, N) => {
     const a1 = sceneFn(add3(pos, mul3(N, 0.038))).d / 0.038;
     const a2 = sceneFn(add3(pos, mul3(N, 0.115))).d / 0.115;
+    if (tabletop) return clamp(aoFloor + (1 - aoFloor) * clamp(a1 * 0.55 + a2 * 0.45, 0, 1), aoFloor, 1.0);
     return clamp(0.56 + 0.44 * clamp(a1 * 0.6 + a2 * 0.4, 0, 1), 0.52, 1.0);
   };
 
@@ -1176,6 +1269,7 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
     let b = sky[2];
     let depth = 12.0;
     let matId = 0;
+    let axial = Infinity;
 
     const ocx = ro.x;
     const ocy = ro.y - 0.05;
@@ -1208,6 +1302,7 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
 
     if (hit && (tf <= 0 || hit.t <= tf)) {
       depth = hit.t;
+      axial = hit.t * dot3(rd, fw);
       matId = hit.res.id;
       const rough = hit.res.roughness ?? 0.15;
       if (rough <= 0.05) {
@@ -1218,19 +1313,32 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
         b = base[2] * 1.18 + 26;
       } else if (hit.res.id === 19) {
         const sh = calcSoftShadow(v3(hit.pos.x, hit.pos.y, hit.pos.z + 0.03), keyLight);
-        const wallLit = 0.56 + 0.46 * sh;
         const base = hit.res.color;
-        r = base[0] * wallLit;
-        g = base[1] * wallLit;
-        b = base[2] * wallLit;
+        if (tabletop) {
+          // The room behind the set sits a stop under the minifigs: a warm pool of window light
+          // falling across the wall from the key side, dimming toward the far corner and the top.
+          const pool = Math.exp(-Math.pow(hit.pos.x + 0.9, 2) * 0.35 - Math.pow(hit.pos.y - 0.2, 2) * 0.6);
+          const wallLit = (0.46 + 0.3 * pool) * (0.72 + 0.28 * sh);
+          r = base[0] * wallLit * 1.04 + 10 * pool;
+          g = base[1] * wallLit + 6 * pool;
+          b = base[2] * wallLit * 0.9;
+        } else {
+          const wallLit = 0.56 + 0.46 * sh;
+          r = base[0] * wallLit;
+          g = base[1] * wallLit;
+          b = base[2] * wallLit;
+        }
       } else {
         const N = calcNormal(hit.pos, hit.res.d);
         const V = mul3(rd, -1);
-        const sh = dot3(N, keyLight) > 0 ? calcSoftShadow(add3(hit.pos, mul3(N, 0.014)), keyLight) : 0.46;
+        const sh = dot3(N, keyLight) > 0 ? calcSoftShadow(add3(hit.pos, mul3(N, 0.014)), keyLight) : tabletop ? shadowFloor : 0.46;
         const ao = calcAO(hit.pos, N);
 
-        const keyDiff = Math.max(0, dot3(N, keyLight)) * sh;
-        const fillDiff = Math.max(0, dot3(N, fillLight)) * (0.30 * ambBoost);
+        // Wrapped key on the tabletop: the window is a big soft source, so light rolls around a
+        // head instead of stopping at a hard terminator.
+        const nk = dot3(N, keyLight);
+        const keyDiff = (tabletop ? Math.max(0, (nk + 0.22) / 1.22) * 1.12 : Math.max(0, nk)) * sh;
+        const fillDiff = Math.max(0, dot3(N, fillLight)) * (tabletop ? 0.1 : 0.30 * ambBoost);
         const skyAmb = (0.36 + 0.16 * (0.5 + 0.5 * N.y)) * ambBoost;
         const bounceAmt = Math.max(0, -N.y) * 0.16 * ao;
         const litR = (skyAmb + keyDiff * 0.74 * keyTint[0] + fillDiff) * ao;
@@ -1254,9 +1362,18 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
         r = base[0] * litR + bounceCol[0] * bounceAmt + specTotal * keyTint[0] + rimTint[0] * rim;
         g = base[1] * litG + bounceCol[1] * bounceAmt + specTotal * keyTint[1] + rimTint[1] * rim;
         b = base[2] * litB + bounceCol[2] * bounceAmt + specTotal * keyTint[2] + rimTint[2] * rim;
+        if (tabletop) {
+          // Light scattered inside the plastic: the shade keeps the brick's own colour (squared,
+          // so it saturates) rather than going grey.
+          const shade = (1 - Math.min(1, keyDiff)) * ao;
+          r += ((base[0] * base[0]) / 255) * 0.08 * shade;
+          g += ((base[1] * base[1]) / 255) * 0.08 * shade;
+          b += ((base[2] * base[2]) / 255) * 0.08 * shade;
+        }
       }
     } else if (tf > 0 && tf < 14.5 && floorY !== null) {
       depth = tf;
+      axial = tf * dot3(rd, fw);
       matId = 13;
       const fp = add3(ro, mul3(rd, tf));
       const tileCol = evalFloorSurface(fp, floorStyle, floorColor1, floorColor2, floorPhase);
@@ -1273,20 +1390,99 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
       b = mix(b, tileCol[2] * (0.98 * floorShadow) + floorSpec, fade);
     }
 
-    return [r, g, b, depth, matId];
+    return [r, g, b, depth, matId, axial];
   };
 
-  // Pass 1: Primary linear HDR pass
+  // Pass 1: Primary linear HDR pass. camCfg.adaptive traces a 2-pixel coarse grid first and
+  // only traces the pixels whose four grid neighbours disagree (surface id, colour or depth);
+  // flat plastic interpolates exactly, silhouettes, prints and stud edges are still traced
+  // (about 2-3x faster, used for episode plates).
   const hdr = new Float32Array(width * height * 3);
-  for (let py = 0; py < height; py++) {
-    for (let px = 0; px < width; px++) {
-      const [r, g, b, d, id] = tracePixel(px + 0.5, py + 0.5);
-      const p = py * width + px;
-      hdr[p * 3] = r;
-      hdr[p * 3 + 1] = g;
-      hdr[p * 3 + 2] = b;
-      depthBuf[p] = d;
-      matBuf[p] = id;
+  const storePx = (p, s) => {
+    hdr[p * 3] = s[0];
+    hdr[p * 3 + 1] = s[1];
+    hdr[p * 3 + 2] = s[2];
+    depthBuf[p] = s[3];
+    matBuf[p] = s[4];
+    if (axialBuf) axialBuf[p] = s[5];
+  };
+  const adaptive = Boolean(camCfg.adaptive) && width >= 8 && height >= 8;
+  if (!adaptive) {
+    for (let py = 0; py < height; py++) {
+      for (let px = 0; px < width; px++) storePx(py * width + px, tracePixel(px + 0.5, py + 0.5));
+    }
+  } else {
+    const coarse = (n) => {
+      const pts = [];
+      for (let i = 0; i < n; i += 2) pts.push(i);
+      if (pts[pts.length - 1] !== n - 1) pts.push(n - 1);
+      const lo = new Int32Array(n);
+      const hi = new Int32Array(n);
+      let k = 0;
+      for (let i = 0; i < n; i++) {
+        while (k + 1 < pts.length && pts[k + 1] <= i) k++;
+        lo[i] = pts[k];
+        hi[i] = pts[k] === i ? i : pts[Math.min(k + 1, pts.length - 1)];
+      }
+      return { pts, lo, hi };
+    };
+    const cx = coarse(width);
+    const cy = coarse(height);
+    const done = new Uint8Array(width * height);
+    for (const py of cy.pts) {
+      for (const px of cx.pts) {
+        const p = py * width + px;
+        storePx(p, tracePixel(px + 0.5, py + 0.5));
+        done[p] = 1;
+      }
+    }
+    const threshold = Number(camCfg.adaptiveThreshold) || 10;
+    for (let py = 0; py < height; py++) {
+      const y0 = cy.lo[py];
+      const y1 = cy.hi[py];
+      const wy = y1 === y0 ? 0 : (py - y0) / (y1 - y0);
+      for (let px = 0; px < width; px++) {
+        const p = py * width + px;
+        if (done[p]) continue;
+        const x0 = cx.lo[px];
+        const x1 = cx.hi[px];
+        const wx = x1 === x0 ? 0 : (px - x0) / (x1 - x0);
+        const k00 = y0 * width + x0;
+        const k10 = y0 * width + x1;
+        const k01 = y1 * width + x0;
+        const k11 = y1 * width + x1;
+        const id = matBuf[k00];
+        let uniform = matBuf[k10] === id && matBuf[k01] === id && matBuf[k11] === id;
+        if (uniform) {
+          for (let c = 0; c < 3 && uniform; c++) {
+            const a = hdr[k00 * 3 + c];
+            const b = hdr[k10 * 3 + c];
+            const d = hdr[k01 * 3 + c];
+            const e = hdr[k11 * 3 + c];
+            if (Math.max(a, b, d, e) - Math.min(a, b, d, e) > threshold) uniform = false;
+          }
+        }
+        if (uniform && id !== 0) {
+          const d0 = depthBuf[k00];
+          const dd = Math.max(d0, depthBuf[k10], depthBuf[k01], depthBuf[k11]) - Math.min(d0, depthBuf[k10], depthBuf[k01], depthBuf[k11]);
+          if (dd > 0.06 * Math.max(0.3, d0)) uniform = false;
+        }
+        if (!uniform) {
+          storePx(p, tracePixel(px + 0.5, py + 0.5));
+          continue;
+        }
+        const lerp4 = (arr, stride, c) => {
+          const top = arr[k00 * stride + c] * (1 - wx) + arr[k10 * stride + c] * wx;
+          const bot = arr[k01 * stride + c] * (1 - wx) + arr[k11 * stride + c] * wx;
+          return top * (1 - wy) + bot * wy;
+        };
+        hdr[p * 3] = lerp4(hdr, 3, 0);
+        hdr[p * 3 + 1] = lerp4(hdr, 3, 1);
+        hdr[p * 3 + 2] = lerp4(hdr, 3, 2);
+        depthBuf[p] = lerp4(depthBuf, 1, 0);
+        matBuf[p] = id;
+        if (axialBuf) axialBuf[p] = id === 0 ? Infinity : lerp4(axialBuf, 1, 0);
+      }
     }
   }
 
@@ -1377,7 +1573,7 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
     const vy = (py / height - 0.5) * 2;
     for (let px = 0; px < width; px++) {
       const vx = (px / width - 0.5) * 2;
-      const vig = 1.0 - clamp((vx * vx + vy * vy) * (lightPreset === "rainy_night" ? 0.11 : 0.065), 0, 0.24);
+      const vig = camCfg.vignette === false ? 1 : 1.0 - clamp((vx * vx + vy * vy) * (lightPreset === "rainy_night" ? 0.11 : 0.065), 0, 0.24);
       const p = py * width + px;
       let rr = finalHdr[p * 3] * vig;
       let gg = finalHdr[p * 3 + 1] * vig;
@@ -1396,11 +1592,18 @@ export function render3DViewport(width, height, rawSceneFn, camCfg = {}) {
           bb += 245 * streak;
         }
       }
+      if (tabletop) {
+        // Rich toy colour: a little saturation before the filmic curve.
+        const lum = rr * 0.2126 + gg * 0.7152 + bb * 0.0722;
+        rr = lum + (rr - lum) * 1.14;
+        gg = lum + (gg - lum) * 1.14;
+        bb = lum + (bb - lum) * 1.14;
+      }
       const i = p * 4;
       buf[i] = Math.round(acesToneChannel(rr));
       buf[i + 1] = Math.round(acesToneChannel(gg));
       buf[i + 2] = Math.round(acesToneChannel(bb));
-      buf[i + 3] = 255;
+      buf[i + 3] = axialBuf ? encodeDepth(axialBuf[p]) : 255;
     }
   }
 
@@ -1610,7 +1813,7 @@ export function evalLegoCatSDF(pWorld, cfg = {}) {
   const dTorso = Math.min(dBody, dBase);
   if (dTorso < hit.d) {
     let cCol = ORANGE;
-    if (p.z > 0.06 && Math.hypot(p.x / 0.088, (p.y - 0.19) / 0.145) < 1.0) cCol = CREAM;
+    if (p.z > 0.06 && fastHypot(p.x / 0.088, (p.y - 0.19) / 0.145) < 1.0) cCol = CREAM;
     hit.add(dTorso * scale, cCol, 0.12, 16);
   }
 
@@ -1646,19 +1849,19 @@ export function evalLegoCatSDF(pWorld, cfg = {}) {
     // Forehead tabby stripes
     if (ph.y > 0.055 && ph.z > 0.05 && (Math.abs(ph.x) < 0.016 || Math.abs(Math.abs(ph.x) - 0.045) < 0.014)) hCol = DARK_ORG;
     // Cream muzzle cheeks
-    if (ph.z > 0.09 && Math.hypot(ph.x / 0.088, (ph.y + 0.048) / 0.048) < 1.0) hCol = CREAM;
+    if (ph.z > 0.09 && fastHypot(ph.x / 0.088, (ph.y + 0.048) / 0.048) < 1.0) hCol = CREAM;
     // 2D Pad-Printed Green Cat Eyes (Innocent wide vs. Smug half-lidded flat stare!)
     if (ph.z > 0.09) {
       const ex = Math.abs(ph.x) - 0.058;
       const ey = ph.y - 0.012;
-      const rEye = Math.hypot(ex / 0.036, ey / 0.040);
+      const rEye = fastHypot(ex / 0.036, ey / 0.040);
       if (rEye < 1.0) {
         if (mood === "smug" && ey > 0.004) {
           hCol = ey < 0.014 ? INK : DARK_ORG;
         } else {
           hCol = rEye > 0.84 ? INK : GREEN;
-          if (Math.hypot(ex / 0.013, (ey + 0.004) / 0.028) < 1.0) hCol = INK;
-          if (Math.hypot((ex + 0.010) / 0.009, (ey - 0.012) / 0.009) < 1.0) hCol = [255, 255, 255];
+          if (fastHypot(ex / 0.013, (ey + 0.004) / 0.028) < 1.0) hCol = INK;
+          if (fastHypot((ex + 0.010) / 0.009, (ey - 0.012) / 0.009) < 1.0) hCol = [255, 255, 255];
         }
       }
       // Cute pink triangle nose + w mouth
@@ -1690,7 +1893,7 @@ function addHeartMug(hit, p, center, tiltZ = 0, scale = 1.0) {
     if (q.z > 0.05) {
       const hx = q.x / 0.052;
       const hy = (q.y + 0.008) / 0.052;
-      if (Math.hypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = [212, 34, 42];
+      if (fastHypot(hx, hy - Math.sqrt(Math.abs(hx)) * 0.55) < 0.85) col = [212, 34, 42];
     }
     hit.add(dBody * scale, col, 0.10, 21);
   }
@@ -1714,7 +1917,7 @@ function addDeskLaptop(hit, p, center, crashed = false) {
   if (dLid < hit.d) {
     let col = [182, 192, 206];
     if (pLid.z > 0.006 && Math.abs(pLid.x) < 0.24 && Math.abs(pLid.y) < 0.13) col = [30, 41, 59];
-    if (pLid.z < -0.006 && Math.hypot(pLid.x, pLid.y) < 0.045) col = [245, 158, 11];
+    if (pLid.z < -0.006 && fastHypot(pLid.x, pLid.y) < 0.045) col = [245, 158, 11];
     hit.add(dLid, col, 0.14, 24);
   }
 }
@@ -2596,7 +2799,7 @@ function mapArchetypeTo3DTheme(archetype = "", explicit = "") {
 function addDeclarativeBackdrop(hit, p, backdrop = "studio", phase = 0.5) {
   if (backdrop === "build_table") {
     // Authentic AFOL Brick-Building Studio Workbench!
-    addBrickWallBackdrop(hit, p, [224, 242, 254], [203, 213, 225]);
+    addBrickWallBackdrop(hit, p, [246, 226, 196], [214, 186, 150]);
     // Wall storage bins shelf in background
     const ps = sub3(p, v3(0, 0.72, -0.94));
     if (len3(ps) - 1.35 <= hit.d) {
@@ -2657,65 +2860,371 @@ function addDeclarativeProp(hit, p, prop = {}, phase = 0.5) {
   }
 }
 
-function resolveActorMotion(actor = {}, phase = 0.5) {
+// ---------- Episode performance: time-based motion, acting layer, bounce ----------
+
+/**
+ * Joint convention of the episode engine. The motion code below, the acting layer (acting.mjs)
+ * and the bounce track (spring_motion.mjs) share one convention with the other renderers of
+ * this skill family: a positive arm or leg pitch swings the limb FORWARD (arms up in front, a
+ * seated leg out in front). evalMinifigSDF predates that and turns the other way, so
+ * toMinifigPose() flips the four limb pitches on the way into the SDF. Waist, head and body
+ * pitch keep their signs.
+ */
+export const MINIFIG_HEAD_Y = 0.625;
+const MINIFIG_HEAD_RA = 0.214;
+const MINIFIG_HEAD_H = 0.2;
+/**
+ * cinema_rig.mjs frames a figure whose head sits 0.065 higher; the rig aims at each minifig's
+ * mark shifted by this, so every shot size puts the minifig face on the same lines.
+ */
+export const MINIFIG_FRAME_DY = -0.065;
+
+export function toMinifigPose(mot = {}) {
+  return {
+    ...mot,
+    armLPitch: -(Number(mot.armLPitch) || 0),
+    armRPitch: -(Number(mot.armRPitch) || 0),
+    legLPitch: -(Number(mot.legLPitch) || 0),
+    legRPitch: -(Number(mot.legRPitch) || 0)
+  };
+}
+
+// Minifig legs are short: their steps come quicker than a tall figure's.
+const CYCLE_HZ = { walk: 1.1, run: 1.6, sprint: 2.0, push_cart: 0.9, zombie_walk: 0.6, waddle: 1.4 };
+
+/**
+ * Resolve one actor's pose at a moment of the shot (episode convention, see toMinifigPose).
+ * phase: 0..1 through the shot (eased one-shot actions); tSec: seconds since the shot started
+ * (cycles, breathing, blinks and the acting layer run on it). Without tSec the pose is the
+ * phase-only still used by legacy callers.
+ */
+function resolveActorMotion(actor = {}, phase = 0.5, tSec = null, shotCtx = null) {
+  const timeBased = tSec !== null && tSec !== undefined && Number.isFinite(Number(tSec));
+  const t = timeBased ? Number(tSec) * clamp(Number(actor.slowmo ?? 1) || 1, 0.1, 2) : 0;
+  const seed = hash01(actor.castId || actor.id || "actor");
+  const moveWin = Array.isArray(actor.moveWindow) ? actor.moveWindow : [0, 1];
+  const moveU = clamp((phase - Number(moveWin[0] || 0)) / Math.max(0.05, Number(moveWin[1] ?? 1) - Number(moveWin[0] || 0)), 0, 1);
   const pStart = vecFromArr(actor.fromPos || actor.pos, v3(0, 0, 0));
   const pEnd = vecFromArr(actor.toPos || actor.pos, pStart);
-  const pos = lerpVec(pStart, pEnd, smoothstep(0, 1, phase));
-  const yaw = mix(Number(actor.fromYaw ?? actor.yaw ?? 0), Number(actor.toYaw ?? actor.yaw ?? 0), phase);
+  const travel = len3(sub3(pEnd, pStart));
+  const moveS = smoothstep(0, 1, moveU);
+  let pos = lerpVec(pStart, pEnd, moveS);
+  if (Array.isArray(actor.viaPos)) {
+    // A curved walk that passes through viaPos halfway: around someone, not through them.
+    const via = vecFromArr(actor.viaPos, pos);
+    const ctrl = sub3(mul3(via, 2), mul3(add3(pStart, pEnd), 0.5));
+    pos = add3(add3(mul3(pStart, (1 - moveS) * (1 - moveS)), mul3(ctrl, 2 * moveS * (1 - moveS))), mul3(pEnd, moveS * moveS));
+  }
+  const yaw = mix(Number(actor.fromYaw ?? actor.yaw ?? 0), Number(actor.toYaw ?? actor.yaw ?? 0), smoothstep(0, 1, phase));
   let roll = mix(Number(actor.fromRoll ?? actor.roll ?? 0), Number(actor.toRoll ?? actor.roll ?? 0), smoothstep(0, 1, phase));
   let waistPitch = Number(actor.waistPitch) || 0;
   let headYaw = Number(actor.headYaw) || 0;
   let headPitch = Number(actor.headPitch) || 0;
-  let armLPitch = -0.10;
-  let armRPitch = -0.14;
+  let bodyPitch = Number(actor.bodyPitch) || 0;
+  // Minifig arms rest a little forward of the torso.
+  let armLPitch = 0.1;
+  let armRPitch = 0.14;
   let legLPitch = 0;
   let legRPitch = 0;
 
-  const pose = actor.pose || "idle";
-  const cyc = Math.sin(phase * Math.PI * 4);
-  if (pose === "walk" || pose === "run" || pose === "sprint") {
-    const amp = pose === "walk" ? 0.42 : 0.70;
+  let pose = actor.pose || "idle";
+  // An idle actor that is told to travel walks there instead of gliding.
+  const moving = travel > 0.15 && moveU > 0 && moveU < 1;
+  if (pose === "idle" && moving) pose = travel / Math.max(0.3, Number(moveWin[1] ?? 1) - Number(moveWin[0] || 0)) > 1.6 ? "run" : "walk";
+  const cycHz = CYCLE_HZ[pose] || 1.0;
+  const cyc = timeBased ? Math.sin(2 * Math.PI * cycHz * t + seed * 6.28) : Math.sin(phase * Math.PI * 4);
+  if (pose === "walk" || pose === "run" || pose === "sprint" || pose === "waddle") {
+    const amp = pose === "walk" ? 0.45 : pose === "waddle" ? 0.3 : 0.72;
     armLPitch = cyc * amp;
     armRPitch = -cyc * amp;
     legLPitch = -cyc * amp;
     legRPitch = cyc * amp;
+    if (pose === "waddle") roll += cyc * 0.08;
+    // Brickfilm walk: the figure bobs a little on every step.
+    if (timeBased) pos.y += Math.abs(cyc) * (pose === "walk" || pose === "waddle" ? 0.025 : 0.05);
   } else if (pose === "jump" || pose === "hop") {
     pos.y += Math.sin(phase * Math.PI) * 0.38;
-    armLPitch = -0.85;
-    armRPitch = 0.65;
-    legLPitch = 0.45;
-    legRPitch = -0.45;
+    armLPitch = 0.85;
+    armRPitch = -0.65;
+    legLPitch = -0.45;
+    legRPitch = 0.45;
   } else if (pose === "cheer") {
-    armLPitch = -2.38;
-    armRPitch = -2.38;
-    pos.y += Math.abs(Math.sin(phase * Math.PI * 2)) * 0.14;
+    armLPitch = 2.38;
+    armRPitch = 2.38;
+    pos.y += Math.abs(timeBased ? Math.sin(2 * Math.PI * 1.1 * t) : Math.sin(phase * Math.PI * 2)) * 0.12;
+  } else if (pose === "wave" || pose === "swat") {
+    armRPitch = 1.95 + (timeBased ? Math.sin(2 * Math.PI * 1.7 * t) : Math.sin(phase * Math.PI * 6)) * 0.38;
   } else if (pose === "reach") {
-    const t = smoothstep(0, 1, phase);
-    waistPitch = 0.22 * t;
-    armRPitch = mix(-0.65, -1.35, t);
-    armLPitch = -0.45;
+    const u = smoothstep(0, 1, phase);
+    waistPitch += 0.22 * u;
+    armRPitch = mix(0.65, 1.35, u);
+    armLPitch = 0.45;
   } else if (pose === "slump") {
-    const t = smoothstep(0.05, 0.7, phase);
-    waistPitch = mix(0.15, 0.92, t);
-    armLPitch = -0.45;
-    armRPitch = -0.45;
+    const u = smoothstep(0.05, 0.7, phase);
+    waistPitch += mix(0.15, 0.92, u);
+    armLPitch = 0.45;
+    armRPitch = 0.45;
+  } else if (pose === "present") {
+    armLPitch = 0.25;
+    armRPitch = 1.12;
+  } else if (pose === "build" || pose === "snap") {
+    // Pressing bricks together on the table: both claws forward, short pushes.
+    const push = timeBased ? Math.max(0, Math.sin(2 * Math.PI * 1.6 * t + seed * 4)) : Math.abs(Math.sin(phase * Math.PI * 4));
+    waistPitch += 0.16;
+    armLPitch = 1.05 + push * 0.18;
+    armRPitch = 1.12 + push * 0.24;
+    headPitch += 0.12;
+  } else if (pose === "slam") {
+    const u = smoothstep(0.1, 0.7, phase);
+    armRPitch = mix(2.1, 0.85, u);
+    waistPitch += u * 0.22;
+  } else if (pose === "pour") {
+    armRPitch = 1.15 + Math.sin(phase * Math.PI) * 0.18;
+    armLPitch = 0.55;
   } else if (pose === "recoil") {
-    const t = smoothstep(0.05, 0.6, phase);
-    waistPitch = -0.24 * t;
-    armLPitch = -1.35 * t;
-    armRPitch = -1.25 * t;
+    const u = smoothstep(0.05, 0.6, phase);
+    waistPitch += -0.24 * u;
+    armLPitch = 1.35 * u;
+    armRPitch = 1.25 * u;
   } else if (pose === "sit") {
     pos.y -= 0.16;
-    legLPitch = -1.48;
-    legRPitch = -1.48;
-    armLPitch = -0.28;
-    armRPitch = -0.28;
-  } else if (pose === "present") {
-    armLPitch = -0.25;
-    armRPitch = -1.12;
+    legLPitch = 1.48;
+    legRPitch = 1.48;
+    armLPitch = 0.28;
+    armRPitch = 0.28;
+  } else if (pose === "push_cart") {
+    armLPitch = 1.25;
+    armRPitch = 1.25;
+    legLPitch = -cyc * 0.55;
+    legRPitch = cyc * 0.55;
+  } else if (pose === "zombie_walk") {
+    armLPitch = 1.48;
+    armRPitch = 1.48;
+    legLPitch = -cyc * 0.35;
+    legRPitch = cyc * 0.35;
+  } else if (pose === "hang") {
+    const sw = (timeBased ? Math.sin(2 * Math.PI * 0.45 * t + seed * 6.28) : Math.sin(phase * Math.PI * 2)) * 0.14;
+    pos.y += 0.3;
+    roll += sw;
+    armRPitch = 3.05;
+    armLPitch = 3.05;
+  } else if (pose === "fall_rigid") {
+    // A minifig falls like a plank: stiff, arms up.
+    const u = smoothstep(0, 1, phase);
+    pos.y = mix(pos.y + 0.32, pos.y - 0.38, u);
+    waistPitch += -0.3 * u;
+    roll += 0.42 * u;
+    armLPitch = 2.1;
+    armRPitch = 2.1;
+  } else if (pose === "faceplant") {
+    const u = smoothstep(0.05, 0.65, phase);
+    return { pos, yaw, roll, bodyPitch: mix(0.28, 1.48, u), waistPitch: 0, headYaw, headPitch, armLPitch: 0.45, armRPitch: 0.45, legLPitch: 0, legRPitch: 0, blink: 0, mouth: 0, expressionOverride: null };
+  } else if (pose === "headdesk") {
+    // Face-first onto the tabletop: the legs stay planted, the body folds at the waist, the arms
+    // flop forward across the bricks, and the torso gives one small rebound on impact.
+    const u = smoothstep(0.05, 0.48, phase);
+    const rebound = Math.sin(clamp((phase - 0.48) / 0.22, 0, 1) * Math.PI) * 0.07;
+    return { pos, yaw, roll, bodyPitch: 0, waistPitch: mix(0.12, 1.38, u) - rebound, headYaw: 0, headPitch: 0.1 * u, armLPitch: mix(0.4, 2.55, u), armRPitch: mix(0.4, 2.45, u), legLPitch: 0, legRPitch: 0, blink: 0, mouth: 0, expressionOverride: null };
+  } else if (pose === "plank_fall") {
+    roll = smoothstep(0.05, 0.7, phase) * 1.48;
+  } else if (pose === "head_turn") {
+    // A minifig head turns on its neck stud.
+    headYaw = mix(0, Number(actor.targetHeadYaw ?? 0.68), smoothstep(0.1, 0.75, phase));
+  } else if (pose === "sword_slash") {
+    armRPitch = 1.28 + Math.sin(phase * Math.PI * 2) * 0.32;
   }
 
-  return { pos, yaw, roll, bodyPitch: Number(actor.bodyPitch) || 0, waistPitch, headYaw, headPitch, armLPitch, armRPitch, legLPitch, legRPitch };
+  // Secondary "alive" motion so no frame is a frozen still: breathing, weight shift, micro head
+  // movement and blinks. Skipped for poses that are mid-fall.
+  let blink = 0;
+  if (timeBased && actor.life !== false) {
+    const calmPose = !["faceplant", "headdesk", "plank_fall", "fall_rigid"].includes(pose);
+    if (calmPose) {
+      const breathe = Math.sin(2 * Math.PI * 0.32 * t + seed * 6.28);
+      pos.y += breathe * 0.006;
+      armLPitch += breathe * 0.025;
+      armRPitch -= breathe * 0.02;
+      if (pose === "idle" && actor.headYaw === undefined) {
+        headYaw += Math.sin(2 * Math.PI * 0.21 * t + seed * 3.1) * 0.045;
+        headPitch += Math.sin(2 * Math.PI * 0.17 * t + seed * 5.3) * 0.02;
+      }
+    }
+    const blinkPeriod = 2.6 + seed * 1.9;
+    if ((t + seed * 7) % blinkPeriod < 0.11) blink = 1;
+  }
+
+  const exprAt = clamp(Number(actor.expressionAt ?? 0.5), 0, 1);
+  const expressionOverride = actor.expressionTo && phase >= exprAt ? actor.expressionTo : null;
+
+  const mot = {
+    pos,
+    yaw,
+    roll,
+    bodyPitch,
+    waistPitch,
+    headYaw,
+    headPitch,
+    headRoll: Number(actor.headRoll) || 0,
+    armLPitch,
+    armRPitch,
+    armLRoll: 0,
+    armRRoll: 0,
+    legLPitch,
+    legRPitch,
+    blink,
+    mouth: 0,
+    expressionOverride
+  };
+  if (timeBased) {
+    // The camera frames the actor's mark, not the bounce of the performance on top of it.
+    mot.framePos = v3(pos.x, pos.y, pos.z);
+    mot.__moving = moving;
+    perform(mot, actor, { t, tRaw: Number(tSec), phase, seed, dur: shotCtx?.dur, speech: shotCtx?.speech });
+    delete mot.__moving;
+  }
+  return mot;
+}
+
+/**
+ * How performers move between poses.
+ * smooth: the eased curves of the acting layer as they are (the default);
+ * bounce: pose to pose, a fast travel that lands on a spring (overshoot, one swing back, hold).
+ */
+export const MOTION_STYLES = ["smooth", "bounce"];
+export const DEFAULT_MOTION = "smooth";
+export function resolveMotionStyle(spec = {}, cliMotion = null) {
+  const raw = String(cliMotion || (spec && spec.motion) || "").toLowerCase();
+  return MOTION_STYLES.includes(raw) ? raw : DEFAULT_MOTION;
+}
+
+// Falls and frozen poses stop dead: no spring on plastic hitting the table.
+const BOUNCE_SKIP_POSES = new Set(["faceplant", "headdesk", "plank_fall", "fall_rigid", "hang"]);
+// A gait is a cycle, not a pose change: arms and legs keep their swing, the head and torso bounce.
+const BOUNCE_GAIT_POSES = new Set(["walk", "run", "sprint", "waddle", "push_cart", "zombie_walk"]);
+const BOUNCE_GAIT_CHANNELS = Object.fromEntries(["roll", "waistPitch", "headYaw", "headPitch", "headRoll"].map((k) => [k, BOUNCE_CHANNELS[k]]));
+const BOUNCE_TRACKS = new WeakMap();
+
+/** Flat numbers of a motion record, the way the bounce track reads them. Height is left alone: a hop is a ballistic arc, not a pose. */
+function motionChannels(mot) {
+  const rec = {};
+  for (const k of Object.keys(BOUNCE_CHANNELS)) rec[k] = Number(mot[k]) || 0;
+  return rec;
+}
+
+function actorBounces(actor = {}) {
+  if (actor.motion === "smooth" || actor.bounce === false || actor.acting === false) return false;
+  return !BOUNCE_SKIP_POSES.has(String(actor.pose || "idle"));
+}
+
+/** The bounce track of one actor in one shot, sampled once and kept (a pure function of the shot). */
+function bounceTrackFor(actor, actorIdx, shotCtx) {
+  const dur = Number(shotCtx.dur) || 3;
+  const owner = shotCtx.shot && typeof shotCtx.shot === "object" ? shotCtx.shot : actor;
+  let perShot = BOUNCE_TRACKS.get(owner);
+  if (!perShot || perShot.dur !== dur) {
+    perShot = { dur, tracks: new Map() };
+    BOUNCE_TRACKS.set(owner, perShot);
+  }
+  const key = `${actorIdx}:${actor.castId || actor.id || ""}:${actor.pose || "idle"}`;
+  let track = perShot.tracks.get(key);
+  if (!track) {
+    const pStart = vecFromArr(actor.fromPos || actor.pos, v3(0, 0, 0));
+    const pEnd = vecFromArr(actor.toPos || actor.pos, pStart);
+    const gait = BOUNCE_GAIT_POSES.has(String(actor.pose || "idle")) || len3(sub3(pEnd, pStart)) > 0.15;
+    const amount = clamp(Number(actor.bounce ?? shotCtx.bounce ?? 1), 0, 1);
+    track = buildBounceTrack((t) => motionChannels(resolveActorMotion(actor, clamp(t / dur, 0, 1), t, shotCtx)), dur, {
+      channels: gait ? BOUNCE_GAIT_CHANNELS : BOUNCE_CHANNELS,
+      amount: Number.isFinite(amount) ? amount : 1
+    });
+    perShot.tracks.set(key, track);
+  }
+  return track;
+}
+
+/** resolveActorMotion in the episode's motion style. */
+function resolveActorMotionStyled(actor = {}, phase = 0.5, tSec = null, shotCtx = null, actorIdx = 0) {
+  const mot = resolveActorMotion(actor, phase, tSec, shotCtx);
+  if (!shotCtx || shotCtx.motion !== "bounce" || tSec === null || tSec === undefined || !Number.isFinite(Number(tSec))) return mot;
+  if (!actorBounces(actor)) return mot;
+  const rec = bounceTrackFor(actor, actorIdx, shotCtx).at(Number(tSec));
+  for (const [k, v] of Object.entries(rec)) mot[k] = v;
+  return mot;
+}
+
+/**
+ * One actor's pose at tSec seconds into a shot, in the episode's motion style (or opts.motion),
+ * in the episode convention (positive limb pitch = forward). For tools and tests.
+ */
+export function sampleActorMotion(specData = {}, shotIdx = 0, actorIdx = 0, tSec = 0, opts = {}) {
+  const shot = (Array.isArray(specData.shots) ? specData.shots : [])[shotIdx] || {};
+  const actor = (Array.isArray(shot.actors) ? shot.actors : [])[actorIdx];
+  if (!actor) return null;
+  const dur = Number(computeEpisodeTimingPlan(specData).shotDurations[shotIdx]) || 3;
+  const shotCtx = { dur, speech: speakingWindows(shot, dur), motion: resolveMotionStyle(specData, opts.motion), shot };
+  return resolveActorMotionStyled(actor, clamp(Number(tSec) / dur, 0, 1), Number(tSec), shotCtx, actorIdx);
+}
+
+/**
+ * How much moves in the first moments of an episode, read from the poses the renderer will
+ * draw (not from the words of the spec). Returns
+ * { seconds, travel (body heights the farthest-moving performer covers), limb (largest joint
+ *   swing, radians), mover (cast id), cameraMove (name or null), cuts, shots }.
+ */
+export function measureOpeningMotion(specData = {}, opts = {}) {
+  const seconds = Math.max(0.2, Number(opts.seconds) || 1);
+  const shots = Array.isArray(specData.shots) ? specData.shots : [];
+  const out = { seconds, travel: 0, limb: 0, mover: null, cameraMove: null, cuts: 0, shots: 0 };
+  if (!shots.length) return out;
+  const { shotDurations } = computeEpisodeTimingPlan(specData);
+  const motion = resolveMotionStyle(specData);
+  const height = MINIFIG_HEAD_Y * 2;
+  const limbKeys = ["bodyPitch", "waistPitch", "roll", "headYaw", "headPitch", "armLPitch", "armRPitch", "legLPitch", "legRPitch"];
+  const best = new Map();
+  let start = 0;
+  for (let s = 0; s < shots.length && start < seconds; s += 1) {
+    const shot = shots[s] || {};
+    const dur = Number(shotDurations[s]) || 3;
+    const span = Math.min(dur, seconds - start);
+    out.shots += 1;
+    if (s > 0) out.cuts += 1;
+    const camSpec = shot.camera && typeof shot.camera === "object" ? shot.camera : {};
+    const shakeAt = Number(camSpec.shakeAt ?? 0) * dur;
+    const legacyMove = ["push_in", "pull_out", "side_track", "fall_follow"].includes(camSpec.preset) ? camSpec.preset : null;
+    const camMove = camSpec.move && camSpec.move !== "static" ? String(camSpec.move) : legacyMove || (Number(camSpec.shake) > 0 && shakeAt < span ? "shake" : null);
+    if (camMove && !out.cameraMove) out.cameraMove = camMove;
+    const shotCtx = { dur, speech: speakingWindows(shot, dur), motion, shot };
+    const steps = Math.max(2, Math.round(span * 24));
+    (Array.isArray(shot.actors) ? shot.actors : []).forEach((ac, idx) => {
+      if (!ac || typeof ac !== "object") return;
+      const id = String(ac.castId || ac.id || `actor_${idx}`);
+      const acc = best.get(id) || { travel: 0, limb: 0 };
+      let prev = null;
+      const lo = {};
+      const hi = {};
+      for (let i = 0; i <= steps; i += 1) {
+        const t = (span * i) / steps;
+        const m = resolveActorMotionStyled(ac, clamp(t / dur, 0, 1), t, shotCtx, idx);
+        if (prev) acc.travel += len3(sub3(m.pos, prev)) / height;
+        prev = v3(m.pos.x, m.pos.y, m.pos.z);
+        for (const k of limbKeys) {
+          const v = Number(m[k]) || 0;
+          lo[k] = Math.min(lo[k] ?? v, v);
+          hi[k] = Math.max(hi[k] ?? v, v);
+        }
+      }
+      for (const k of limbKeys) acc.limb = Math.max(acc.limb, hi[k] - lo[k]);
+      best.set(id, acc);
+    });
+    start += dur;
+  }
+  for (const [id, acc] of best) {
+    if (acc.travel + acc.limb > out.travel + out.limb) out.mover = id;
+    out.travel = Math.max(out.travel, acc.travel);
+    out.limb = Math.max(out.limb, acc.limb);
+  }
+  out.travel = Math.round(out.travel * 100) / 100;
+  out.limb = Math.round(out.limb * 100) / 100;
+  return out;
 }
 
 function resolveDeclarativeCamera(shot = {}, backdrop = "studio", phase = 0.5) {
@@ -2724,19 +3233,34 @@ function resolveDeclarativeCamera(shot = {}, backdrop = "studio", phase = 0.5) {
   let ro = v3(0, 0.38, 3.25);
   let ta = v3(0, 0.08, 0.08);
   let fov = Number(camSpec.fov) || 1.82;
+  const rawPhase = phase;
+  // Preset moves ease in and out like a slider on a brickfilm set instead of starting abruptly.
+  phase = ease(camSpec.ease || "inOut", phase);
 
   if (preset === "close_up") {
     ro = v3(0, 0.44, 2.48);
-    ta = v3(0, 0.20, 0.10);
+    ta = v3(0, 0.2, 0.1);
   } else if (preset === "push_in") {
-    ro = lerpVec(v3(0, 0.44, 3.38), v3(0, 0.40, 2.86), phase);
+    ro = lerpVec(v3(0, 0.44, 3.38), v3(0, 0.4, 2.86), phase);
     ta = v3(0, 0.12, 0.12);
   } else if (preset === "pull_out") {
-    ro = lerpVec(v3(0, 0.40, 2.82), v3(0, 0.44, 3.48), phase);
-    ta = v3(0, 0.10, 0.08);
+    ro = lerpVec(v3(0, 0.4, 2.82), v3(0, 0.44, 3.48), phase);
+    ta = v3(0, 0.1, 0.08);
   } else if (preset === "wide_two_shot") {
     ro = v3(0, 0.42, 3.48);
-    ta = v3(0, 0.08, 0.10);
+    ta = v3(0, 0.08, 0.1);
+  } else if (preset === "hero_low") {
+    ro = v3(0.26, -0.46, 2.7);
+    ta = v3(0, 0.22, 0);
+  } else if (preset === "side_track") {
+    ro = lerpVec(v3(-0.55, 0.38, 3.3), v3(0.55, 0.38, 3.3), phase);
+    ta = v3(mix(-0.2, 0.2, phase), 0.1, 0.08);
+  } else if (preset === "high_iso") {
+    ro = v3(0.9, 1.15, 2.9);
+    ta = v3(0, 0.0, 0.12);
+  } else if (preset === "fall_follow") {
+    ro = v3(0.35, 0.62 - phase * 0.42, 3.3);
+    ta = v3(0, -0.15 * phase, 0);
   }
 
   if (camSpec.ro || camSpec.fromRo) {
@@ -2749,17 +3273,17 @@ function resolveDeclarativeCamera(shot = {}, backdrop = "studio", phase = 0.5) {
     const t1 = vecFromArr(camSpec.toTa || camSpec.ta, t0);
     ta = lerpVec(t0, t1, phase);
   }
-  if (camSpec.shake) {
-    const sh = Number(camSpec.shake) * Math.sin(phase * Math.PI * 10);
+  if (camSpec.shake && !isCinematicCamera(camSpec)) {
+    const sh = Number(camSpec.shake) * Math.sin(rawPhase * Math.PI * 10);
     ro = add3(ro, v3(sh, Math.abs(sh) * 0.5, 0));
   }
 
   const stageTheme = {
-    build_table: { bgTop: [186, 230, 253], bgBot: [248, 250, 252], floorY: -0.86, floorStyle: "workbench_plate", floorColor1: [226, 232, 240], floorColor2: [203, 213, 225], studColor: [203, 213, 225] },
+    build_table: { bgTop: [238, 214, 178], bgBot: [252, 236, 210], floorY: -0.86, floorStyle: "workbench_plate", floorColor1: [226, 232, 240], floorColor2: [203, 213, 225], studColor: [203, 213, 225] },
     bedroom: { bgTop: [30, 41, 78], bgBot: [71, 85, 118], floorY: -0.86, floorStyle: "wood_tile_bricks", floorColor1: [204, 152, 98], floorColor2: [186, 136, 84], studColor: [204, 152, 98] },
-    space_crater: { skyMode: "space", bgTop: [10, 16, 38], bgBot: [28, 38, 68], floorY: -0.86, floorStyle: "space_crater_plate", floorColor1: [176, 186, 200], floorColor2: [162, 174, 190], studColor: [186, 196, 210] },
+    space_crater: { lightPreset: "lunar_hard", skyMode: "space", bgTop: [10, 16, 38], bgBot: [28, 38, 68], floorY: -0.86, floorStyle: "space_crater_plate", floorColor1: [176, 186, 200], floorColor2: [162, 174, 190], studColor: [186, 196, 210] },
     kitchen: { bgTop: [254, 243, 199], bgBot: [255, 251, 235], floorY: -0.86, floorStyle: "checker_tile_bricks", floorColor1: [254, 249, 238], floorColor2: [214, 178, 138], studColor: [214, 178, 138] },
-    castle_bridge: { skyMode: "volcanic", bgTop: [42, 22, 38], bgBot: [154, 52, 18], floorY: -1.04, floorStyle: "lava_studs", floorColor1: [249, 115, 22], floorColor2: [220, 38, 38], studColor: [249, 115, 22] }
+    castle_bridge: { lightPreset: "warm_sun", skyMode: "volcanic", bgTop: [42, 22, 38], bgBot: [154, 52, 18], floorY: -1.04, floorStyle: "lava_studs", floorColor1: [249, 115, 22], floorColor2: [220, 38, 38], studColor: [249, 115, 22] }
   }[backdrop] || {
     bgTop: camSpec.bgTop || [186, 230, 253],
     bgBot: camSpec.bgBot || [248, 250, 252],
@@ -2774,8 +3298,10 @@ function resolveDeclarativeCamera(shot = {}, backdrop = "studio", phase = 0.5) {
     ro,
     ta,
     fov,
-    phase,
+    roll: Number(camSpec.rollDeg || 0) * (Math.PI / 180),
+    phase: rawPhase,
     skyMode: camSpec.skyMode || stageTheme.skyMode || "studio",
+    lightPreset: camSpec.lightPreset || shot.lightPreset || stageTheme.lightPreset || "tabletop",
     bgTop: camSpec.bgTop || stageTheme.bgTop,
     bgBot: camSpec.bgBot || stageTheme.bgBot,
     floorY: camSpec.floorY !== undefined ? camSpec.floorY : stageTheme.floorY,
@@ -2788,15 +3314,8 @@ function resolveDeclarativeCamera(shot = {}, backdrop = "studio", phase = 0.5) {
 
 export function computeEpisodeTimingPlan(specData = {}) {
   const shots = Array.isArray(specData.shots) && specData.shots.length > 0 ? specData.shots : [{}];
-  const explicitClipSec = Number(specData.clipSecPerShot) || 0;
-  const sumShotSec = shots.reduce((acc, s) => acc + (Number(s.durationSec) || 0), 0);
-  const targetTotalSec =
-    explicitClipSec > 0 ? shots.length * explicitClipSec : Number(specData.durationSeconds) || (sumShotSec > 0 ? sumShotSec : shots.length * 3.75);
-  const fallbackShotSec = targetTotalSec / shots.length;
-  const rawDurations = shots.map((s) => (explicitClipSec > 0 ? explicitClipSec : Number(s.durationSec) || fallbackShotSec));
-  const rawSum = rawDurations.reduce((a, b) => a + b, 0) || targetTotalSec;
-  const scaleSec = explicitClipSec > 0 || !specData.durationSeconds ? 1 : targetTotalSec / rawSum;
-  const shotDurations = rawDurations.map((d) => Number((d * scaleSec).toFixed(3)));
+  // One timing rule for the renderer and the edit: edit_pipeline planShotDurations.
+  const shotDurations = planShotDurations(specData);
   const totalDurationSec = shotDurations.reduce((a, b) => a + b, 0);
 
   let shotFrameCounts;
@@ -2869,40 +3388,50 @@ function resolveStageTargetMap(shot = {}, specData = {}, actorMotById = new Map(
   return map;
 }
 
-function applyActingAndInteractionToMotion(ac = {}, isLeadActor = false, baseMot = {}, shot = {}, targetMap = new Map()) {
+/** Gaze (pupils + a small head turn toward the target) and hand-prop intents, episode convention. */
+function applyActingAndInteractionToMotion(ac = {}, isLeadActor = false, baseMot = {}, shot = {}, targetMap = new Map(), phase = 0.5) {
   const mot = { ...baseMot, gazeX: 0, gazeY: 0, brows: ac.brows || "" };
   const perf = isLeadActor && shot.performance && typeof shot.performance === "object" ? shot.performance : null;
   if (!mot.brows && perf?.eyebrows) mot.brows = perf.eyebrows;
-  if (perf?.bodyAttitude && ac.pose !== "slump") mot.waistPitch += parseBodyAttitudeRad(perf.bodyAttitude);
+  if (perf?.bodyAttitude && ac.pose !== "slump" && ac.pose !== "faceplant" && ac.pose !== "headdesk") mot.waistPitch += parseBodyAttitudeRad(perf.bodyAttitude);
 
   const gazeObj = ac.gaze && typeof ac.gaze === "object" ? ac.gaze : null;
-  const targetKey = gazeObj?.targetId || (isLeadActor ? perf?.gazeTarget : "");
+  const targetKey = gazeObj?.targetId || (typeof ac.gaze === "string" ? ac.gaze : "") || (isLeadActor ? perf?.gazeTarget || "" : "");
   const explicitTargetPos = gazeObj?.targetPos ? vecFromArr(gazeObj.targetPos) : null;
-  const targetPos = explicitTargetPos || (targetKey && targetMap.has(targetKey) ? targetMap.get(targetKey) : null);
-
-  if (targetPos) {
-    const headWorld = v3(mot.pos.x, mot.pos.y + 0.62, mot.pos.z);
-    const localRel = rotY(sub3(targetPos, headWorld), -mot.yaw);
-    const horiz = Math.max(0.25, Math.hypot(localRel.x, Math.abs(localRel.z) + 0.35));
-    mot.gazeX = clamp((localRel.x / horiz) * 1.15, -0.95, 0.95);
-    mot.gazeY = clamp((localRel.y / horiz) * 0.72, -0.75, 0.75);
-    if (ac.headYaw === undefined) mot.headYaw = clamp(mot.gazeX * 0.16, -0.20, 0.20);
+  if (gazeObj && (gazeObj.horizontal !== undefined || gazeObj.vertical !== undefined)) {
+    mot.gazeX = clamp(Number(gazeObj.horizontal) || 0, -1, 1);
+    mot.gazeY = clamp(Number(gazeObj.vertical) || 0, -1, 1);
+  } else {
+    const targetPos = explicitTargetPos || (targetKey && targetKey !== ac.castId && targetMap.has(targetKey) ? targetMap.get(targetKey) : null);
+    if (targetPos) {
+      const headWorld = v3(mot.pos.x, mot.pos.y + 0.62, mot.pos.z);
+      const localRel = rotY(sub3(targetPos, headWorld), -mot.yaw);
+      const horiz = Math.max(0.25, fastHypot(localRel.x, Math.abs(localRel.z) + 0.35));
+      mot.gazeX = clamp((localRel.x / horiz) * 1.15, -0.95, 0.95);
+      mot.gazeY = clamp((localRel.y / horiz) * 0.72, -0.75, 0.75);
+      if (ac.headYaw === undefined && ac.pose !== "head_turn") mot.headYaw += clamp(mot.gazeX * 0.16, -0.2, 0.2);
+      if (ac.headPitch === undefined && ac.pose !== "faceplant" && ac.pose !== "headdesk") mot.headPitch += clamp(-mot.gazeY * 0.1, -0.14, 0.14);
+    }
   }
 
-  const inter = shot.interaction && typeof shot.interaction === "object" ? shot.interaction : null;
-  const isInterActor = inter && (inter.actorId ? inter.actorId === ac.castId : isLeadActor);
-  if (isInterActor) {
-    const intent = String(inter.intent || "").toLowerCase();
+  // Hand-prop intents (hold | present | clip | tap | slam | point | drop | receive).
+  const inter = ac.interaction || (shot.interaction && typeof shot.interaction === "object" && (shot.interaction.actorId ? shot.interaction.actorId === ac.castId : isLeadActor) ? shot.interaction : null);
+  if (inter && ac.pose !== "faceplant" && ac.pose !== "headdesk" && ac.pose !== "hang") {
     const hand = String(inter.hand || "right").toLowerCase();
-    if (intent === "point") {
-      if (hand === "left") mot.armLPitch = -1.18;
-      else mot.armRPitch = -1.18;
-    } else if (intent === "present" || intent === "clip" || intent === "hold") {
-      if (hand === "both") {
-        mot.armLPitch = -1.08;
-        mot.armRPitch = -1.08;
-      } else if (hand === "left") mot.armLPitch = -1.08;
-      else mot.armRPitch = -1.08;
+    const intent = String(inter.intent || "hold").toLowerCase();
+    let targetPitch = null;
+    if (intent === "point") targetPitch = 1.18 + 0.06 * Math.sin(phase * Math.PI * 7) * smoothstep(0.15, 0.3, phase);
+    else if (intent === "present") {
+      // Lift the piece into view with a little overshoot, then show it off.
+      const up = smoothstep(0.03, 0.3, phase);
+      targetPitch = mix(0.2, 1.08, up) + 0.14 * Math.sin(Math.PI * clamp((phase - 0.16) / 0.3, 0, 1)) + 0.04 * Math.sin(phase * Math.PI * 5) * up;
+    } else if (intent === "hold" || intent === "receive") targetPitch = 1.04 + 0.04 * Math.sin(phase * Math.PI * 3);
+    else if (intent === "clip" || intent === "tap") targetPitch = mix(1.3, 0.94, smoothstep(0.15, 0.75, phase));
+    else if (intent === "slam") targetPitch = mix(2.0, 0.82, smoothstep(0.1, 0.7, phase));
+    else if (intent === "drop") targetPitch = mix(1.16, 0.62, smoothstep(0.2, 0.8, phase));
+    if (targetPitch !== null) {
+      if (hand === "left" || hand === "both") mot.armLPitch = targetPitch;
+      if (hand === "right" || hand === "both") mot.armRPitch = targetPitch;
     }
   }
   return mot;
@@ -2920,7 +3449,7 @@ function resolveSignatureActingPose(ce = {}, idx = 0) {
   return { yaw: 0.30, armLPitch: -0.22, armRPitch: -0.78, expression: ce.defaultFace || "smile", brows: "raised", gazeX: 0.35, gazeY: 0 };
 }
 
-function buildDeclarativeEpisodeBuilder(specData) {
+export function buildDeclarativeEpisodeBuilder(specData = {}) {
   const rawCast = Array.isArray(specData.cast) && specData.cast.length > 0 ? specData.cast : [{ id: "builder", name: "Master Bob", archetype: "classic-builder", rig: "classic-minifig" }];
   const castEntries = rawCast.map((c, idx) => {
     const vis = c.visualDNA && typeof c.visualDNA === "object" ? c.visualDNA : {};
@@ -2929,77 +3458,393 @@ function buildDeclarativeEpisodeBuilder(specData) {
       name: c.name || `Minifig ${idx + 1}`,
       rig: vis.rig || c.rig || specData.rig || "classic-minifig",
       theme: mapArchetypeTo3DTheme(vis.archetype || c.archetype, vis.theme3d || c.theme3d),
-      customPalette: c.customPalette || null,
+      customPalette: c.customPalette || vis.customPalette || null,
       noAccessories: Boolean(vis.noAccessories ?? c.noAccessories),
       shortLegs: (vis.rig || c.rig) === "short-legs",
       defaultFace: vis.face || c.face || "smile",
       defaultBackProp: c.backProp ?? null,
+      holds: c.holds || null,
       performanceDNA: c.performanceDNA || {}
     };
   });
   const castMap = new Map(castEntries.map((c) => [c.id, c]));
   const primaryCast = castEntries[0];
+  const shotsArr = Array.isArray(specData.shots) && specData.shots.length ? specData.shots : [{}];
+  const { shotDurations } = computeEpisodeTimingPlan(specData);
+  const motionStyle = resolveMotionStyle(specData);
 
-  const buildShotScene = (shotIdx, phase = 0.5) => {
-    const shot = specData.shots[shotIdx] || specData.shots[0] || {};
+  /**
+   * phase = normalized shot time [0, 1] (eased one-shot actions and camera moves);
+   * tSec  = seconds since the shot started (cycles, breathing, blinks, the acting layer).
+   *         Defaults to phase * shot duration so stills and legacy callers stay consistent.
+   */
+  const foregroundCache = new Map();
+  // Per shot: how far the spring arm pulls the lens in along the shot (sampled once, smoothed).
+  const armCache = new Map();
+  // Per shot: the one sightline swing (azimuth, elevation) that holds for the whole shot.
+  const swingCache = new Map();
+  const buildShotScene = (shotIdx, phase = 0.5, tSec = null, inner = false) => {
+    const sIdx = clamp(shotIdx, 0, shotsArr.length - 1);
+    const shot = shotsArr[sIdx] || {};
+    const dur = shotDurations[sIdx] || 3;
+    const tLocal = tSec === null || tSec === undefined ? phase * dur : Number(tSec);
     if (shot.cutToBlack) {
-      return { cam: { cutToBlack: true }, autoBubble: { bubbleX: 160, bubbleY: 36 }, sceneFn: () => new SceneHit() };
+      const cam = { cutToBlack: true, ro: v3(0, 0.38, 3.25), ta: v3(0, 0.08, 0.08), fov: 1.82 };
+      return { cam, aimPoint: cam.ta, focusPoints: [cam.ta], autoBubble: { bubbleX: 160, bubbleY: 36 }, actorWorld: [], sceneFn: () => new SceneHit() };
     }
     const backdrop = shot.backdrop || specData.backdrop || "studio";
-    const cam = resolveDeclarativeCamera(shot, backdrop, phase);
+    let cam = resolveDeclarativeCamera(shot, backdrop, phase);
     const actors = Array.isArray(shot.actors) && shot.actors.length > 0 ? shot.actors : [{ castId: primaryCast.id, pos: [0, 0, 0], pose: "idle" }];
-    const props = Array.isArray(shot.props) ? shot.props : [];
+    // Free-form props (scene_kit: spec.assets, inline parts, brick/plate/tile parts) next to the
+    // named Lego props; spec.dressing dresses every shot of the set.
+    const assetLib = specData.assets && typeof specData.assets === "object" ? specData.assets : {};
+    const allProps = [...(Array.isArray(shot.props) ? shot.props : []), ...(Array.isArray(specData.dressing) ? specData.dressing.filter((d) => !d.backdrop || d.backdrop === backdrop) : [])];
+    const props = allProps.filter((pr) => !isAssetPlacement(pr, assetLib));
+    const assetInstances = allProps
+      .filter((pr) => isAssetPlacement(pr, assetLib))
+      .map((pr) => placeInstance(pr, assetLib, { phase, tSec: tLocal, floorY: -0.86, id: 97 }))
+      .filter(Boolean);
     const blocks = Array.isArray(shot.blocks) ? shot.blocks : [];
+    // The set without the cast: backdrop, props, free-form assets and quick bricks.
+    const addSet = (hit, p) => {
+      addDeclarativeBackdrop(hit, p, backdrop, phase);
+      for (const pr of props) addDeclarativeProp(hit, p, pr, phase);
+      for (const inst of assetInstances) evalInstance(hit, p.x, p.y, p.z, inst);
+      for (const blk of blocks) {
+        const b0 = vecFromArr(blk.pos, v3(0, 0, 0));
+        const b1 = blk.moveTo ? vecFromArr(blk.moveTo, b0) : b0;
+        addStuddedBrick(hit, p, lerpVec(b0, b1, phase), vecFromArr(blk.size, v3(0.24, 0.12, 0.24)), Array.isArray(blk.color) ? blk.color : [239, 68, 68], blk.roughness ?? 0.14, 95, blk.studs !== false);
+      }
+      return hit;
+    };
+    /**
+     * Spring arm: the lens never sits inside the set or behind a wall. March from the aim point
+     * back toward the camera through the set (the cast excluded). Scenery in the camera's half of
+     * the arm means a move carried the lens into or behind a wall (a truck along a cave side, an
+     * orbit past a column): the camera moves up in front of it, as a game's third-person camera
+     * does. Scenery near the subject, such as the build table in front of a minifig, is framing and stays.
+     * camera.springArm: false opts out.
+     */
+    const springArm = (c) => {
+      const to = sub3(c.ro, c.ta);
+      const L = len3(to);
+      if (!(L > 0.45)) return c;
+      const dir = mul3(to, 1 / L);
+      const at = (t) => addSet(new SceneHit(), add3(c.ta, mul3(dir, t))).d;
+      let t = 0.05;
+      // The aim point may sit inside a prop or on a wall: get clear of it first.
+      for (let k = 0; k < 40 && t < L && at(t) <= 0.06; k++) t += 0.05;
+      for (let k = 0; k < 160 && t < L; k++) {
+        const d = at(t);
+        if (d < 0.03) {
+          if (t >= 0.45 * L) return { ...c, ro: add3(c.ta, mul3(dir, Math.max(0.4, t - 0.16))) };
+          // Framing near the subject: step through it and keep looking.
+          for (let j = 0; j < 80 && t < L && at(t) < 0.03; j++) t += 0.03;
+          continue;
+        }
+        t += Math.max(d * 0.9, 0.02);
+      }
+      return c;
+    };
 
-    const baseMotList = actors.map((ac) => resolveActorMotion(ac, phase));
+    const shotCtx = { dur, speech: speakingWindows(shot, dur), motion: motionStyle, shot };
+    const baseMotList = actors.map((ac, idx) => resolveActorMotionStyled(ac, phase, tLocal, shotCtx, idx));
     const actorMotById = new Map();
     actors.forEach((ac, idx) => {
       if (ac.castId) actorMotById.set(ac.castId, baseMotList[idx]);
     });
+
+    // Film-grammar cameras (size / subject / angle / move / lens) are solved against the
+    // actors' marks at this exact moment, so the framing follows the blocking.
+    let aimPoint = cam.ta;
+    const hiddenActors = new Set();
+    /**
+     * Steady coverage. When a body crosses between the lens and the subject, the rig swings the
+     * camera around the subject. Decided frame by frame, that swing flips sides as a walker
+     * passes someone and the camera pops. Instead one swing holds for the whole shot: the
+     * dominant direction over the shot and the largest amount it needs.
+     * inner calls: true (fg / arm sampling) use the steady swing, { occl: "frame" } the
+     * per-frame rig, { occl: "off" } no sightline clearing at all.
+     */
+    const steadyCamera = (spec) => {
+      const mode = inner && inner !== true ? inner.occl : "steady";
+      if (!spec || typeof spec !== "object" || spec.clearSightline === false || spec.ots || spec.pov || mode === "frame") return spec;
+      if (mode === "off") return { ...spec, clearSightline: false };
+      if (!swingCache.has(sIdx)) {
+        const azOf = (c) => Math.atan2(c.ro.x - c.ta.x, c.ro.z - c.ta.z);
+        const elOf = (c) => Math.asin(clamp((c.ro.y - c.ta.y) / Math.max(1e-6, len3(sub3(c.ro, c.ta))), -1, 1));
+        const samples = [0, 0.2, 0.4, 0.6, 0.8, 1].map((ph) => {
+          const a = buildShotScene(sIdx, ph, ph * dur, { occl: "frame" }).cam;
+          const b = buildShotScene(sIdx, ph, ph * dur, { occl: "off" }).cam;
+          let dAz = azOf(a) - azOf(b);
+          if (dAz > Math.PI) dAz -= 2 * Math.PI;
+          if (dAz < -Math.PI) dAz += 2 * Math.PI;
+          return { az: (dAz * 180) / Math.PI, el: ((elOf(a) - elOf(b)) * 180) / Math.PI };
+        });
+        const sign = Math.sign(samples.reduce((acc, x) => acc + x.az, 0)) || 1;
+        swingCache.set(sIdx, { az: sign * Math.max(0, ...samples.map((x) => x.az * sign)), el: Math.max(0, ...samples.map((x) => x.el)) });
+      }
+      const sw = swingCache.get(sIdx);
+      const out = { ...spec, clearSightline: false };
+      if (Math.abs(sw.az) >= 0.5) out.azimuth = Number(spec.azimuth ?? (spec.side === "left" ? -24 : spec.side === "right" ? 24 : 0)) + sw.az;
+      if (sw.el >= 0.5) out.elevation = Number(spec.elevation ?? (ANGLES[spec.angle] || ANGLES.eye).elev) + sw.el;
+      return out;
+    };
+    // camera.hold: "end" composes the frame on where everyone ends the shot (an entrance walks
+    // into a waiting frame); "start" on where they begin (an exit walks out of it).
+    const heldMark = (id) => {
+      const hold = shot.camera && shot.camera.hold;
+      if (hold !== "end" && hold !== "start") return null;
+      const ac0 = actors.find((a) => a.castId === id);
+      const m0 = actorMotById.get(id);
+      const p = ac0 && (hold === "end" ? ac0.toPos || ac0.pos : ac0.fromPos || ac0.pos);
+      return Array.isArray(p) && m0 ? v3(Number(p[0]) || 0, m0.pos.y, Number(p[2]) || 0) : null;
+    };
+    if (isCinematicCamera(shot.camera)) {
+      const staticTargets = resolveStageTargetMap(shot, specData, new Map(), backdrop, cam, phase);
+      const rawSubj = shot.camera.subject;
+      const subjIds = new Set((Array.isArray(rawSubj) ? rawSubj : [rawSubj]).filter((x) => typeof x === "string"));
+      // Insert unit: a brick insert is shot without minifigs standing between the lens and the
+      // piece ("keepActors": true keeps everyone in frame).
+      const insertUnit = shot.camera.size === "insert" && !shot.camera.keepActors && subjIds.size > 0 && ![...subjIds].some((id) => actorMotById.has(String(id).split(":")[0]));
+      const occluders =
+        subjIds.size > 0 && !insertUnit
+          ? actors.filter((ac) => ac.castId && !subjIds.has(ac.castId) && actorMotById.has(ac.castId)).map((ac) => heldMark(ac.castId) || actorMotById.get(ac.castId).pos)
+          : [];
+      const solved = solveCinematicCamera(
+        steadyCamera(shot.camera),
+        {
+          floorY: cam.floorY,
+          occluders,
+          defaultSubjects: actors.map((ac) => ac.castId).filter(Boolean),
+          resolveSubject: (id) => {
+            // "bob:hand_r" / "bob:hand_l": the piece held in that C-claw.
+            const hm = typeof id === "string" ? id.match(/^(.+):(hand_[lr])$/) : null;
+            if (hm && actorMotById.has(hm[1])) {
+              const m = actorMotById.get(hm[1]);
+              const lx = hm[2] === "hand_r" ? 0.27 : -0.27;
+              const lz = 0.46;
+              const yaw = Number(m.yaw) || 0;
+              return { kind: "point", pos: v3(m.pos.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), m.pos.y + 0.14, m.pos.z - lx * Math.sin(yaw) + lz * Math.cos(yaw)) };
+            }
+            if (actorMotById.has(id)) {
+              const m = actorMotById.get(id);
+              const mark = heldMark(id) || m.framePos || m.pos;
+              // Someone who ends the shot lying down (faceplant forward, plank fall sideways) is
+              // framed where the body lands, not on a standing head that is no longer there.
+              const lying = (actors.find((a) => a.castId === id) || {}).pose;
+              if (lying === "faceplant" || lying === "plank_fall") {
+                const yaw = Number(m.yaw) || 0;
+                const reach = 0.82;
+                const dx = lying === "faceplant" ? Math.sin(yaw) * reach : -Math.cos(yaw) * reach;
+                const dz = lying === "faceplant" ? Math.cos(yaw) * reach : Math.sin(yaw) * reach;
+                return { kind: "point", pos: v3(mark.x + dx, -0.86 + 0.3, mark.z + dz), extentX: (Math.abs(dx) / reach) * 0.9 };
+              }
+              // A head-desk folds forward over the table: frame the landing, a little wider.
+              if (lying === "headdesk") {
+                const yaw = Number(m.yaw) || 0;
+                return { kind: "point", pos: v3(mark.x + Math.sin(yaw) * 0.42, -0.12, mark.z + Math.cos(yaw) * 0.42), extentX: 0.6 };
+              }
+              return { kind: "actor", pos: v3(mark.x, mark.y + MINIFIG_FRAME_DY, mark.z), yaw: m.yaw };
+            }
+            if (staticTargets.has(id)) return { kind: "point", pos: staticTargets.get(id) };
+            return null;
+          }
+        },
+        phase
+      );
+      cam = { ...cam, ro: solved.ro, ta: solved.ta, fov: solved.fov, roll: solved.roll };
+      aimPoint = solved.aim;
+      if (insertUnit) {
+        const ax = solved.aim.x - solved.ro.x;
+        const az = solved.aim.z - solved.ro.z;
+        const len2 = ax * ax + az * az || 1;
+        for (const [aid, mot] of actorMotById.entries()) {
+          const u = clamp(((mot.pos.x - solved.ro.x) * ax + (mot.pos.z - solved.ro.z) * az) / len2, 0, 1);
+          const dx = solved.ro.x + ax * u - mot.pos.x;
+          const dz = solved.ro.z + az * u - mot.pos.z;
+          // Between the lens and the piece, or standing next to it (an insert frames a few studs,
+          // so a neighbour shows up as a stray arm or a slab of torso at the edge).
+          const nearPiece = fastHypot(mot.pos.x - solved.aim.x, mot.pos.z - solved.aim.z) < 1.0;
+          if ((u < 0.97 && fastHypot(dx, dz) < 0.8) || nearPiece) hiddenActors.add(aid);
+        }
+      }
+    }
+    if (!inner && !(shot.camera && shot.camera.springArm === false)) {
+      // The pull is eased over the shot: the camera starts to move in a little before the wall
+      // and eases back out after it, instead of popping on the frame where it touches.
+      if (!armCache.has(sIdx)) {
+        const N = 24;
+        const raw = [];
+        for (let i = 0; i <= N; i++) {
+          const c0 = buildShotScene(sIdx, i / N, (i / N) * dur, true).cam;
+          const L0 = len3(sub3(c0.ro, c0.ta));
+          raw.push(L0 > 1e-6 ? len3(sub3(springArm(c0).ro, c0.ta)) / L0 : 1);
+        }
+        const near = (arr, i, r) => arr.slice(Math.max(0, i - r), i + r + 1);
+        const eroded = raw.map((_, i) => Math.min(...near(raw, i, 2)));
+        armCache.set(sIdx, eroded.map((_, i) => near(eroded, i, 2).reduce((a, b) => a + b, 0) / near(eroded, i, 2).length));
+      }
+      const sm = armCache.get(sIdx);
+      const x = clamp(phase, 0, 1) * (sm.length - 1);
+      const i0 = Math.floor(x);
+      const ratio = mix(sm[i0], sm[Math.min(sm.length - 1, i0 + 1)], x - i0);
+      if (ratio < 0.999) cam = { ...cam, ro: add3(cam.ta, mul3(sub3(cam.ro, cam.ta), ratio)) };
+      // Whatever the easing left, the lens still never ends up behind a wall.
+      cam = springArm(cam);
+    }
     const targetMap = resolveStageTargetMap(shot, specData, actorMotById, backdrop, cam, phase);
-    const resolvedActors = actors.map((ac, idx) => ({
-      ac,
-      mot: applyActingAndInteractionToMotion(ac, idx === 0, baseMotList[idx], shot, targetMap)
-    }));
+
+    // Focus for depth of field: the aim point and every subject stay sharp, and so does any other
+    // minifig standing behind them (only the set falls off). "focus" / "focusTo" / "focusWindow"
+    // on the camera rack between targets.
+    const camObj = shot.camera && typeof shot.camera === "object" ? shot.camera : {};
+    const focusOf = (ref) => {
+      if (Array.isArray(ref) && ref.length >= 3) return v3(Number(ref[0]) || 0, Number(ref[1]) || 0, Number(ref[2]) || 0);
+      if (typeof ref !== "string") return null;
+      return targetMap.get(ref) || targetMap.get(ref.split(":")[0]) || null;
+    };
+    let focusPoints = [aimPoint];
+    if (camObj.focus !== undefined || camObj.focusTo !== undefined) {
+      const fromPt = focusOf(camObj.focus) || aimPoint;
+      const toPt = focusOf(camObj.focusTo);
+      const win = Array.isArray(camObj.focusWindow) ? camObj.focusWindow : [0.35, 0.65];
+      const w0 = clamp(Number(win[0]) || 0, 0, 1);
+      const w1 = Math.max(w0 + 1e-3, clamp(Number(win[1]) || 1, 0, 1));
+      focusPoints = [toPt ? lerpVec(fromPt, toPt, smoothstep(w0, w1, phase)) : fromPt];
+    } else {
+      const subjects = new Set();
+      for (const s of Array.isArray(camObj.subject) ? camObj.subject : [camObj.subject]) if (typeof s === "string") subjects.add(s.split(":")[0]);
+      if (subjects.size === 0) for (const ac of actors) if (ac.castId) subjects.add(ac.castId);
+      for (const id of subjects) if (targetMap.has(id) && !hiddenActors.has(id)) focusPoints.push(targetMap.get(id));
+      const axis = norm3(sub3(cam.ta, cam.ro));
+      const depthOf = (p) => dot3(sub3(p, cam.ro), axis);
+      const nearest = Math.min(...focusPoints.map(depthOf));
+      for (const [aid] of actorMotById.entries()) {
+        if (subjects.has(aid) || hiddenActors.has(aid) || !targetMap.has(aid)) continue;
+        if (depthOf(targetMap.get(aid)) > nearest) focusPoints.push(targetMap.get(aid));
+      }
+    }
+
+    // Foreground framing: camera.foreground puts a brick close to the lens in a lower corner. It
+    // is placed from the shot's mid-point camera and stays put in the set, so a moving camera
+    // slides past it (parallax) and depth of field turns it into a soft shape that gives the
+    // tabletop depth. true | "left" | "right" | { side, color, distance, size }.
+    let fgPiece = null;
+    if (camObj.foreground && !inner) {
+      if (!foregroundCache.has(sIdx)) {
+        const fgSpec = typeof camObj.foreground === "object" ? camObj.foreground : { side: camObj.foreground };
+        const mid = buildShotScene(sIdx, 0.5, dur * 0.5, true);
+        const c = mid.cam;
+        const f = norm3(sub3(c.ta, c.ro));
+        const r = norm3(cross3(f, v3(0, 1, 0)));
+        const u = cross3(r, f);
+        // "left" / "right" pin the brick; anything else ("auto") tries both lower corners and
+        // keeps the first spot where the brick covers no minifig (checked on screen, in the
+        // middle of the shot). With no free corner the shot plays without one.
+        const d = clamp(Number(fgSpec.distance) || 0.75, 0.45, 1.6);
+        const k = d / 0.75;
+        const sz = clamp(Number(fgSpec.size) || 1, 0.4, 2.5) * k;
+        const half = v3(0.17 * sz, 0.07 * sz, 0.11 * sz);
+        const proj = (P) => {
+          const rel = sub3(P, c.ro);
+          const z = dot3(rel, f);
+          return z > 0.05 ? { x: dot3(rel, r) / z, y: dot3(rel, u) / z, z } : null;
+        };
+        const bodies = (mid.actorWorld || [])
+          .map((a) => {
+            const feet = proj(v3(a.pos.x, -0.86, a.pos.z));
+            const head = proj(v3(a.pos.x, -0.86 + 1.66, a.pos.z));
+            if (!feet || !head) return null;
+            const w = 0.3 / feet.z;
+            return { x0: Math.min(feet.x, head.x) - w, x1: Math.max(feet.x, head.x) + w, y0: Math.min(feet.y, head.y), y1: Math.max(feet.y, head.y) };
+          })
+          .filter(Boolean);
+        const pinned = fgSpec.side === "left" ? -1 : fgSpec.side === "right" ? 1 : 0;
+        const first = pinned || (sIdx % 2 === 0 ? 1 : -1);
+        const spots = pinned ? [[pinned, 0.19, -0.33]] : [[first, 0.19, -0.33], [-first, 0.19, -0.33], [first, 0.27, -0.44], [-first, 0.27, -0.44]];
+        let center = null;
+        for (const [side, ox, oy] of spots) {
+          const cand = add3(add3(add3(c.ro, mul3(f, d)), mul3(r, side * ox * k)), mul3(u, oy * k));
+          const b = proj(cand);
+          const zb = Math.max(0.05, b ? b.z : d);
+          const hx = Math.max(half.x, half.z) / zb;
+          const hy = half.y / zb + 0.04;
+          const hides = b && bodies.some((q) => b.x + hx > q.x0 && b.x - hx < q.x1 && b.y + hy > q.y0 && b.y - hy < q.y1);
+          if (pinned || !hides) {
+            center = cand;
+            break;
+          }
+        }
+        const palette = [[250, 204, 21], [220, 38, 38], [29, 78, 216], [34, 197, 94], [249, 115, 22]];
+        const color = Array.isArray(fgSpec.color) ? fgSpec.color : palette[Math.floor(hash01(`fg${sIdx}`) * palette.length) % palette.length];
+        foregroundCache.set(sIdx, center ? { center, half, color } : null);
+      }
+      fgPiece = foregroundCache.get(sIdx);
+    }
+    const resolvedActors = actors
+      .map((ac, idx) => ({ ac, mot: applyActingAndInteractionToMotion(ac, idx === 0, baseMotList[idx], shot, targetMap, phase) }))
+      .filter(({ ac }) => !hiddenActors.has(ac.castId));
 
     cam.footZones = resolvedActors.filter(({ mot }) => Math.abs(mot.pos.y) < 0.08).map(({ mot }) => ({ x: mot.pos.x, z: mot.pos.z, yaw: mot.yaw }));
     const leadMot = resolvedActors.length > 0 ? resolvedActors[0].mot : { pos: v3(0, 0, 0) };
     const autoBubble = projectHeadToCardBubble(leadMot.pos, cam);
 
+    // One SDF config per actor per frame (not per SDF sample).
+    const actorCfgs = resolvedActors.map(({ ac, mot }) => {
+      const castDef = castMap.get(ac.castId) || primaryCast;
+      const holds = castDef.holds;
+      const holdsSplit = holds && typeof holds === "object" && !Array.isArray(holds);
+      return prepareMinifigConfig({
+        ...toMinifigPose(mot),
+        theme: ac.theme ? mapArchetypeTo3DTheme(ac.theme, ac.theme) : castDef.theme,
+        customPalette: ac.customPalette || castDef.customPalette,
+        noAccessories: ac.noAccessories !== undefined ? Boolean(ac.noAccessories) : castDef.noAccessories,
+        shortLegs: ac.shortLegs !== undefined ? Boolean(ac.shortLegs) : castDef.shortLegs,
+        expression: mot.expressionOverride || ac.expression || shot.expressionPrimary || castDef.defaultFace || "smile",
+        handPropL: ac.handPropL !== undefined ? ac.handPropL : holdsSplit ? holds.left ?? null : null,
+        handPropR: ac.handPropR !== undefined ? ac.handPropR : holdsSplit ? holds.right ?? null : typeof holds === "string" ? holds : null,
+        backProp: ac.backProp !== undefined ? ac.backProp : castDef.defaultBackProp
+      });
+    });
+
     return {
       cam,
+      aimPoint,
+      focusPoints,
       autoBubble,
+      actorWorld: resolvedActors.map(({ ac, mot }) => ({ castId: ac.castId, pos: mot.pos, yaw: mot.yaw, headYaw: Number(mot.headYaw) || 0, headPitch: Number(mot.headPitch) || 0 })),
       sceneFn: (p) => {
         const hit = new SceneHit();
-        for (const { ac, mot } of resolvedActors) {
-          const castDef = castMap.get(ac.castId) || primaryCast;
-          hit.merge(
-            evalMinifigSDF(p, {
-              ...mot,
-              theme: ac.theme ? mapArchetypeTo3DTheme(ac.theme, ac.theme) : castDef.theme,
-              customPalette: ac.customPalette || castDef.customPalette,
-              noAccessories: ac.noAccessories !== undefined ? Boolean(ac.noAccessories) : castDef.noAccessories,
-              shortLegs: ac.shortLegs !== undefined ? Boolean(ac.shortLegs) : castDef.shortLegs,
-              expression: ac.expression || shot.expressionPrimary || castDef.defaultFace || "smile",
-              handPropL: ac.handPropL || null,
-              handPropR: ac.handPropR || null,
-              backProp: ac.backProp !== undefined ? ac.backProp : castDef.defaultBackProp
-            })
-          );
-        }
-        addDeclarativeBackdrop(hit, p, backdrop, phase);
-        for (const pr of props) addDeclarativeProp(hit, p, pr, phase);
-        for (const blk of blocks) {
-          const b0 = vecFromArr(blk.pos, v3(0, 0, 0));
-          const b1 = blk.moveTo ? vecFromArr(blk.moveTo, b0) : b0;
-          addStuddedBrick(hit, p, lerpVec(b0, b1, phase), vecFromArr(blk.size, v3(0.24, 0.12, 0.24)), Array.isArray(blk.color) ? blk.color : [239, 68, 68], blk.roughness ?? 0.14, 95, blk.studs !== false);
-        }
+        for (const cfg of actorCfgs) hit.merge(evalMinifigSDF(p, cfg));
+        addSet(hit, p);
+        if (fgPiece) addStuddedBrick(hit, p, fgPiece.center, fgPiece.half, fgPiece.color, 0.13, 96, true);
         return hit;
       }
     };
   };
 
   return { primaryCast, castEntries, buildShotScene };
+}
+
+/**
+ * Where each minifig's head lands in a W x H frame of a solved shot (a buildShotScene result):
+ * [{ castId, x0, y0, x1, y1, share, visible, facing }], share being the head height as a share
+ * of the frame height. Estimated from the camera and the standing head position.
+ */
+export function actorHeadBoxes(sc, W, H) {
+  const fov = (sc.cam && sc.cam.fov) || 1.82;
+  return (sc.actorWorld || []).map((a) => {
+    const c = projectPoint(v3(a.pos.x, a.pos.y + MINIFIG_HEAD_Y, a.pos.z), sc.cam, W, H);
+    const faceYaw = (Number(a.yaw) || 0) + (Number(a.headYaw) || 0);
+    const toCam = fastHypot(sc.cam.ro.x - a.pos.x, sc.cam.ro.z - a.pos.z) || 1;
+    const facing = (Math.sin(faceYaw) * (sc.cam.ro.x - a.pos.x) + Math.cos(faceYaw) * (sc.cam.ro.z - a.pos.z)) / toCam;
+    if (!(c.depth > 0.05)) return { castId: a.castId, x0: 0, y0: 0, x1: 0, y1: 0, share: 0, visible: false, facing };
+    const k = ((fov / c.depth) * H) / 2;
+    const hw = MINIFIG_HEAD_RA * k;
+    const hh = MINIFIG_HEAD_H * k;
+    return { castId: a.castId, x0: c.x - hw, y0: c.y - hh, x1: c.x + hw, y1: c.y + hh, share: (2 * hh) / H, visible: c.x >= 0 && c.x <= W && c.y >= 0 && c.y <= H, facing };
+  });
 }
 
 // ---------- Synthesized Tactile Brick-Click WAV Audio ----------
@@ -3388,10 +4233,123 @@ export function buildBoardsManifest(rawDir) {
   };
 }
 
-function renderCustomSpecShard(specPath, rawDir, force, shardIdx, shardCount, outDir = "") {
-  const specData = JSON.parse(fs.readFileSync(specPath, "utf8").replace(/^\uFEFF/, ""));
+function profileOverridesFromArgv(argv) {
+  const get = (flag) => {
+    const idx = argv.indexOf(flag);
+    return idx !== -1 && argv[idx + 1] ? argv[idx + 1] : undefined;
+  };
+  return { quality: get("--quality"), fps: get("--fps"), renderFps: get("--render-fps"), resolution: get("--resolution"), stopMotion: get("--stop-motion") };
+}
+
+/**
+ * The episode's render profile. A stop-motion episode (the default, 12 pictures a second) only
+ * renders the plates it shows: the plate rate follows the stop-motion rate unless --render-fps
+ * or spec.renderFps says otherwise.
+ */
+export function resolveEpisodeProfile(specData = {}, overrides = {}) {
+  const stop = resolveStopMotion(specData.look || {}, overrides.stopMotion);
+  const o = { ...overrides };
+  if (stop > 0 && !o.renderFps && !specData.renderFps) o.renderFps = stop;
+  return { ...resolveQualityProfile(specData, o), stopMotion: stop };
+}
+
+/** Plate file name for shot s, plate k. */
+function plateName(prefix, s, k) {
+  return `${prefix}_s${String(s).padStart(3, "0")}_p${String(k).padStart(4, "0")}.png`;
+}
+
+// Bump when the renderer output changes so kept plates (--keep-tmp) are re-rendered.
+const PLATE_RENDERER_VERSION = "1.3.0-director-plates";
+
+// Spec keys only the edit stage reads (finish, captions, sound, publishing): re-grading,
+// re-captioning or re-scoring reuses kept plates.
+const EDIT_STAGE_SPEC_KEYS = ["style", "look", "audio", "captions", "captionSpeakers", "hookText", "platform", "platforms", "safeZone", "publish", "logline", "endTitle"];
+const EDIT_STAGE_SHOT_KEYS = ["grade", "sfx", "sfxCue", "music", "titleCard", "slate", "bloom", "stickers"];
+const EDIT_STAGE_CAMERA_KEYS = ["dof", "aperture", "focus", "focusTo", "focusWindow"];
+
+function plateShotKey(shot = {}) {
+  const rest = { ...shot };
+  for (const key of EDIT_STAGE_SHOT_KEYS) delete rest[key];
+  if (rest.camera && typeof rest.camera === "object") {
+    rest.camera = { ...rest.camera };
+    for (const key of EDIT_STAGE_CAMERA_KEYS) delete rest.camera[key];
+  }
+  if (Array.isArray(rest.dialogue)) {
+    rest.dialogue = rest.dialogue.map((d) => {
+      if (!d || typeof d !== "object") return d;
+      const line = { ...d };
+      for (const key of ["zh", "en", "text"]) if (typeof line[key] === "string") line[key] = stripEmphasis(line[key]);
+      return line;
+    });
+  }
+  return JSON.stringify(rest);
+}
+
+/**
+ * Resumable renders reuse plates that already exist. A per-shot signature (renderer version,
+ * profile, global spec, the shot and its predecessor, exact plate times) makes sure a kept plate
+ * is only reused when it would render identically; stale shots are cleared.
+ */
+function syncPlateManifest(tmpRoot, prefix, specData, timeline, profile, extraDirs = []) {
+  const manifestPath = path.join(tmpRoot, "plates_manifest.json");
+  let prev = {};
+  try {
+    prev = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  } catch {
+    prev = {};
+  }
+  const { shots: _ignored, ...globalSpec } = specData;
+  for (const key of EDIT_STAGE_SPEC_KEYS) delete globalSpec[key];
+  const globalKey = JSON.stringify({ v: PLATE_RENDERER_VERSION, W: profile.renderW, H: profile.renderH, steps: profile.maxSteps, aa: profile.aa, spec: globalSpec });
+  const globalSig = crypto.createHash("sha1").update(globalKey).digest("hex");
+  const next = { version: PLATE_RENDERER_VERSION, global: globalSig, shots: {} };
+  const existing = fs.existsSync(tmpRoot) ? fs.readdirSync(tmpRoot) : [];
+  let cleared = 0;
+  const drop = (dir, f) => {
+    const fp = path.join(dir, f);
+    if (fs.existsSync(fp)) {
+      fs.rmSync(fp, { force: true });
+      cleared++;
+    }
+  };
+  if (prev.global !== globalSig) {
+    for (const f of existing) if (/^(turn_(front|3q|side)|cast_acting_\d+)\.png$/.test(f)) drop(tmpRoot, f);
+    for (const dir of extraDirs) if (dir && fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith("_avatar.png")) drop(dir, f);
+  }
+  for (const e of timeline.shots) {
+    const sig = crypto
+      .createHash("sha1")
+      .update(globalKey)
+      .update(plateShotKey(specData.shots[e.index] || {}))
+      .update(plateShotKey(specData.shots[e.index - 1] || {}))
+      .update(e.plateTimes.map((t) => t.toFixed(5)).join(","))
+      .digest("hex");
+    next.shots[e.index] = sig;
+    if (!prev.shots || prev.shots[e.index] !== sig) {
+      if (existing.includes(`${prefix}_shot_${e.index}.png`)) drop(tmpRoot, `${prefix}_shot_${e.index}.png`);
+      const stem = `${prefix}_s${String(e.index).padStart(3, "0")}_p`;
+      for (const f of existing) {
+        if (f.startsWith(stem) && f.endsWith(".png")) {
+          fs.rmSync(path.join(tmpRoot, f), { force: true });
+          cleared++;
+        }
+      }
+    }
+  }
+  fs.writeFileSync(manifestPath, JSON.stringify(next, null, 2), "utf8");
+  return cleared;
+}
+
+function readSpecFile(specPath) {
+  return JSON.parse(fs.readFileSync(specPath, "utf8").replace(/^﻿/, ""));
+}
+
+function renderCustomSpecShard(specPath, rawDir, force, shardIdx, shardCount, outDir = "", overrides = {}) {
+  const specData = readSpecFile(specPath);
   const { primaryCast, castEntries, buildShotScene } = buildDeclarativeEpisodeBuilder(specData);
-  const { shotFrameCounts } = computeEpisodeTimingPlan(specData);
+  const { shotDurations } = computeEpisodeTimingPlan(specData);
+  const profile = resolveEpisodeProfile(specData, overrides);
+  const timeline = buildEditTimeline(specData, shotDurations, profile);
   const prefix = (specData.slug || path.basename(specPath, path.extname(specPath)) || "episode").replace(/[^a-z0-9_-]/gi, "_");
 
   fs.mkdirSync(rawDir, { recursive: true });
@@ -3399,12 +4357,14 @@ function renderCustomSpecShard(specPath, rawDir, force, shardIdx, shardCount, ou
   fs.mkdirSync(avatarsDir, { recursive: true });
 
   let taskCounter = 0;
+  let rendered = 0;
   const writePngTo = (targetDir, name, w, h, computeFn) => {
     const myTask = taskCounter++;
     if (myTask % shardCount !== shardIdx) return;
     const outPath = path.join(targetDir, name);
     if (!force && fs.existsSync(outPath) && fs.statSync(outPath).size > 1000) return;
     fs.writeFileSync(outPath, encodePNG(w, h, computeFn()));
+    rendered++;
   };
   const writePng = (name, w, h, computeFn) => writePngTo(rawDir, name, w, h, computeFn);
 
@@ -3420,54 +4380,109 @@ function renderCustomSpecShard(specPath, rawDir, force, shardIdx, shardCount, ou
     floorColor2: [66, 174, 84],
     studColor: [74, 184, 92]
   };
-
   const portraitCam = { ro: v3(0.08, 0.66, 1.44), ta: v3(0, 0.58, 0), fov: 2.08, bgTop: [224, 242, 254], bgBot: [248, 250, 252], floorY: null, bokeh: false };
+  const castCfg = (ce, extra = {}) => ({ theme: ce.theme, customPalette: ce.customPalette, noAccessories: ce.noAccessories, shortLegs: ce.shortLegs, backProp: ce.defaultBackProp, ...extra });
 
+  // 1. Turnaround (front / 3/4 / profile) of the lead.
   for (const [fname, yaw] of [["turn_front.png", 0.0], ["turn_3q.png", 0.68], ["turn_side.png", 1.52]]) {
     writePng(fname, 420, 520, () =>
-      render3DViewport(420, 520, (p) => evalMinifigSDF(p, { yaw, theme: primaryCast.theme, customPalette: primaryCast.customPalette, noAccessories: primaryCast.noAccessories, shortLegs: primaryCast.shortLegs, expression: primaryCast.defaultFace || "smile", backProp: primaryCast.defaultBackProp }), { ...studioCam, footZones: [{ x: 0, z: 0, yaw }] })
+      render3DViewport(420, 520, (p) => evalMinifigSDF(p, castCfg(primaryCast, { yaw, expression: primaryCast.defaultFace || "smile" })), { ...studioCam, footZones: [{ x: 0, z: 0, yaw }] })
     );
   }
 
+  // 2. Cast acting sheet cells + 256x256 avatar crops.
   castEntries.forEach((ce, idx) => {
     const actPose = resolveSignatureActingPose(ce, idx);
     writePng(`cast_acting_${idx}.png`, 380, 460, () =>
-      render3DViewport(380, 460, (p) => evalMinifigSDF(p, { ...actPose, theme: ce.theme, customPalette: ce.customPalette, noAccessories: ce.noAccessories, shortLegs: ce.shortLegs, backProp: ce.defaultBackProp }), { ...studioCam, footZones: [{ x: 0, z: 0, yaw: actPose.yaw || 0 }] })
+      render3DViewport(380, 460, (p) => evalMinifigSDF(p, castCfg(ce, actPose)), { ...studioCam, footZones: [{ x: 0, z: 0, yaw: actPose.yaw || 0 }] })
     );
     const safeId = String(ce.id || `cast_${idx}`).replace(/[^a-z0-9_-]/gi, "_");
-    writePngTo(avatarsDir, `${safeId}_avatar.png`, 256, 256, () =>
-      render3DViewport(256, 256, (p) => evalMinifigSDF(p, { ...actPose, pos: v3(0, 0, 0), waistPitch: 0.05, theme: ce.theme, customPalette: ce.customPalette, noAccessories: ce.noAccessories, shortLegs: ce.shortLegs, backProp: ce.defaultBackProp }), portraitCam)
-    );
+    writePngTo(avatarsDir, `${safeId}_avatar.png`, 256, 256, () => render3DViewport(256, 256, (p) => evalMinifigSDF(p, castCfg(ce, { ...actPose, pos: v3(0, 0, 0), waistPitch: 0.05 })), portraitCam));
   });
 
+  // 3. Storyboard keyframes (one still per shot at the beat's key moment).
   const shotCount = specData.shots.length;
   for (let s = 0; s < shotCount; s++) {
     writePng(`${prefix}_shot_${s}.png`, 360, 640, () => {
-      const { cam, sceneFn } = buildShotScene(s, 0.55);
+      const { cam, sceneFn } = buildShotScene(s, 0.55, 0.55 * (shotDurations[s] || 3));
       return render3DViewport(360, 640, sceneFn, cam);
     });
   }
 
-  let frameIdx = 0;
-  for (let s = 0; s < shotCount; s++) {
-    const countForShot = shotFrameCounts[s];
-    for (let f = 0; f < countForShot; f++) {
-      const phase = (f + 0.5) / countForShot;
-      const idx = frameIdx++;
-      writePng(`${prefix}_anim_${String(idx).padStart(4, "0")}.png`, 270, 480, () => {
-        const { cam, sceneFn } = buildShotScene(s, phase);
-        return render3DViewport(270, 480, sceneFn, { ...cam, fastAA: true, maxSteps: 36 });
+  // 4. Animation plates on the edit timeline grid (handles included for transitions). The lens
+  //    (depth of field) and the grade are applied in the edit, so plates carry depth and skip
+  //    the viewport's own bokeh and vignette.
+  const total = timeline.shots.reduce((acc, e) => acc + e.plateCount, 0);
+  const t0 = Date.now();
+  for (const e of timeline.shots) {
+    for (let k = 0; k < e.plateCount; k++) {
+      const t = e.plateTimes[k];
+      writePng(plateName(prefix, e.index, k), profile.renderW, profile.renderH, () => {
+        const { cam, sceneFn } = buildShotScene(e.index, clamp(t / e.dur, 0, 1), t);
+        return render3DViewport(profile.renderW, profile.renderH, sceneFn, {
+          ...cam,
+          maxSteps: Math.max(36, profile.maxSteps + 8),
+          aaMode: profile.aa ? "adaptive" : "fast",
+          adaptive: profile.adaptive !== false,
+          bokeh: false,
+          vignette: false,
+          depthAlpha: true
+        });
       });
+      if (rendered > 0 && rendered % 24 === 0 && taskCounter % shardCount === shardIdx) {
+        const mine = Math.ceil(total / shardCount);
+        const el = (Date.now() - t0) / 1000;
+        console.log(`[shard ${shardIdx + 1}/${shardCount}] ${rendered}/${mine} images · ${(el / rendered).toFixed(1)}s each`);
+      }
     }
   }
+}
+
+/** Write the review-friendly edit decision list next to the deliverables. */
+function writeEditDecisionList(outDir, specData, timeline, profile) {
+  const shots = specData.shots || [];
+  const edl = {
+    title: specData.titleZh || specData.titleEn || specData.slug || "episode",
+    durationSec: Number(timeline.totalSec.toFixed(3)),
+    fps: profile.fps,
+    stopMotion: profile.stopMotion ? `${profile.stopMotion} pictures/s` : "every frame",
+    render: { quality: profile.name, plates: `${profile.renderW}x${profile.renderH}@${profile.renderFps}fps`, delivery: `${profile.outW}x${profile.outH}@${profile.fps}fps` },
+    shots: timeline.shots.map((e) => {
+      const sh = shots[e.index] || {};
+      return {
+        shot: e.index + 1,
+        start: Number(e.start.toFixed(3)),
+        end: Number(e.end.toFixed(3)),
+        duration: Number(e.dur.toFixed(3)),
+        transitionIn: e.transIn,
+        role: sh.role || sh.beat || "",
+        camera: isCinematicCamera(sh.camera) ? describeCamera(sh.camera, "en") : sh.cameraEn || (sh.camera && sh.camera.preset) || "",
+        cameraZh: isCinematicCamera(sh.camera) ? describeCamera(sh.camera, "zh") : sh.cameraZh || "",
+        grade: sh.grade || (specData.look && specData.look.grade) || "",
+        dialogue: (sh.dialogue || []).map((d) => ({ speaker: d.speaker, zh: d.zh === undefined ? undefined : stripEmphasis(d.zh), en: d.en === undefined ? undefined : stripEmphasis(d.en) })),
+        plates: e.plateCount
+      };
+    })
+  };
+  fs.writeFileSync(path.join(outDir, "edit_decision_list.json"), JSON.stringify(edl, null, 2), "utf8");
+  return edl;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]).endsWith("render_preview.mjs");
 if (isMain) {
   if (process.argv.includes("--help") || process.argv.includes("-h")) {
     console.log(`Usage:
-  node scripts/render_preview.mjs --spec <episode.json> --out-dir <dir> [--workers <n>] [--force]
-  node scripts/render_preview.mjs [--raw-dir <dir>] [--force] [--only <prefixes>] [--shots-only]`);
+  node scripts/render_preview.mjs --spec <episode.json> --out-dir <dir> [options]
+  node scripts/render_preview.mjs [--raw-dir <dir>] [--force] [--only <prefixes>] [--shots-only]
+
+Episode options:
+  --quality draft|standard|high   plate size, anti-aliasing and ray steps (default standard)
+  --style cinematic|in_game       cinematic: macro depth of field, tabletop light, film look, grain
+  --stop-motion <n>|off           brickfilm frame holds: n pictures a second (default 12, "on twos")
+  --motion smooth|bounce          bounce adds squash, overshoot and settle to moves (default smooth)
+  --fps <n> --render-fps <n> --resolution <WxH>
+  --workers <n>                   parallel plate renderers (default min(8, cores - 1))
+  --force                         re-render every plate (plates are cached by shot)`);
     process.exit(0);
   }
 
@@ -3482,32 +4497,59 @@ if (isMain) {
 
   if (specArg) {
     const absSpec = path.resolve(specArg);
-    const specData = JSON.parse(fs.readFileSync(absSpec, "utf8").replace(/^\uFEFF/, ""));
+    if (!fs.existsSync(absSpec)) {
+      console.error(`ERROR: Spec file not found: ${absSpec}`);
+      process.exit(1);
+    }
+    const specData = readSpecFile(absSpec);
+    if (!Array.isArray(specData.shots) || specData.shots.length === 0) {
+      console.error("ERROR: Spec file must contain a non-empty shots[] array");
+      process.exit(1);
+    }
+    if (getArg("--motion")) specData.motion = getArg("--motion");
+    const overrides = profileOverridesFromArgv(process.argv);
     const outDir = outDirArg ? path.resolve(outDirArg) : path.join(path.dirname(absSpec), "assets");
     const tmpRoot = getArg("--raw-dir") ? path.resolve(getArg("--raw-dir")) : path.join(outDir, ".render_tmp");
     if (shardArg) {
       const [sIdx, sTotal] = shardArg.split("/").map(Number);
-      renderCustomSpecShard(absSpec, tmpRoot, force, sIdx, sTotal, outDir);
+      renderCustomSpecShard(absSpec, tmpRoot, force, sIdx, sTotal, outDir, overrides);
       process.exit(0);
     }
     fs.mkdirSync(outDir, { recursive: true });
     fs.mkdirSync(tmpRoot, { recursive: true });
-    const workers = clamp(Number(getArg("--workers")) || 4, 1, 6);
+
+    const slug = (specData.slug || path.basename(absSpec, path.extname(absSpec))).replace(/[^a-z0-9_-]/gi, "_");
+    const { shotDurations } = computeEpisodeTimingPlan(specData);
+    const profile = resolveEpisodeProfile(specData, overrides);
+    const timeline = buildEditTimeline(specData, shotDurations, profile);
+    const plateTotal = timeline.shots.reduce((acc, e) => acc + e.plateCount, 0);
+    const workers = clamp(Number(getArg("--workers")) || Math.min(8, Math.max(1, os.cpus().length - 1)), 1, 16);
+    const stale = syncPlateManifest(tmpRoot, slug, specData, timeline, profile, [path.join(outDir, "avatars")]);
+    if (stale > 0) console.log(`Cleared ${stale} stale plates / keyframes (spec, profile or renderer changed)`);
+    console.log(
+      `Rendering "${slug}": ${timeline.shots.length} shots, ${timeline.totalSec.toFixed(1)}s, ${plateTotal} plates ` +
+        `(${profile.renderW}x${profile.renderH} @ ${profile.renderFps}fps) -> ${profile.outW}x${profile.outH} @ ${profile.fps}fps, ` +
+        `${profile.stopMotion ? `stop motion ${profile.stopMotion}/s` : "every frame"}, motion ${resolveMotionStyle(specData)}, ${workers} workers [${profile.name}]`
+    );
+    const renderStart = Date.now();
+    const passthrough = [];
+    for (const flag of ["--quality", "--fps", "--render-fps", "--resolution", "--motion", "--stop-motion"]) {
+      if (getArg(flag)) passthrough.push(flag, getArg(flag));
+    }
     await Promise.all(
       Array.from({ length: workers }, (_, i) => new Promise((resolve, reject) => {
-        const args = [process.argv[1], "--spec", absSpec, "--out-dir", outDir, "--raw-dir", tmpRoot, "--shard", `${i}/${workers}`];
+        const args = [process.argv[1], "--spec", absSpec, "--out-dir", outDir, "--raw-dir", tmpRoot, "--shard", `${i}/${workers}`, ...passthrough];
         if (force) args.push("--force");
         const child = spawn(process.execPath, args, { stdio: "inherit" });
         child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`Custom shard ${i} exited ${code}`))));
       }))
     );
+    console.log(`Plates rendered in ${((Date.now() - renderStart) / 60000).toFixed(1)} min`);
 
-    const slug = (specData.slug || path.basename(absSpec, path.extname(absSpec))).replace(/[^a-z0-9_-]/gi, "_");
-    const { shotDurations, shotFrameCounts, totalFrames, inFps } = computeEpisodeTimingPlan(specData);
     const { castEntries, buildShotScene } = buildDeclarativeEpisodeBuilder(specData);
-    const wavPath = path.join(tmpRoot, `${slug}_audio.wav`);
-    fs.writeFileSync(wavPath, buildEpisodeWavBuffer(specData.shots, shotDurations));
-
+    // Boards (turnaround, cast acting sheet, storyboard contact sheet) via System.Drawing on
+    // Windows. totalFrames 0: the board composer skips its legacy frame video; the edit below
+    // makes the MP4.
     const customManifest = {
       rootDir: outDir,
       rawDir: tmpRoot,
@@ -3538,19 +4580,15 @@ if (isMain) {
         {
           prefix: slug,
           framePadWidth: 4,
-          totalFrames,
-          inFps,
-          wavPath,
+          totalFrames: 0,
           sheetZh: path.join(outDir, "storyboard_sheet.zh.png"),
           sheetEn: path.join(outDir, "storyboard_sheet.en.png"),
           sheetDefault: path.join(outDir, "storyboard_sheet.png"),
-          gifPath: path.join(outDir, `${slug}.gif`),
-          mp4Path: path.join(outDir, `${slug}.mp4`),
           shots: specData.shots.map((sh, idx) => {
             const num = String(idx + 1).padStart(2, "0");
             const { autoBubble } = buildShotScene(idx, 0.55);
             return {
-              frameCount: shotFrameCounts[idx],
+              frameCount: 0,
               labelZh: sh.labelZh || `${num} · ${sh.role || `镜头 ${num}`}`,
               labelEn: sh.labelEn || `${num} · ${(sh.role || `Shot ${num}`).split("/")[0].trim()}`,
               chatEn: sh.chatEn || "",
@@ -3562,15 +4600,95 @@ if (isMain) {
         }
       ]
     };
-
     const manifestPath = path.join(tmpRoot, "boards_manifest.json");
     fs.writeFileSync(manifestPath, JSON.stringify(customManifest, null, 2), "utf8");
     const ps1Path = path.join(ROOT, "scripts", "compose_boards.ps1");
-    if (process.platform === "win32" && fs.existsSync(ps1Path)) {
-      execFileSync("powershell", ["-ExecutionPolicy", "Bypass", "-File", ps1Path, "-ManifestPath", manifestPath], { stdio: "inherit" });
+    if (process.platform === "win32" && fs.existsSync(ps1Path) && !process.argv.includes("--no-boards")) {
+      try {
+        execFileSync("powershell", ["-ExecutionPolicy", "Bypass", "-File", ps1Path, "-ManifestPath", manifestPath], { stdio: "inherit" });
+      } catch (err) {
+        console.warn(`WARN: board composition failed (${err.message}); continuing with the video edit.`);
+      }
+    } else {
+      specData.shots.forEach((_, idx) => {
+        const src = path.join(tmpRoot, `${slug}_shot_${idx}.png`);
+        if (fs.existsSync(src)) fs.copyFileSync(src, path.join(outDir, `shot_${String(idx + 1).padStart(2, "0")}.png`));
+      });
+    }
+    writeEditDecisionList(outDir, specData, timeline, profile);
+    if (!hasFfmpeg()) {
+      console.warn("WARN: ffmpeg not found on PATH: plates and boards are rendered, but the MP4 edit was skipped.");
+      process.exit(0);
+    }
+
+    // Edit: soundtrack + captions + composited frames (lens, grade, stop-motion holds) -> MP4.
+    const cameraAt = (s, phase, t) => {
+      const sc = buildShotScene(s, phase, t);
+      return { cam: sc.cam, aimPoint: sc.aimPoint, focusPoints: sc.focusPoints };
+    };
+    const platformArg = getArg("--platform");
+    const headAnchor = (s, castId, phase) => {
+      const sc = buildShotScene(s, phase);
+      const who = sc.actorWorld.find((a) => a.castId === castId) || sc.actorWorld[0];
+      if (!who) return null;
+      return projectPoint(v3(who.pos.x, who.pos.y + 1.0, who.pos.z), sc.cam, profile.outW, profile.outH);
+    };
+    const nameOf = new Map((specData.cast || []).map((c) => [c.id, c.displayName || c.name || c.id]));
+    const assName = `${slug}.ass`;
+    fs.writeFileSync(
+      path.join(tmpRoot, assName),
+      buildAssSubtitles(specData, timeline, { outW: profile.outW, outH: profile.outH, headAnchor, platform: platformArg, speakerLabel: specData.captionSpeakers ? (id) => nameOf.get(id) || id : null }),
+      "utf8"
+    );
+    fs.copyFileSync(path.join(tmpRoot, assName), path.join(outDir, `${slug}.subtitles.ass`));
+    const wavName = `${slug}_audio.wav`;
+    fs.writeFileSync(path.join(tmpRoot, wavName), buildSoundtrack(specData, timeline, { baseDir: path.dirname(absSpec) }));
+    const style = resolveEpisodeStyle(specData, getArg("--style"));
+    const finish = prepareFinish(resolveFinish(specData, style, { stopMotion: overrides.stopMotion }), tmpRoot, slug);
+    const frameSource = createFrameSource({
+      timeline,
+      spec: specData,
+      W: profile.renderW,
+      H: profile.renderH,
+      platePath: (s, k) => path.join(tmpRoot, plateName(slug, s, k)),
+      cameraAt,
+      style,
+      finish,
+      depthPlates: true
+    });
+    const mp4Path = path.join(outDir, `${slug}.mp4`);
+    const musicArg = getArg("--music") || (specData.audio && specData.audio.music ? path.resolve(path.dirname(absSpec), specData.audio.music) : null);
+    const finishNote = [finish.film ? `film ${finish.film}` : "", finish.dof > 0 ? `f/${finish.aperture}` : "", finish.bloom > 0 ? "bloom" : "", finish.grain > 0 ? "grain" : "", finish.stopMotion ? `on ${24 / finish.stopMotion === 2 ? "twos" : `${finish.stopMotion}/s`}` : ""].filter(Boolean).join(", ");
+    console.log(`Editing ${Math.round(timeline.totalSec * profile.fps)} frames -> ${mp4Path} [style ${style}${finishNote ? `: ${finishNote}` : ""}]`);
+    await encodeEpisode({
+      frameSource,
+      timeline,
+      W: profile.renderW,
+      H: profile.renderH,
+      profile,
+      workDir: tmpRoot,
+      assName,
+      wavName,
+      mp4Path,
+      style,
+      finish,
+      encoder: getArg("--encoder"),
+      musicFile: musicArg,
+      musicVolume: specData.audio && specData.audio.musicVolume,
+      loudness: specData.audio && specData.audio.loudness,
+      onProgress: (f, n, ms) => {
+        if (f > 0) console.log(`  edit ${f}/${n} frames (${(((ms / f) * (n - f)) / 1000).toFixed(0)}s left)`);
+      }
+    });
+    if (!process.argv.includes("--no-gif")) {
+      try {
+        makePreviewGif(mp4Path, path.join(outDir, `${slug}.gif`), { maxSec: timeline.totalSec > 20 ? 12 : 20 });
+      } catch (err) {
+        console.warn(`WARN: preview GIF failed: ${err.message}`);
+      }
     }
     if (!process.argv.includes("--keep-tmp")) fs.rmSync(tmpRoot, { recursive: true, force: true });
-    console.log(`Rendered custom brickfilm episode video: ${path.join(outDir, `${slug}.mp4`)}`);
+    console.log(`Rendered brickfilm episode: ${mp4Path} (${timeline.totalSec.toFixed(1)}s, total ${((Date.now() - renderStart) / 60000).toFixed(1)} min)`);
     process.exit(0);
   }
 

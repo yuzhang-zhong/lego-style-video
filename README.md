@@ -9,7 +9,7 @@ An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns a s
 [![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#under-the-hood)
 [![MIT license](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 
-**[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.2.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
+**[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.3.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -50,10 +50,10 @@ Both 15-second local animatics share the exact same cast (Master Bob and Classic
 
 ## Install as an Agent Skill
 
-Pin the [v1.2.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.2.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
+Pin the [v1.3.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.3.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.2.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.3.0
 ```
 
 Or install from the default branch with the cross-agent Skills CLI (Claude Code, GitHub Copilot, Codex, Cursor, Gemini CLI, OpenClaw, and Pi):

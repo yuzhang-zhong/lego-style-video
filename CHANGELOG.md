@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+- **Director (`scripts/director.mjs`, `npm run direct`)**: a plain-text screenplay becomes a covered, blocked and paced `episode.json`, a director's shot list and a story-arc chart. Establishing wides per set, two-shot then singles with the 180° rule, reaction cutaways, macro inserts, no jump cuts, reading-time dialogue shots, cold opens, time skips and calls to action, on brickfilm sets (`build_table`, `bedroom`, `kitchen`, `space_crater`, `castle_bridge`, `studio`).
+- **Film-grammar cameras and acting (`cinema_rig.mjs`, `acting.mjs`, `spring_motion.mjs`)**: `shot.camera` takes `size` / `subject` / `angle` / `lens` / `move` / `focus` and is solved against the blocking at every instant, with hand subjects (`bob:hand_r`), insert shots that leave nearby minifigs out, and `foreground` bricks for depth. Minifigs gain breathing, blinks, talking mouths, gaze, head roll, gestures and an optional `--motion bounce`. New minifig poses `waddle` and `build` / `snap`, plus `wave`, `slam`, `pour`, `push_cart`, `zombie_walk`, `hang`, `fall_rigid`, `faceplant`, `plank_fall`, `head_turn` and `sword_slash` on the episode engine.
+- **Edit and finish (`edit_pipeline.mjs`, `film_finish.mjs`)**: depth plates, a timeline with transitions, ASS captions, a time / place slate chip (`shot.slate`), the title over the last picture (`spec.endTitle`), a synthesized score with brick SFX (`brick_click`, `clatter`, `stud_step`), delivery at -14 LUFS, film-look LUTs, bloom and grain. Stop motion on twos by default (12 pictures a second held over 24 fps; `--stop-motion 8|12|off`).
+- **Tabletop look**: a new `tabletop` light preset (warm window key, cool fill, warm rim, deep contact shadows, plastic that keeps its colour in the shade), a warmer workbench set, and a macro depth of field scaled to minifig size on every cinematic shot.
+- **Free-form props (`scene_kit.mjs`)**: `spec.assets`, inline `parts` and `spec.dressing[]`, with studded `brick`, `plate` and `tile` parts (`studs: [2, 4]`) at minifig scale and baseplate floor names.
+- **Physical comedy and blocking**: a faceplant never falls into the lens: it lands in profile or away from the camera, clear of the onlooker (the camera swings past them and looks down), and behind the build table it becomes a `headdesk` onto the bricks. Entering minifigs are never parked behind someone. A beat can set its own transition (`transition=smash_cut`). Walks curve downstage around anyone in the way (`viaPos`), and entrances and exits play in a held frame (`camera.hold`). Cameras gain an eased spring arm that keeps the lens out of walls, one steady sightline swing per shot instead of a per-frame one, whole-body framing for a minifig on the floor, and an automatic foreground brick that covers no one.
+- **Audits**: `drift_check.mjs --pack` adds Gate 11 (cinematic grammar), Gate 12 (shareability, advisory) and Gate 13 (story arc, advisory).
+- **Speed**: episode plates trace a coarse grid and refine only edges, minifig palettes resolve once per frame, and the SDF helpers avoid `Math.hypot`; a 360×640 plate dropped from 20–70 s to about 5 s.
+- New reference `references/director-episode-engine.md`; `--help` lists the episode options.
+
 ## 1.2.0
 
 - **Cinematic Brickfilm Storytelling & Atmosphere Engine (`scripts/render_preview.mjs`, `compose_boards.ps1`, `references/cinematic-brickfilm-craft.md`)**:
