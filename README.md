@@ -2,7 +2,7 @@
 
 # LEGO Style Video Skill
 
-An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns a short story idea into a `9:16` LEGO-style brickfilm short. It builds consistent minifigure designs, a 4-shot stop-motion storyboard, an offline 3D animatic preview you can watch before paying for video credits, and optional prompts for Kling, Seedance, Hailuo, Wan, Sora, or Runway.
+Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Copilot or Codex. The skill designs consistent minifigures, plans four shots and renders a 9:16 animatic. **Local rendering is free.** Optional prompts work with Kling, Seedance, Hailuo, Wan, Sora and Runway. External services may charge separately.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-18181b?style=flat-square)](skills/lego-style-video/SKILL.md)
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
@@ -15,7 +15,7 @@ An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns a s
 
 </div>
 
-<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/">How do you make a brickfilm character look at the right piece?</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#grip">How do I keep a minifigure’s grip consistent across shots?</a></p>
+<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/#exhibit">Watch the brickfilm comparison</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#start">Try a four-shot prompt</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#grip">Minifigure grip guide</a></p>
 
 ## Why this exists
 
