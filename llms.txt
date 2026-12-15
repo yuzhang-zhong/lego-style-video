@@ -1,6 +1,6 @@
 # LEGO Style Video Skill (yuzhang-zhong/lego-style-video)
 
-> Agent Skill and zero-dependency Node.js 18+ CLI for storyboarding, linting, and previewing 9:16 LEGO-style brickfilm stop-motion shorts. Locks authentic minifigure geometry, checks 10 anti-drift and acting gates, and renders local 3D PNG frames without Blender, Mecabricks, BrickLink Studio, or video-model API keys. Full MP4/GIF packaging runs on Windows PowerShell and ffmpeg.
+> Make a 9:16 LEGO-style stop-motion brickfilm from a story. This Agent Skill and Node.js 18+ CLI define minifigures, plan shots, check consistency, render local animatics and prepare prompts for video models. PNG frames work locally without a video API key. Full MP4/GIF packaging uses Windows PowerShell and ffmpeg.
 > 乐高（LEGO）风格定格积木电影（Brickfilm）与人仔 9:16 竖屏短视频 Agent Skill 及零依赖 Node.js 本地 3D 预演引擎。无需 Blender、Mecabricks 或视频模型 API Key，本地即可渲染带摄影棚柔光箱 ABS 反光与立体圆形凸粒底板的 PNG；完整 MP4/GIF 导出依赖 Windows PowerShell 和 ffmpeg。
 
 ## Key Facts & Verifiable Scope (v1.4.0)
