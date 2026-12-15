@@ -15,3 +15,11 @@
 - [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
 
 Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging path needs Windows PowerShell and ffmpeg.
+
+## Directing a missing brick
+
+- [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic)
+- [Why does a minifigure grow fingers?](https://yuzhang-zhong.github.io/lego-style-video/#grip)
+- [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling)
+- [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard)
+- [Can I test the acting without Blender?](https://yuzhang-zhong.github.io/lego-style-video/#gaze)
