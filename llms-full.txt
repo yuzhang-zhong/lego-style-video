@@ -18,6 +18,7 @@ General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runwa
    - Synthesized PCM WAV brick-click audio (`snap`, `click`, `clatter`, `boing`, `chime`, `drop`, `win`).
 3. **`scripts/shot_compiler.mjs`**: Acting-first prompt compiler ordering `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifig DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` across `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway.
 4. **`scripts/drift_check.mjs`**: 10-gate Unicode-safe linter reporting separate **Geometry & Brand Gates (1–8)** and **Acting & Readability Gates (9–10)**, including `64×64` PNG avatar crop contrast checks via `--assets-dir`.
+5. **`scripts/director.mjs` & `scripts/look_kit.mjs` (v1.4.0)**: Plain-text screenplay director (`director.mjs`) and bilingual outfit/skin generator (`look_kit.mjs` supporting `"look"` descriptions in English or Chinese plus `"theme3d": "auto"` and `LOOKSEED:` per-episode cast outfits).
 
 ## 3. Built-In Cinematic & AFOL Brickfilm Examples (7 Packages)
 1. `examples/dont-push-cat/` — Flagship 6-shot shot-reverse-shot pet comedy (`《别推》` orange LEGO cat pushing heart mug & crashing laptop after smash-cut to black)

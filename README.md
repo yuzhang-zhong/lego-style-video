@@ -167,6 +167,16 @@ See [the discovery evaluation protocol](docs/discovery-evaluation.md) and [32 fi
 
 </details>
 
+<details>
+<summary>中文速览与常见场景 · Chinese overview</summary>
+
+面向乐高风格定格动画与人仔 `9:16` 竖屏短视频分镜的开源 Agent Skill，适配 Claude Code、Codex、GitHub Copilot 与 Cursor。无需先配置 Blender、Mecabricks 或 Stud.io，即可在本地生成积木电影 3D 预演动画与四镜分镜表。
+
+- **几何锁定与防串味：** 固定梯形躯干、C型手（`3.18mm` 握持卡扣）、无字中空顶柱与立体圆形凸粒底板，内置 10 道门禁防串味检查，防止 AI 视频长出人类五指或串味成 Roblox 方块身体与 Minecraft 像素块。
+- **完整中文说明：** 详见 [简体中文文档（README.zh-CN.md）](README.zh-CN.md)。
+
+</details>
+
 ## Languages and license
 
 Agent replies and CLI `--lang` output support `en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, and `ru`.
