@@ -30,12 +30,12 @@ This skill helps you plan and preview a brickfilm right inside your coding agent
 Six brickfilm and AFOL community stories are built in, from a cat pushing a mug off a desk and a rainy shared umbrella to a moon flower, stepping on a red brick, and brick ramen. Each loop below is an offline 3D animatic rendered locally by `scripts/render_preview.mjs` (click any GIF to play its 9:16 MP4).
 
 <p align="center">
-  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="134" alt="Don't Push: orange LEGO cat vs heart mug 9:16 preview" /></a>
-  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="134" alt="Rainy night shared brick umbrella 9:16 preview" /></a>
-  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="134" alt="Astronaut planting a brick flower under Earth-rise 9:16 preview" /></a>
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="Stepping on a 2x4 red brick 9:16 stop-motion preview" /></a>
-  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="Bright orange brick separator rescue 9:16 stop-motion preview" /></a>
-  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="Stop-motion brick ramen ASMR 9:16 preview" /></a>
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="100" alt="Don't Push: orange LEGO cat vs heart mug 9:16 preview" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="100" alt="Rainy night shared brick umbrella 9:16 preview" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="100" alt="Astronaut planting a brick flower under Earth-rise 9:16 preview" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="100" alt="Stepping on a 2x4 red brick 9:16 stop-motion preview" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="100" alt="Bright orange brick separator rescue 9:16 stop-motion preview" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="100" alt="Stop-motion brick ramen ASMR 9:16 preview" /></a>
 </p>
 
 <a name="afol-acting-comparison"></a>
@@ -45,7 +45,7 @@ Six brickfilm and AFOL community stories are built in, from a cat pushing a mug 
 Both 15-second local animatics share the exact same cast (Master Bob and Classic Smiley), studded workbench, half-built micro-rocket, camera framing, and timing. In the acting version, Bob tracks the final cyan `2×2` nose brick with directional pupils, raises one brow, leans in, and reaches out with his yellow C-claw right before Classic Smiley calmly snaps that piece onto a 6-brick yellow duck.
 
 <p align="center">
-  <a href="examples/missing-last-piece-ab/"><img src="examples/missing-last-piece-ab/assets/baseline_vs_acting_comparison.en.png" width="760" alt="Side-by-side comparison of geometry-only baseline vs. instant-acting AFOL brickfilm Shot 01" /></a>
+  <a href="examples/missing-last-piece-ab/"><img src="examples/missing-last-piece-ab/assets/baseline_vs_acting_comparison.en.png" width="610" alt="Side-by-side comparison of geometry-only baseline vs. instant-acting AFOL brickfilm Shot 01" /></a>
 </p>
 
 [Geometry-only baseline (MP4)](examples/missing-last-piece-ab/assets/baseline/missing_last_piece_baseline.mp4) · [Acting version (MP4)](examples/missing-last-piece-ab/assets/acting_rich/missing_last_piece.mp4) · [Study notes and JSON specs](examples/missing-last-piece-ab/README.md)
@@ -86,14 +86,14 @@ Chaining several movements inside a 4-5 second clip causes video models to softe
 
 | Shot 01 · Hook (`0-3.5s`) | Shot 02 · Impact (`3.5-7.5s`) | Shot 03 · Launch (`7.5-11.5s`) | Shot 04 · Payoff (`11.5-15s`) |
 | :---: | :---: | :---: | :---: |
-| <img src="examples/stepping-on-a-brick/assets/shot_01_tiptoe.png" width="196" alt="Shot 01: sleepy minifigure tiptoeing toward a lone red 2x4 brick" /> | <img src="examples/stepping-on-a-brick/assets/shot_02_impact.png" width="196" alt="Shot 02: minifigure foot lands squarely on the red 2x4 brick studs" /> | <img src="examples/stepping-on-a-brick/assets/shot_03_launch.png" width="196" alt="Shot 03: airborne pain jump with tears and yellow spark studs" /> | <img src="examples/stepping-on-a-brick/assets/shot_04_ko.png" width="196" alt="Shot 04: minifigure knocked flat beside the unscathed 2x4 red brick" /> |
+| <a href="examples/stepping-on-a-brick/assets/shot_01_tiptoe.png"><img src="examples/stepping-on-a-brick/assets/shot_01_tiptoe.png" width="163" alt="Shot 01: sleepy minifigure tiptoeing toward a lone red 2x4 brick" /></a> | <a href="examples/stepping-on-a-brick/assets/shot_02_impact.png"><img src="examples/stepping-on-a-brick/assets/shot_02_impact.png" width="163" alt="Shot 02: minifigure foot lands squarely on the red 2x4 brick studs" /></a> | <a href="examples/stepping-on-a-brick/assets/shot_03_launch.png"><img src="examples/stepping-on-a-brick/assets/shot_03_launch.png" width="163" alt="Shot 03: airborne pain jump with tears and yellow spark studs" /></a> | <a href="examples/stepping-on-a-brick/assets/shot_04_ko.png"><img src="examples/stepping-on-a-brick/assets/shot_04_ko.png" width="163" alt="Shot 04: minifigure knocked flat beside the unscathed 2x4 red brick" /></a> |
 
 <details>
 <summary>Browse 4-shot contact sheets for all 6 brickfilm stories</summary>
 
 | 01 · Don't Push the Cat (`Kling` · Desk Comedy) | 02 · Rainy Night Umbrella (`Sora` · City Bokeh) |
 | :---: | :---: |
-| <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.en.png" width="410" alt="Don't Push the Cat 6-shot storyboard" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.en.png" width="410" alt="Rainy Night Shared Umbrella 4-shot storyboard" /></a> |
+| <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.en.png" width="188" alt="Don't Push the Cat 6-shot storyboard" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.en.png" width="410" alt="Rainy Night Shared Umbrella 4-shot storyboard" /></a> |
 | **03 · Moon Flower Astronaut (`Hailuo` · Earth-Rise)** | **04 · Stepping on a 2×4 Brick (`Kling` · Midnight Meme)** |
 | <a href="examples/moon-flower-astronaut/"><img src="examples/moon-flower-astronaut/assets/moon_storyboard_sheet.en.png" width="410" alt="Moon Flower Astronaut 4-shot storyboard" /></a> | <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.en.png" width="410" alt="Stepping on a 2x4 Red Brick 4-shot storyboard" /></a> |
 | **05 · Bright Orange Brick Separator (`Seedance` · AFOL Rescue)** | **06 · Brick Ramen ASMR (`Runway` · Stop-Motion Cooking)** |
@@ -106,18 +106,18 @@ Chaining several movements inside a 4-5 second clip causes video models to softe
 Before you run prompts in an external video generator, the skill checks that every shot keeps classic interlocking-brick proportions (tapered torso, unbranded hollow top stud, C-shaped claws, and raised circular studs underfoot) instead of sliding into human hands, Roblox box bodies, or Minecraft cubes.
 
 <p align="center">
-  <img src="assets/showcase/drift_rescue_comparison.en.png" width="760" alt="Four-way geometry check comparing human fingers, Roblox R6 box body, and Minecraft voxel head against an authentic LEGO-style minifigure" />
+  <a href="assets/showcase/drift_rescue_comparison.en.png"><img src="assets/showcase/drift_rescue_comparison.en.png" width="610" alt="Four-way geometry check comparing human fingers, Roblox R6 box body, and Minecraft voxel head against an authentic LEGO-style minifigure" /></a>
 </p>
 
 <details>
 <summary>Preview the 3-view turnaround, 6 built-in minifigures, 8 face decals, and workflow diagram</summary>
 
 <p align="center">
-  <img src="docs/pipeline.en.svg" width="820" alt="Five-step LEGO Style Video Skill workflow: Minifig DNA, Acting Spec, Local 3D, I2V Prompts, and 10-Gate Lint" />
+  <a href="docs/pipeline.en.svg"><img src="docs/pipeline.en.svg" width="610" alt="Five-step LEGO Style Video Skill workflow: Minifig DNA, Acting Spec, Local 3D, I2V Prompts, and 10-Gate Lint" /></a>
 </p>
 
 <p align="center">
-  <img src="assets/showcase/minifig_turnaround_sheet.en.png" width="760" alt="3-view minifigure turnaround sheet showing unbranded hollow top stud, trapezoidal torso, C-claw clipping a red brick mug, and T-hip legs on green studs" />
+  <a href="assets/showcase/minifig_turnaround_sheet.en.png"><img src="assets/showcase/minifig_turnaround_sheet.en.png" width="610" alt="3-view minifigure turnaround sheet showing unbranded hollow top stud, trapezoidal torso, C-claw clipping a red brick mug, and T-hip legs on green studs" /></a>
 </p>
 
 | Classic Minifigure Lineup (6 Archetypes) | Pad-Printed Minifigure Face Atlas (8 Expressions) |

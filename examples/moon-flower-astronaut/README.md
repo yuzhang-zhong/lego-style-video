@@ -3,11 +3,11 @@
 9:16 LEGO-style cinematic brickfilm example package (`hailuo` prompt target + offline 3D MP4/GIF animatic).
 
 <p align="center">
-  <a href="assets/moon_flower_astronaut.mp4"><img src="assets/moon_flower_astronaut.gif" width="220" alt="Astronaut Planting a Brick Flower Under Earth-Rise animated preview" /></a>
+  <a href="assets/moon_flower_astronaut.mp4"><img src="assets/moon_flower_astronaut.gif" width="138" alt="Astronaut Planting a Brick Flower Under Earth-Rise animated preview" /></a>
 </p>
 
 <p align="center">
-  <img src="assets/moon_storyboard_sheet.en.png" width="760" alt="Astronaut Planting a Brick Flower Under Earth-Rise storyboard sheet" />
+  <a href="assets/moon_storyboard_sheet.en.png"><img src="assets/moon_storyboard_sheet.en.png" width="450" alt="Astronaut Planting a Brick Flower Under Earth-Rise storyboard sheet" /></a>
 </p>
 
 - [Character DNA Card](character_card.md)

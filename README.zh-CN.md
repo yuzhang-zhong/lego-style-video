@@ -30,12 +30,12 @@
 项目内置 6 套乐高玩家与定格动画（AFOL / Brickfilm）圈高频短片题材，包括别推橘猫推杯、雨夜霓虹共享伞、宇航员月球种花、深夜踩到 2×4 红砖、亮橙色起件器救场和积木拉面 ASMR。下面每段动图均由 `scripts/render_preview.mjs` 在本地离线渲染（点击动图可播放完整 9:16 MP4）。
 
 <p align="center">
-  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="134" alt="别推：橙色乐高猫与爱心马克杯 9:16 预览" /></a>
-  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="134" alt="雨夜霓虹共享积木伞 9:16 预览" /></a>
-  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="134" alt="宇航员月球种花与地球升起 9:16 预览" /></a>
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="134" alt="深夜踩 2x4 红砖 9:16 定格动画预览" /></a>
-  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="134" alt="亮橙色起件器救场 9:16 定格动画预览" /></a>
-  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="134" alt="乐高定格做拉面 ASMR 9:16 预览" /></a>
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="100" alt="别推：橙色乐高猫与爱心马克杯 9:16 预览" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="100" alt="雨夜霓虹共享积木伞 9:16 预览" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="100" alt="宇航员月球种花与地球升起 9:16 预览" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="100" alt="深夜踩 2x4 红砖 9:16 定格动画预览" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="100" alt="亮橙色起件器救场 9:16 定格动画预览" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="100" alt="乐高定格做拉面 ASMR 9:16 预览" /></a>
 </p>
 
 <a name="单变量-ab-表演对照实验"></a>
@@ -45,7 +45,7 @@
 两段 15 秒本地 3D 预演沿用完全相同的人仔阵容（工程大师 Bob 与经典黄人仔）、绿色凸粒工作台、半成品微缩火箭与机位。纯锁定比例的基线版里角色容易显得眼神呆滞；加入瞳孔视线追踪、高低眉和朝向镜头的 C 型爪指砖动作后，哪怕遮住字幕，观众也能一眼看懂「最后一块青蓝 2×2 积木被黄人仔淡定抢去扣在小黄鸭头顶」的反差笑点。
 
 <p align="center">
-  <a href="examples/missing-last-piece-ab/"><img src="examples/missing-last-piece-ab/assets/baseline_vs_acting_comparison.zh.png" width="760" alt="拼装最后一块关键积木纯几何基线版与瞬间表演版对比图" /></a>
+  <a href="examples/missing-last-piece-ab/"><img src="examples/missing-last-piece-ab/assets/baseline_vs_acting_comparison.zh.png" width="610" alt="拼装最后一块关键积木纯几何基线版与瞬间表演版对比图" /></a>
 </p>
 
 [纯几何基线版 (MP4)](examples/missing-last-piece-ab/assets/baseline/missing_last_piece_baseline.mp4) · [瞬间表演版 (MP4)](examples/missing-last-piece-ab/assets/acting_rich/missing_last_piece.mp4) · [实验说明与 JSON 脚本](examples/missing-last-piece-ab/README.md)
@@ -86,14 +86,14 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 | 镜头 01 · 摸黑踮脚 (`0-3.5s`) | 镜头 02 · 精准踩砖 (`3.5-7.5s`) | 镜头 03 · 痛到起飞 (`7.5-11.5s`) | 镜头 04 · 躺平宕机 (`11.5-15s`) |
 | :---: | :---: | :---: | :---: |
-| <img src="examples/stepping-on-a-brick/assets/shot_01_tiptoe.png" width="196" alt="镜头 01：穿睡衣的乐高人仔摸黑走向孤零零的 2x4 红砖" /> | <img src="examples/stepping-on-a-brick/assets/shot_02_impact.png" width="196" alt="镜头 02：左脚稳稳踩上 2x4 红砖顶面立体圆凸粒" /> | <img src="examples/stepping-on-a-brick/assets/shot_03_launch.png" width="196" alt="镜头 03：人仔痛到垂直弹射升空并炸开黄色痛感粒" /> | <img src="examples/stepping-on-a-brick/assets/shot_04_ko.png" width="196" alt="镜头 04：人仔侧倒宕机在毫发无损的 2x4 红砖旁" /> |
+| <a href="examples/stepping-on-a-brick/assets/shot_01_tiptoe.png"><img src="examples/stepping-on-a-brick/assets/shot_01_tiptoe.png" width="163" alt="镜头 01：穿睡衣的乐高人仔摸黑走向孤零零的 2x4 红砖" /></a> | <a href="examples/stepping-on-a-brick/assets/shot_02_impact.png"><img src="examples/stepping-on-a-brick/assets/shot_02_impact.png" width="163" alt="镜头 02：左脚稳稳踩上 2x4 红砖顶面立体圆凸粒" /></a> | <a href="examples/stepping-on-a-brick/assets/shot_03_launch.png"><img src="examples/stepping-on-a-brick/assets/shot_03_launch.png" width="163" alt="镜头 03：人仔痛到垂直弹射升空并炸开黄色痛感粒" /></a> | <a href="examples/stepping-on-a-brick/assets/shot_04_ko.png"><img src="examples/stepping-on-a-brick/assets/shot_04_ko.png" width="163" alt="镜头 04：人仔侧倒宕机在毫发无损的 2x4 红砖旁" /></a> |
 
 <details>
 <summary>展开查看全部 6 套乐高圈经典题材的四格分镜联系表</summary>
 
 | 01 · 别推橘猫（可灵 · 办公桌喜剧） | 02 · 雨夜霓虹共享伞（Sora · 城市散景） |
 | :---: | :---: |
-| <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.zh.png" width="410" alt="别推橘猫 6 镜分镜联系表" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.zh.png" width="410" alt="雨夜霓虹共享积木伞四镜分镜" /></a> |
+| <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.zh.png" width="188" alt="别推橘猫 6 镜分镜联系表" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.zh.png" width="410" alt="雨夜霓虹共享积木伞四镜分镜" /></a> |
 | **03 · 月球种花宇航员（Hailuo · 地球升起）** | **04 · 深夜踩到 2×4 红砖（可灵 · 经典乐高名梗）** |
 | <a href="examples/moon-flower-astronaut/"><img src="examples/moon-flower-astronaut/assets/moon_storyboard_sheet.zh.png" width="410" alt="月球种花宇航员四镜分镜" /></a> | <a href="examples/stepping-on-a-brick/"><img src="examples/stepping-on-a-brick/assets/step_storyboard_sheet.zh.png" width="410" alt="深夜踩2x4红砖四镜分镜" /></a> |
 | **05 · 橙色起件器救场（即梦 · 死锁双薄片）** | **06 · 乐高定格做拉面 ASMR（Runway · 1×1 颗粒拉面）** |
@@ -106,18 +106,18 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 在把提示词送进外部视频模型之前，内置检查器会自动排查五根人类手指、Roblox 矩形方盒躯干、MC 像素方头、官方商标刻字与眼神呆滞，把梯形躯干、无刻字中空头顶凸粒、C 型夹爪手与立体凸粒底板固定下来。
 
 <p align="center">
-  <img src="assets/showcase/drift_rescue_comparison.zh.png" width="760" alt="四向防串味对比：真人五指、Roblox矩形箱体、MC体素方块 vs 纯正乐高人仔" />
+  <a href="assets/showcase/drift_rescue_comparison.zh.png"><img src="assets/showcase/drift_rescue_comparison.zh.png" width="610" alt="四向防串味对比：真人五指、Roblox矩形箱体、MC体素方块 vs 纯正乐高人仔" /></a>
 </p>
 
 <details>
 <summary>查看人仔三视图、6 款原型阵容、8 款表情图集与五步流程图</summary>
 
 <p align="center">
-  <img src="docs/pipeline.zh.svg" width="820" alt="LEGO Style Video Skill 五步工作流：锁定人仔 DNA、表演脚本、本地 3D 预演、引擎提示词与 10 门防串味检查" />
+  <a href="docs/pipeline.zh.svg"><img src="docs/pipeline.zh.svg" width="610" alt="LEGO Style Video Skill 五步工作流：锁定人仔 DNA、表演脚本、本地 3D 预演、引擎提示词与 10 门防串味检查" /></a>
 </p>
 
 <p align="center">
-  <img src="assets/showcase/minifig_turnaround_sheet.zh.png" width="760" alt="经典乐高人仔三视图设定表：中空头顶凸粒、梯形躯干、C型爪握持红杯与绿色凸粒底板" />
+  <a href="assets/showcase/minifig_turnaround_sheet.zh.png"><img src="assets/showcase/minifig_turnaround_sheet.zh.png" width="610" alt="经典乐高人仔三视图设定表：中空头顶凸粒、梯形躯干、C型爪握持红杯与绿色凸粒底板" /></a>
 </p>
 
 | 经典积木人仔阵容（6 款原创原型） | 纯平 2D 移印人仔表情图集（8 款表情） |

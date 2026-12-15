@@ -3,11 +3,11 @@
 9:16 LEGO-style brickfilm example package (`seedance` prompt target + offline 3D MP4/GIF animatic).
 
 <p align="center">
-  <a href="assets/brick_separator_rescue.mp4"><img src="assets/brick_separator_rescue.gif" width="220" alt="The Bright Orange Brick Separator Rescue animated preview" /></a>
+  <a href="assets/brick_separator_rescue.mp4"><img src="assets/brick_separator_rescue.gif" width="138" alt="The Bright Orange Brick Separator Rescue animated preview" /></a>
 </p>
 
 <p align="center">
-  <img src="assets/sep_storyboard_sheet.en.png" width="760" alt="The Bright Orange Brick Separator Rescue 4-shot storyboard sheet" />
+  <a href="assets/sep_storyboard_sheet.en.png"><img src="assets/sep_storyboard_sheet.en.png" width="450" alt="The Bright Orange Brick Separator Rescue 4-shot storyboard sheet" /></a>
 </p>
 
 - [Character DNA Card](character_card.md)

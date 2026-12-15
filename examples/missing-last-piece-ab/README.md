@@ -6,7 +6,7 @@ Both offline 3D brickfilm animatics share the **exact same minifigure cast (Mast
 - **Acting-Rich Version** (`acting_rich_spec.json` → [`missing_last_piece.mp4`](assets/acting_rich/missing_last_piece.mp4)): adds `beatIntent`, directional pupil tracking (`gazeTarget: "last_brick"` / `"smiley"`), asymmetrical eyebrows (`left-up-right-down`, `worried`, `right-up-left-down`), 8°–12° torso attitude shifts, and explicit C-claw gestures (`point` / `present`), passing **all 10 gates** including `64×64` PNG crop contrast.
 
 <p align="center">
-  <img src="assets/baseline_vs_acting_comparison.en.png" width="840" alt="Side-by-side comparison of geometry-only baseline vs. instant-acting brickfilm Shot 01" />
+  <a href="assets/baseline_vs_acting_comparison.en.png"><img src="assets/baseline_vs_acting_comparison.en.png" width="510" alt="Side-by-side comparison of geometry-only baseline vs. instant-acting brickfilm Shot 01" /></a>
 </p>
 
 ## Files in This Study
