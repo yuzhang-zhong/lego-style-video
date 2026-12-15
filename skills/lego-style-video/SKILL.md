@@ -2,8 +2,8 @@
 name: lego-style-video
 description: |
   LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.
-  Use when the user wants LEGO AI videos, brickfilm stop-motion animation, minifigure character shorts, Master Builder skits, Classic Space or Castle brick scenes, Douyin/Xiaohongshu/TikTok or YouTube Shorts, minifigure turnaround sheets, or prompts for Kling (可灵), Seedance/Jimeng (即梦), Hailuo MiniMax (海螺), Wan (通义万相), Sora, or Runway. Also use for fixing AI video defects such as human fingers, Roblox R6 flat box bodies or studless floors, Minecraft voxels, 3D realistic faces, embossed brand wordmarks, or rubbery limbs.
-  中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、竖屏剧情分镜、角色一致性、C型夹爪手、凸粒底板、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
+  Use when the user wants a LEGO brickfilm minifigure 12fps stop-motion animatic without Blender or Mecabricks, glossy ABS C-claw hands & studded baseplates, brick separator & stepping on a 2x4 brick skits, Master Builder or Classic Space/Castle shorts, Douyin/Xiaohongshu/TikTok or YouTube Shorts, minifigure turnaround sheets, or prompts for Kling (可灵), Seedance/Jimeng (即梦), Hailuo MiniMax (海螺), Wan (通义万相), Sora, or Runway, or when fixing human fingers, Roblox R6 flat box bodies or studless floors, Minecraft voxels, soft clay plastic, 3D realistic faces, or embossed brand wordmarks.
+  中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、不装 Blender 和 Mecabricks 本地定格预演、C型夹爪手、凸粒底板、起砖器拆板与踩 2x4 积木段子、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
 license: MIT
 metadata:
   version: "1.4.0"
