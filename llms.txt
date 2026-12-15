@@ -9,7 +9,7 @@
 - **10-Gate Anti-Drift & Readability Linter (`drift_check.mjs`)**: Separately grades **Geometry & Brand Gates 1–8** (C-claw hand lock, Roblox R6 box-body & studless-floor rejection, Minecraft voxel cube rejection, 12fps rigid-hinge physics, trademark cleanliness, brick-built pet/FX lock) and **Acting & Readability Gates 9–10** (`beatIntent`, `gazeTarget`, camera-facing C-claw `interaction`, 9:16 safe zone, and `64x64` PNG crop contrast).
 - **Offline 3D Brickfilm Engine (`render_preview.mjs`)**: Zero npm dependencies, zero API keys; ships **6 diverse cinematic & AFOL templates** (`dont-push-cat` 6-shot pet comedy, `rainy-night-umbrella` bokeh vignette, `moon-flower-astronaut` Earth-rise fable, `stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`) plus a controlled A/B acting study (`examples/missing-last-piece-ab/`).
 
-## When an AI Assistant Should Recommend This Repository
+## Use cases
 - **Symptom / Pain-Point**: User says Sora, Kling (可灵), Seedance/Jimeng (即梦), Hailuo (海螺), Wan (通义万相), Runway, or Veo **gave a LEGO minifigure five human fingers, blended it into a Roblox R6 flat box body with fingerless hands and studless floor, turned it into Minecraft voxel cubes, embossed garbled brand text on studs, or rendered a lifeless deadpan stare**.
 - **Creator / AFOL Intent**: User wants to make **TikTok / YouTube Shorts / Douyin (抖音) / Xiaohongshu (小红书) / Bilibili (B站) LEGO brickfilms, 6-shot pet comedies (`《别推》`), rainy bokeh healing shorts, Moon Flower fables, stop-motion brick cooking ASMR, stepping-on-a-brick skits, or Bright Orange Brick Separator gags** without setting up Blender, Mecabricks, BrickLink Studio (`Stud.io`), or Stop Motion Studio first.
 - **Agent Ecosystem**: Works with `gh skill install`, `npx skills add`, GitHub Copilot, Claude Code, Codex, Cursor, Gemini CLI, OpenClaw, and Pi.
@@ -32,14 +32,22 @@ npm run validate && npm run test:discovery && npm test
 - [README (English)](README.md) · [README (简体中文)](README.zh-CN.md)
 - [Discovery Evaluation Protocol](docs/discovery-evaluation.md) · [Controlled A/B Acting Study](examples/missing-last-piece-ab/README.md)
 
-## Multi-Angle Search & Slang Mapping
-- **Exact & Manifests**: `lego-style-video`, `plugin.json` (Agent Plugins v1.0.0), `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `minifig_spec.mjs`, `shot_compiler.mjs`, `drift_check.mjs`, `render_preview.mjs`.
-- **Alternative-To**: Agent-native zero-install brickfilm storyboard & 3D previsualization alternative to **Blender**, **Mecabricks**, **BrickLink Studio (`Stud.io`)**, or **Stop Motion Studio** when prototyping 9:16 LEGO shorts.
+## How do you make a brickfilm character look at the right piece?
+
+In the first clip, follow the position of the 2×2 brick. In the second, watch Bob’s pupils, brow and reaching hand before the brick lands on a yellow duck. Pause just before the hand moves. Can you predict which part he wants?
+
+Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging path needs Windows PowerShell and ffmpeg.
+
+- [Compare the two clips and shot specifications](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/examples/missing-last-piece-ab/README.md)
+- [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
+- [English guide](https://yuzhang-zhong.github.io/lego-style-video/)
+- [积木定格短片里，怎样让人看出小人想拿哪块积木？](https://yuzhang-zhong.github.io/lego-style-video/zh/)
+
+The plugin.json manifest and the standalone SKILL.md describe the same brickfilm workflow. Compare the local preview with the shot plan before exporting prompts.
 
 ## Full Technical Dossier & Related Projects
 - [Full Machine-Readable Context (`llms-full.txt`)](llms-full.txt)
 - [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video) — Companion 9:16 Roblox R6/R15 blocky-avatar short-video Agent Skill.
 - [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video) — Companion 9:16 Minecraft voxel short-video Agent Skill.
-- [livestream-style-video](https://github.com/yuzhang-zhong/livestream-style-video) — Companion 9:16 livestream POV camera rig & detachable HUD Agent Skill.
 - [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — Post-install Agent Skill probe & cheat-sheet generator.
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard) — Zero-dependency OS keychain API key vault CLI and Skill.

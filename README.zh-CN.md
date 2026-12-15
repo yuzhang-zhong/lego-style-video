@@ -15,6 +15,8 @@
 
 </div>
 
+<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/zh/">积木定格短片里，怎样让人看出小人想拿哪块积木？</a></p>
+
 ## 这个项目解决什么问题
 
 直接让 AI 视频模型画「乐高定格动画」，很容易在几个地方翻车。人仔经常长出五根人类手指和立体鼻子，混进 Roblox 的直筒方盒身体和光面地板，或者退化成《我的世界》像素方块。除此之外，过于丝滑的补帧会毁掉定格动画的味道，单个镜头里动作太多也会让刚性塑料手臂变软穿模。
@@ -177,6 +179,5 @@ Agent Skill 回复与命令行 `--lang` 支持 `en`、`zh`、`zh-tw`、`ja`、`k
 
 - [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video)：9:16 Roblox R6/R15 方块人短视频 Agent Skill 与本地 3D 预演引擎。
 - [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video)：9:16 Minecraft 体素短视频 Agent Skill 与本地 3D 预演工具。
-- [livestream-style-video](https://github.com/yuzhang-zhong/livestream-style-video)：9:16 直播间视角镜头编排、纯净底片提示词与可拆卸界面叠加 Skill。
 - [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding)：新装 Agent Skill 安全只读探测与一页式速查卡生成工具。
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard)：零依赖系统钥匙串 API Key 隔离 CLI 与 Skill，防止 `.env` 密钥暴露给 Agent。
