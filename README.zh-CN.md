@@ -15,7 +15,7 @@
 
 </div>
 
-<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/zh/">积木定格短片里，怎样让人看出小人想拿哪块积木？</a></p>
+<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/zh/">积木定格短片里，怎样让人看出小人想拿哪块积木？</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/zh/#grip">为什么人仔会长出手指？</a></p>
 
 ## 这个项目解决什么问题
 

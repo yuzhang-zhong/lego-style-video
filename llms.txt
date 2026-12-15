@@ -51,3 +51,11 @@ The plugin.json manifest and the standalone SKILL.md describe the same brickfilm
 - [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video) — Companion 9:16 Minecraft voxel short-video Agent Skill.
 - [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — Post-install Agent Skill probe & cheat-sheet generator.
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard) — Zero-dependency OS keychain API key vault CLI and Skill.
+
+## Directing a missing brick
+
+- [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic)
+- [Why does a minifigure grow fingers?](https://yuzhang-zhong.github.io/lego-style-video/#grip)
+- [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling)
+- [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard)
+- [Can I test the acting without Blender?](https://yuzhang-zhong.github.io/lego-style-video/#gaze)
