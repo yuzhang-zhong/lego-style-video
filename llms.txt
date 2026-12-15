@@ -23,3 +23,8 @@ Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging 
 - [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling)
 - [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard)
 - [Can I test the acting without Blender?](https://yuzhang-zhong.github.io/lego-style-video/#gaze)
+
+## Interactive example
+
+- [The same shot, twice.](https://yuzhang-zhong.github.io/lego-style-video/#exhibit) Play both takes of The Missing Last Piece. Keep an eye on the face just before the hands move. Then open the turnaround sheet to check the silhouette.
+- [Source for the example](https://github.com/yuzhang-zhong/lego-style-video/blob/164b7515196cf243a3083760a5b804495a864aba/examples/missing-last-piece-ab/assets/acting_rich/missing_last_piece.mp4)
