@@ -1,11 +1,12 @@
 # LEGO Style Video Skill
 
-> LEGO Style Video Skill turns an idea into a vertical brickfilm storyboard and a local 3D preview. Its missing-piece example holds the camera and timing fixed so you can judge the acting before generating a final video.
-> LEGO Style Video Skill 能把故事写成竖屏积木定格分镜，在本地预演动作。「最后一块积木」示例把镜头和时长固定下来，方便逐帧比较表演。
+> Make a LEGO-style brickfilm with consistent minifigures, a four-shot storyboard and free local 3D rendering. External video services may charge separately.
+> 把故事做成乐高风格的竖屏定格短片。设定人仔、编排镜头，在本地输出动画或使用外部视频模型的分镜提示词。
 
 ## Guides
 
-- [How do you make a brickfilm character look at the right piece?](https://yuzhang-zhong.github.io/lego-style-video/)
+- [How do I make a LEGO-style stop-motion short?](https://yuzhang-zhong.github.io/lego-style-video/)
+- [Installation and first video](https://github.com/yuzhang-zhong/lego-style-video#install-as-an-agent-skill)
 - [积木定格短片里，怎样让人看出小人想拿哪块积木？](https://yuzhang-zhong.github.io/lego-style-video/zh/)
 - [GitHub README](https://github.com/yuzhang-zhong/lego-style-video#readme)
 
