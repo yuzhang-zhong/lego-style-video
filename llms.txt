@@ -1,0 +1,17 @@
+# LEGO Style Video Skill
+
+> LEGO Style Video Skill turns an idea into a vertical brickfilm storyboard and a local 3D preview. Its missing-piece example holds the camera and timing fixed so you can judge the acting before generating a final video.
+> LEGO Style Video Skill 能把故事写成竖屏积木定格分镜，在本地预演动作。「最后一块积木」示例把镜头和时长固定下来，方便逐帧比较表演。
+
+## Guides
+
+- [How do you make a brickfilm character look at the right piece?](https://yuzhang-zhong.github.io/lego-style-video/)
+- [积木定格短片里，怎样让人看出小人想拿哪块积木？](https://yuzhang-zhong.github.io/lego-style-video/zh/)
+- [GitHub README](https://github.com/yuzhang-zhong/lego-style-video#readme)
+
+## Sources
+
+- [Compare the two clips and shot specifications](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/examples/missing-last-piece-ab/README.md)
+- [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
+
+Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging path needs Windows PowerShell and ffmpeg.
