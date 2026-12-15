@@ -168,24 +168,29 @@ See [the discovery evaluation protocol](docs/discovery-evaluation.md) and [32 fi
 </details>
 
 <details>
-<summary>中文速览与常见场景 · Chinese overview</summary>
+<summary>LEGO brickfilm minifigure stop-motion · 乐高定格动画人仔分镜与预演</summary>
 
-面向乐高风格定格动画与人仔 `9:16` 竖屏短视频分镜的开源 Agent Skill，适配 Claude Code、Codex、GitHub Copilot 与 Cursor（既可作为 Claude Code 定格动画分镜技能，也支持用 Codex 从乐高搭建步骤生成逐帧镜头表）。作为轻量的 Mecabricks 替代积木动态预演方案，积木短片不装 Blender 本地预览、没装 `Stud.io` 积木本地渲染都能直接跑通，离线生成人仔竖屏动态分镜不用 Blender 和 Mecabricks（注：`render_preview.mjs` 在 Linux、macOS 与 Windows 上均可跨平台离线输出 PNG 关键帧；合成完整分镜板及导出带咔嗒音效的 MP4 / GIF 循环动图当前使用 Windows PowerShell 与 `ffmpeg`）。
+### 乐高定格动画人仔分镜与不装 Blender 本地动态渲染
 
-- **几何锁定、ABS 高光材质与定格防平滑：** 固定梯形躯干、人仔 C形手（`3.18mm` 握持卡扣，支持人仔手爪变成手指纠偏，生成积木动画时 C形手握杯不要变成人手）、无商标人仔头顶空心凸粒（可灵乐高空心凸粒特写提示词，或乐高人仔脱帽以后露出头顶空心凸粒的镜头）与积木底板凸点，以及 Sora 乐高脸部印花固定。材质与帧率上专门解决塑料积木像橡皮泥修正（可灵塑料积木侧光反射像 ABS 而不是橡皮泥）、底板凸点远景看不见布光、乐高白色底板过曝怎么打光才看得清凸点、Runway 积木定格提示词怎么避免拼缝自动消失，以及即梦定格逐帧不要平滑补帧（用即梦做十二帧乐高短片不要补成流畅动画，不用 `Stud.io` 看人仔两步一停的动画节奏与十二帧人仔动画 / 人仔 `12fps` 走路姿势参考）。
-- **竖屏构图、踩积木与起砖器段子及拼装循环：** 针对乐高竖屏构图，覆盖积木起砖器分镜（起砖器拆板定格笑点分镜、起砖器撬开两块薄板以后停半拍的定格分镜）、踩积木段子（踩 `2x4` 积木摔倒动作预演、人仔光脚踩到 `2x4` 积木怎么在竖屏表现疼）、砖片拼装循环与抖音积木拼合循环短片（搭建循环短片每块积木卡入的时间怎么排）、小红书乐高搭建竖屏取景与小红书人仔桌面拣砖视频怎样保留底板细节、本地试拍积木门口人仔低机位穿过矮门的动画，以及抖音人仔追公交竖屏同时拍到车和人的站位。
-- **常见创作问答（离线试拍、定格停顿与布光取景）：**
-  - **离线试拍推门、钩爪握杯与起砖器停帧：** 能在没网的电脑上先试拍一下人仔推门吗，我想确认手爪够得到把手再开始搭布景？直接运行 `render_preview.mjs` 即可离线生成 PNG 关键帧核对触达距离（在 Windows + `ffmpeg` 下还可直接先导个小动图让我看看接起来卡不卡，方便测试我想把红砖一块块扣到底板上做成循环）；能帮我写个提示词让人仔用钩爪握杯子吗，生成以后那个爪子总是变成真人的手，`shot_compiler.mjs` 会显式锁定 `3.18mm` C形手夹持并附带防手指负面词；若起砖器撬开薄板之后我想让人仔愣一下再摔倒，按十二帧来拍中间应该停多少帧，分镜表会按每秒十二格给出 `4` 到 `6` 帧的定格停顿建议。
-  - **ABS 光泽布光、白色凸点层次与每秒十二格节奏：** 我想让积木看上去像有光泽的塑料而不是柔软的橡皮泥，布光和提示词要怎么写？工具会注入摄影棚侧逆柔光箱高光与硬质注塑 ABS 描述；若我在拍白色积木模型，远一点底板凸点就和背景融在一起了，怎么调灯才能看见层次，可用低角度侧光拉出凸粒边缘阴影并压低背景曝光；若即梦做出来的积木动画太顺了，怎么写才能像每秒十二格那样有明显的定格节奏，提示词会强调一拍两格的阶梯位移并禁用运动模糊与补帧平滑。
-  - **第一视角踩砖、多机位印花一致与小红书竖屏取景：** 我想把踩积木这个梗拍成第一视角，有没有办法让观众在脚落下前一帧才看见那块砖？可用下移特写镜头配合落脚前定格切片；换了三次机位以后人仔脸上的印花都不一样了，写分镜时怎么标注才不容易被模型改掉，角色卡会在每一镜重复相同的平面油墨五官与视线锚点；若我要发小红书，竖屏里怎样既留着脚下那排底板凸点，又不让人仔上方空一大块，中近景低机位仰拍配合 `9:16` 安全区检查即可兼顾底板凸点与头顶留白。
+面向乐高定格动画人仔分镜与 `9:16` 竖屏积木视频的开源 Agent Skill，适配 Claude Code、Codex、GitHub Copilot 与 Cursor（可作 Claude Code 定格动画分镜技能，或从乐高搭建步骤生成逐帧姿势参考）。作为轻量的 Mecabricks 替代动态预演技能，积木短片不装 Blender 本地预览、没装 `Stud.io` 积木本地渲染都能跑通，没装建模软件也能离线做动态预览不用 Blender 和 Mecabricks（`render_preview.mjs` 在三端离线渲染 PNG 预览帧；完整分镜板及 MP4 / GIF 循环使用 Windows PowerShell 与 `ffmpeg`）。
+
+- **手爪纠偏、ABS 高光反射修正与头顶空心凸粒：** 固定人仔 C形手（`3.18mm` 卡扣，人仔手爪变成手指纠偏，生成动画时 C形手握杯避免变成人手）、无商标头顶空心凸粒（可灵乐高空心凸粒特写提示词、人仔脱帽以后露出头顶空心凸粒动作）、积木底板凸点与 Sora 脸部印花固定（保留脸部印花）。专门做塑料积木像橡皮泥修正（可灵侧光高光反射像 ABS 而不是橡皮泥修正）、远景积木底板凸点看不见布光、白色底板远景过曝怎样打光才看得清凸点、Runway 提示词避免砖片拼缝自动消失，以及即梦定格逐帧不要平滑补帧（做十二帧短片避免自动补成流畅视频，不用 `Stud.io` 看人仔两步一停走路姿势参考与 `12fps` 走路动作）。
+- **竖屏构图取景、起砖器拆板笑点及砖片拼合循环：** 覆盖高频取景与构图：起砖器拆板笑点分镜（起砖器撬开两块薄板以后停半拍笑点）、踩积木段子（光脚踩到 `2x4` 积木摔倒动作预演、人仔光脚踩到两块或单块 `2x4` 积木怎样在竖屏表现疼）、砖片拼装与抖音砖片拼合循环短片（每块砖片卡入拼合时间）、小红书乐高搭建竖屏取景与桌面拣砖视频怎样保留底板细节、本地试拍门口人仔低机位穿过矮门，以及抖音人仔追公交竖屏同时拍到车和人。
+- **常见创作问答（离线渲染预览、定格节奏与布光）：**
+  - **离线试拍推门、钩爪纠偏与起砖器停帧：** 能在没网没装软件的电脑上先试拍一下人仔推门穿过门口吗，我想确认手爪够得到把手再开始搭布景？运行 `render_preview.mjs` 即可本地渲染 PNG 预览（Windows + `ffmpeg` 下可先导个小动图让我看看接起来卡不卡，测试红砖一块块扣到底板上做成循环）；写个提示词让人仔用钩爪握杯子，生成以后那个爪子总是变成真人的手时，`shot_compiler.mjs` 锁定 C形手纠偏；起砖器撬开薄板之后我想让人仔愣一下再摔倒，按十二帧来拍中间应该停多少帧，分镜给出 `4` 到 `6` 帧停顿。
+  - **ABS 高光布光、远景白色凸点与十二格节奏：** 我想让积木看上去像有光泽的塑料而不是柔软的橡皮泥，布光和提示词要怎么写？编译器注入侧光高光反射与硬质 ABS；我在拍白色积木模型，远一点底板凸点就和背景融在一起了，怎么调灯才能看见层次，可用低角度侧光压低曝光；即梦做出来的积木动画太顺了，怎么写才能像每秒十二格那样有明显的定格节奏，提示词禁用自动补成平滑帧并避免拼缝消失。
+  - **第一视角踩砖、换机位脸部印花与小红书取景：** 踩积木这个梗拍成第一视角，有没有办法让观众在脚落下前一帧才看见那块砖表现笑点？可用下移特写配定格切片；从正面换了三次机位以后人仔脸上的印花都不一样了，写分镜时怎么标注才不容易被模型改掉，角色卡在乐高定格动画人仔分镜每镜保留脸部印花；我要发小红书，竖屏里怎样既留着脚下那排底板凸点，又不让人仔上方空一大块，低机位取景配 `9:16` 检查即可兼顾。
 
 完整中文说明详见 [简体中文文档（README.zh-CN.md）](README.zh-CN.md)。
 
-**English scenario guide & creator Q&A:**
+### LEGO brickfilm minifigure stop-motion & LEGO animatic without Blender installed
 
-- **Glossy ABS plastic highlights, hollow top studs, and C-claw grip:** If glossy ABS looks like clay or painted wood even though you asked for plastic, `minifig_spec.mjs` and `shot_compiler.mjs` describe studio side-light specular highlights, crisp brick seams, clutch connections, and glossy colored ABS surfaces while keeping white brick studs readable without overexposure. In closeups, you can pick a slight high three-quarter angle to keep the hole in the unbranded hollow stud closeup on top of the head visible without hiding the face, check that baseplate studs do not disappear in closeups, and make a minifigure hold a mug with its C-claw without the model inventing human fingers.
-- **12fps stop-motion exposure timing, rigid walk cycles, and comedic skits:** Use Claude Code, Cursor, or this Codex skill for brickfilm planning to turn a rough brickfilm idea or build sequence into poses and a shot list that shows which bricks snap in on each beat. Plan minifigure stop-motion exposure timing at twelve frames per second (`12fps`) so a Seedance or Sora brickfilm moves in little increments with no motion blur and no smearing on a rigid-knees walk cycle or run cycle. Built-in and custom specs cover a LEGO brick separator tutorial storyboard or delayed reaction gag, a stepping on `2x4` brick skit and pratfall where the punchline reads without dialogue, a sidewalk gag, an AFOL desk setup short sorting spare tiles, and a `9:16` LEGO build or assembly shot for TikTok.
-- **Offline animatics without Blender, Mecabricks, or Stud.io:** Don't have Blender on your machine, want a brickfilm preview without `Stud.io`, or prefer planning a brickfilm without a Mecabricks account before setting up a physical camera? `render_preview.mjs` generates offline PNG keyframes on Linux, macOS, and Windows so you can check minifigure portrait framing where baseplate studs still read on mobile without leaving too much empty headroom, test a minifigure walking across a baseplate, or check camera height for a minifigure crawling under a plate; full contact-sheet boards and MP4 or looping GIF previews (such as bricks snapping onto a baseplate) package on Windows PowerShell with `ffmpeg`.
+- **Glossy ABS plastic lighting, head hollow studs, and C-claw hands:** In **LEGO brickfilm minifigure stop-motion**, if glossy ABS looks like clay or painted wood instead of hard plastic even though you asked for ABS, `minifig_spec.mjs` and `shot_compiler.mjs` describe studio lighting, specular highlights, crisp brick seams, clutch connections, and glossy colored ABS instead of soft clay while keeping white brick studs visible and readable in closeups without overexposure. Pick a high three-quarter angle in closeups to keep the hole in the unbranded head hollow stud closeup on top of the head visible without hiding the face, prevent baseplate studs from disappearing in closeups, and make minifigure hands hold a mug with C-claw hands instead of inventing human fingers.
+- **12fps stop-motion walk cycle poses and comedic skits:** Plan **LEGO brickfilm minifigure stop-motion** in Claude Code, Cursor, or this Codex skill to turn a rough idea or build sequence into rigid poses and a shot list that shows which bricks snap in. Lock `12fps` exposure timing at twelve frames per second so Seedance or Sora moves in little increments without motion blur or smearing on a rigid-knees walk cycle or run cycle. Presets cover a brick separator tutorial or delayed reaction gag, a stepping on `2x4` brick skit and pratfall gag where the punchline reads without dialogue, a sidewalk gag, an AFOL desk short sorting spare tiles, and a `9:16` TikTok assembly shot.
+
+### LEGO animatic without Blender installed: Mecabricks & Stud.io Q&A
+
+- **How do I preview a brickfilm offline without Blender or Mecabricks?** Don't have Blender on your machine, want a **LEGO animatic without Blender installed**, need a preview without `Stud.io`, or prefer planning a brickfilm without a Mecabricks account before setting up a camera? `render_preview.mjs` renders a **LEGO animatic without Blender installed** as offline PNG keyframes on Linux, macOS, and Windows so baseplate studs still read and stay visible on mobile portrait framing without leaving much empty headroom, whether testing a minifigure walking in a walk cycle or checking height for crawling under a plate; MP4 and looping GIF previews (bricks snapping onto a baseplate) package on Windows PowerShell with `ffmpeg`.
 
 </details>
 
