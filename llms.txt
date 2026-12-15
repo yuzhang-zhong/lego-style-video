@@ -19,7 +19,7 @@ Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging 
 ## Directing a missing brick
 
 - [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic)
-- [Why does a minifigure grow fingers?](https://yuzhang-zhong.github.io/lego-style-video/#grip)
+- [How do I keep a minifigure’s grip consistent across shots?](https://yuzhang-zhong.github.io/lego-style-video/#grip)
 - [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling)
 - [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard)
 - [Can I test the acting without Blender?](https://yuzhang-zhong.github.io/lego-style-video/#gaze)
