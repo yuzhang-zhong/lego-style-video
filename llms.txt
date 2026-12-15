@@ -1,7 +1,16 @@
 # LEGO Style Video Skill
 
-> Make a LEGO-style brickfilm with consistent minifigures, a four-shot storyboard and free local 3D rendering. External video services may charge separately.
+> Make a LEGO-style stop-motion short with consistent minifigures. Try a four-shot brickfilm prompt, then render a local MP4 animatic for free or export video prompts.
 > 把故事做成乐高风格的竖屏定格短片。设定人仔、编排镜头，在本地输出动画或使用外部视频模型的分镜提示词。
+
+## Getting started
+
+- [Make a four-shot brickfilm](https://yuzhang-zhong.github.io/lego-style-video/#start)
+- [Install the skill](https://github.com/yuzhang-zhong/lego-style-video#install-as-an-agent-skill)
+
+After installing the skill, give your agent a single action with a clear payoff. Try this short scene.
+
+The local MP4 workflow uses Windows PowerShell and ffmpeg. A coding assistant or an external video service may charge separately.
 
 ## Guides
 
