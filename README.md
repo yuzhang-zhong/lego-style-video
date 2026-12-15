@@ -15,7 +15,7 @@ An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns a s
 
 </div>
 
-<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/">How do you make a brickfilm character look at the right piece?</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#grip">Why does a minifigure grow fingers?</a></p>
+<p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/">How do you make a brickfilm character look at the right piece?</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#grip">How do I keep a minifigure’s grip consistent across shots?</a></p>
 
 ## Why this exists
 
