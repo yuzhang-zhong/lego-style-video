@@ -2,12 +2,12 @@
 # LEGO Brickfilm Anti-Drift & Readability Report
 
 - **Overall Status**: `WARN`
-- **Geometry & Brand Gates (1–8)**: `PASS`
+- **Geometry & Brand Gates (1–8)**: `WARN`
 - **Acting & Readability Gates (9–10)**: `WARN`
 
 - **Shots Audited**: `4` (`4` unique actions)
 
-## Shot 01 — Geometry: `PASS` · Acting: `WARN`
+## Shot 01 — Geometry: `WARN` · Acting: `WARN`
 
 | Gate | Status | Detail |
 | --- | :---: | --- |
@@ -18,11 +18,11 @@
 | Rigid Hinge & 12fps Stop-Motion Lock / 刚性铰链与12fps定格节奏锁 | `PASS` | Rigid mechanical hinge physics and stop-motion cadence locked. |
 | Trademark Cleanliness / 官方商标零污染锁 | `PASS` | Zero official trademark wordmarks or embossed stud logos requested. |
 | Brick-Built Pet, FX & C-Claw Clip Lock / 积木宠物特效与C型爪卡扣锁 | `PASS` | Brick-built prop, pet, and C-claw clip topology is clean. |
-| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `PASS` | Engine "sora" verified with clean minimal comic-bubble typography budget. |
+| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `WARN` | OpenAI discontinued Sora in 2026; this profile only recompiles old prompt packs. |
 | Performance & Interaction Completeness / 瞬间表演与C型爪交互完整性 | `WARN` | Missing acting fields (beatIntent, audienceRead, performance.gazeTarget, performance.reactionCause); add gazeTarget, reactionCause, and single audienceRead so the shot reads without dialogue. |
 | Thumbnail & Safe-Zone Readability / 竖屏安全区与缩略图可读性 | `PASS` | 9:16 safe-zone framing and concise bubble budget verified. |
 
-## Shot 02 — Geometry: `PASS` · Acting: `WARN`
+## Shot 02 — Geometry: `WARN` · Acting: `WARN`
 
 | Gate | Status | Detail |
 | --- | :---: | --- |
@@ -33,11 +33,11 @@
 | Rigid Hinge & 12fps Stop-Motion Lock / 刚性铰链与12fps定格节奏锁 | `PASS` | Rigid mechanical hinge physics and stop-motion cadence locked. |
 | Trademark Cleanliness / 官方商标零污染锁 | `PASS` | Zero official trademark wordmarks or embossed stud logos requested. |
 | Brick-Built Pet, FX & C-Claw Clip Lock / 积木宠物特效与C型爪卡扣锁 | `PASS` | Brick-built prop, pet, and C-claw clip topology is clean. |
-| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `PASS` | Engine "sora" verified with clean minimal comic-bubble typography budget. |
+| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `WARN` | OpenAI discontinued Sora in 2026; this profile only recompiles old prompt packs. |
 | Performance & Interaction Completeness / 瞬间表演与C型爪交互完整性 | `WARN` | Missing acting fields (beatIntent, audienceRead, performance.gazeTarget, performance.reactionCause); add gazeTarget, reactionCause, and single audienceRead so the shot reads without dialogue. |
 | Thumbnail & Safe-Zone Readability / 竖屏安全区与缩略图可读性 | `PASS` | 9:16 safe-zone framing and concise bubble budget verified. |
 
-## Shot 03 — Geometry: `PASS` · Acting: `WARN`
+## Shot 03 — Geometry: `WARN` · Acting: `WARN`
 
 | Gate | Status | Detail |
 | --- | :---: | --- |
@@ -48,11 +48,11 @@
 | Rigid Hinge & 12fps Stop-Motion Lock / 刚性铰链与12fps定格节奏锁 | `PASS` | Rigid mechanical hinge physics and stop-motion cadence locked. |
 | Trademark Cleanliness / 官方商标零污染锁 | `PASS` | Zero official trademark wordmarks or embossed stud logos requested. |
 | Brick-Built Pet, FX & C-Claw Clip Lock / 积木宠物特效与C型爪卡扣锁 | `PASS` | Brick-built prop, pet, and C-claw clip topology is clean. |
-| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `PASS` | Engine "sora" verified with clean minimal comic-bubble typography budget. |
+| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `WARN` | OpenAI discontinued Sora in 2026; this profile only recompiles old prompt packs. |
 | Performance & Interaction Completeness / 瞬间表演与C型爪交互完整性 | `WARN` | Missing acting fields (beatIntent, audienceRead, performance.gazeTarget, performance.reactionCause); add gazeTarget, reactionCause, and single audienceRead so the shot reads without dialogue. |
 | Thumbnail & Safe-Zone Readability / 竖屏安全区与缩略图可读性 | `PASS` | 9:16 safe-zone framing and concise bubble budget verified. |
 
-## Shot 04 — Geometry: `PASS` · Acting: `WARN`
+## Shot 04 — Geometry: `WARN` · Acting: `WARN`
 
 | Gate | Status | Detail |
 | --- | :---: | --- |
@@ -63,6 +63,6 @@
 | Rigid Hinge & 12fps Stop-Motion Lock / 刚性铰链与12fps定格节奏锁 | `PASS` | Rigid mechanical hinge physics and stop-motion cadence locked. |
 | Trademark Cleanliness / 官方商标零污染锁 | `PASS` | Zero official trademark wordmarks or embossed stud logos requested. |
 | Brick-Built Pet, FX & C-Claw Clip Lock / 积木宠物特效与C型爪卡扣锁 | `PASS` | Brick-built prop, pet, and C-claw clip topology is clean. |
-| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `PASS` | Engine "sora" verified with clean minimal comic-bubble typography budget. |
+| UI & Engine Compatibility / 界面防乱码与引擎兼容锁 | `WARN` | OpenAI discontinued Sora in 2026; this profile only recompiles old prompt packs. |
 | Performance & Interaction Completeness / 瞬间表演与C型爪交互完整性 | `WARN` | Missing acting fields (beatIntent, audienceRead, performance.gazeTarget, performance.reactionCause); add gazeTarget, reactionCause, and single audienceRead so the shot reads without dialogue. |
 | Thumbnail & Safe-Zone Readability / 竖屏安全区与缩略图可读性 | `PASS` | 9:16 safe-zone framing and concise bubble budget verified. |

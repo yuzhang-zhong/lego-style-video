@@ -1,7 +1,7 @@
 <!-- lang: zh-en -->
 # Rainy Night: Leaving the Brick Umbrella for a Stranger / 雨夜，他把伞留给了陌生人
 
-- **Engine**: `sora` (Sora Stop-Motion Brickfilm I2V (5s native))
+- **Engine**: `sora (legacy)` (Sora Stop-Motion Brickfilm I2V (5s native))
 - **Aspect / Duration**: `9:16` · `15s` (`4` single-action brickfilm beats)
 - **Cadence**: `12 fps stop-motion (animated on twos)`
 

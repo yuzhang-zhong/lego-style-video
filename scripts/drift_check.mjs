@@ -41,7 +41,7 @@ import { SHOT_SIZE_ORDER, isCinematicCamera } from "./cinema_rig.mjs";
 import { readingSeconds, resolveQualityProfile, stripEmphasis } from "./edit_pipeline.mjs";
 import { analyzeStoryArc } from "./story_arc.mjs";
 import { measureOpeningMotion } from "./render_preview.mjs";
-import { COMPILER_ENGINE_IDS, DEFAULT_ENGINE, LEGACY_ENGINES, engineHelpList } from "./engines.mjs";
+import { COMPILER_ENGINE_IDS, DEFAULT_ENGINE, engineHelpList, lookupEngine } from "./engines.mjs";
 
 const VALID_ENGINES = new Set(COMPILER_ENGINE_IDS);
 const VALID_INTERACTION_INTENTS = new Set(["clip", "hold", "present", "tap", "slam", "point", "snap", "drop", "receive"]);
@@ -205,8 +205,8 @@ export function inspectPrompt(rawOpts = {}) {
   const posLower = positiveOnly.toLowerCase();
 
   const mode = rawOpts.mode === "t2v" ? "t2v" : rawOpts.mode === "local3d" ? "local3d" : "i2v";
-  const engine = (rawOpts.engine || "kling").toLowerCase();
-  const isKnownEngine = VALID_ENGINES.has(engine);
+  const { id: engine, engine: engineEntry } = lookupEngine(rawOpts.engine || DEFAULT_ENGINE);
+  const isKnownEngine = Boolean(engineEntry);
   const issue = rawOpts.issue && ISSUE_PATCHES[rawOpts.issue] ? rawOpts.issue : "";
 
   const checks = [];
@@ -429,16 +429,15 @@ export function inspectPrompt(rawOpts = {}) {
   }
 
   // 8. UI & Engine Compatibility Guard
-  const legacyEngine = LEGACY_ENGINES.find((e) => e.id === engine);
-  if (legacyEngine) {
+  // Exactly one result for this gate, so the eight geometry gates stay eight.
+  if (engineEntry && engineEntry.status === "legacy") {
     checks.push({
       gate: "UI & Engine Compatibility / 界面防乱码与引擎兼容锁",
       status: "WARN",
-      reasonEn: legacyEngine.note,
-      reasonZh: `${legacyEngine.nameZh} 已停止服务，该配置只用于重新编译旧提示词包。`
+      reasonEn: engineEntry.note,
+      reasonZh: `${engineEntry.nameZh} 已停止服务，该配置只用于重新编译旧提示词包。`
     });
-  }
-  if (!isKnownEngine) {
+  } else if (!isKnownEngine) {
     checks.push({
       gate: "UI & Engine Compatibility / 界面防乱码与引擎兼容锁",
       status: "FAIL",
@@ -830,7 +829,7 @@ export function inspectPackageFile(packPath, opts = {}) {
   const abs = path.resolve(packPath);
   const data = JSON.parse(fs.readFileSync(abs, "utf8").replace(/^\uFEFF/, ""));
   const shots = Array.isArray(data.shots) ? data.shots : [];
-  const engine = opts.engine || data.engine || "local3d";
+  const engine = lookupEngine(opts.engine || data.engine || "local3d").id;
   const backdrop = data.backdrop || "studio";
 
   const knownTargets = new Map([
@@ -970,7 +969,7 @@ export function formatDriftCheckMarkdown(report, lang = "en") {
 }
 
 function parseArgs(argv) {
-  const opts = { prompt: "", pack: "", assetsDir: "", requireActing: false, engine: DEFAULT_ENGINE, mode: "i2v", issue: "", lang: "en", out: "", json: false, help: false };
+  const opts = { prompt: "", pack: "", assetsDir: "", requireActing: false, engine: "", mode: "i2v", issue: "", lang: "en", out: "", json: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") opts.help = true;
@@ -979,7 +978,7 @@ function parseArgs(argv) {
     else if (arg === "--prompt" && argv[i + 1]) opts.prompt = argv[++i];
     else if ((arg === "--pack" || arg === "--spec") && argv[i + 1]) opts.pack = argv[++i];
     else if (arg === "--assets-dir" && argv[i + 1]) opts.assetsDir = argv[++i];
-    else if (arg === "--engine" && argv[i + 1]) opts.engine = argv[++i].toLowerCase();
+    else if (arg === "--engine" && argv[i + 1]) opts.engine = argv[++i];
     else if (arg === "--mode" && argv[i + 1]) opts.mode = argv[++i].toLowerCase();
     else if (arg === "--issue" && argv[i + 1]) opts.issue = argv[++i].toLowerCase();
     else if (arg === "--lang" && argv[i + 1]) opts.lang = normalizeLang(argv[++i]);

@@ -1,6 +1,6 @@
 ﻿# Rainy Night: Leaving the Brick Umbrella
 
-9:16 LEGO-style cinematic brickfilm example package (`sora` prompt target + offline 3D MP4/GIF animatic).
+9:16 LEGO-style cinematic brickfilm example package (legacy `sora` prompt target + offline 3D MP4/GIF animatic).
 
 <p align="center">
   <a href="assets/rainy_night_umbrella.mp4"><img src="assets/rainy_night_umbrella.gif" width="138" alt="Rainy Night: Leaving the Brick Umbrella animated preview" /></a>
