@@ -12,6 +12,7 @@ import { inspectPrompt, inspectPackageFile, formatDriftCheckMarkdown } from "../
 import { computeEpisodeTimingPlan, buildEpisodeWavBuffer } from "../scripts/render_preview.mjs";
 import { auditLocalDiscovery } from "../scripts/discovery_audit.mjs";
 import { normalizeRelativePath } from "../scripts/sync_skill_bundle.mjs";
+import { ENGINES, engineTag, legacyKeywords, lookupEngine, resolveEngine, unmarkedLegacyMentions } from "../scripts/engines.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -330,4 +331,36 @@ test("blocking: a walk past someone curves downstage of them, and the camera hol
     prev = cam.ro;
   }
   assert.ok(worst < 0.35, `occlusion swing pops ${worst.toFixed(2)}`);
+});
+
+test("engine gate gives one result per engine, names are canonical and a pack keeps its own engine", () => {
+  const guard = "UI & Engine Compatibility / 界面防乱码与引擎兼容锁";
+  for (const engine of ["kling", "SORA", "veo"]) {
+    const report = inspectPrompt({ prompt: "LEGO-style minifigure waves", engine });
+    assert.equal(report.checks.length, 10, `${engine}: ten gates`);
+    assert.equal(report.checks.filter((c) => c.gate === guard).length, 1, `${engine}: one engine result`);
+  }
+  assert.equal(inspectPrompt({ prompt: "LEGO-style minifigure waves", engine: "SORA" }).checks.find((c) => c.gate === guard).status, "WARN");
+  assert.equal(inspectPrompt({ prompt: "LEGO-style minifigure waves", engine: "veo" }).checks.find((c) => c.gate === guard).status, "FAIL");
+  assert.equal(inspectPrompt({ prompt: "LEGO-style minifigure waves", engine: "Jimeng" }).engine, "seedance");
+  // With no --engine, a Sora pack is checked as Sora; an explicit engine still overrides it.
+  const pack = path.join(ROOT, "examples", "rainy-night-umbrella", "prompts.json");
+  assert.equal(inspectPackageFile(pack).engine, "sora");
+  assert.equal(inspectPackageFile(pack).geometryStatus, "WARN");
+  assert.equal(inspectPackageFile(pack, { engine: "Kling" }).engine, "kling");
+  assert.equal(resolveEngine("LOCAL3D").id, "local3d");
+  assert.equal(lookupEngine("veo").engine, null);
+  assert.equal(engineTag("sora"), "sora (legacy)");
+  assert.match(formatStoryboardMarkdown(compileStoryboard({ engine: "sora" }), "en"), /\*\*Engine\*\*: `sora \(legacy\)`/);
+});
+
+test("model list check reads every name and ties each legacy marker to one mention", () => {
+  assert.deepEqual(unmarkedLegacyMentions("Try Sora today for crisp physics."), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("plus a legacy `sora` profile for old packs"), []);
+  assert.deepEqual(unmarkedLegacyMentions("Kling 很稳。Sora 已在 2026 年停止服务。"), []);
+  assert.deepEqual(unmarkedLegacyMentions("Use Sora for physics. Runway is legacy-free."), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("| Sora | best |"), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("Sorano café vlog"), []);
+  assert.deepEqual(legacyKeywords(["kling", "Sora", "lego"]), ["Sora"]);
+  assert.ok(ENGINES.some((e) => e.status === "legacy"));
 });

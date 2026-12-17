@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildMinifigSpec, NEGATIVE_PROMPT_EN, NEGATIVE_PROMPT_ZH } from "./minifig_spec.mjs";
-import { DEFAULT_ENGINE, engineHelpList, resolveEngine } from "./engines.mjs";
+import { DEFAULT_ENGINE, engineHelpList, engineTag, resolveEngine } from "./engines.mjs";
 
 export const ACTING_ANCHORS = {
   "punchy-celebration": {
@@ -700,7 +700,7 @@ export function compileStoryboard(rawOpts = {}) {
         : engine === "wan"
         ? "【通义万相2.6 I2V·12fps定格】"
         : engine === "sora"
-        ? "【Sora定格积木物理I2V】"
+        ? "【Sora (legacy) 定格积木物理I2V】"
         : engine === "runway"
         ? "【Runway Gen-4 I2V】"
         : "【本地3D乐高定格渲染 render_preview.mjs】";
@@ -745,7 +745,7 @@ export function formatStoryboardMarkdown(plan, lang = "en") {
     `<!-- lang: ${code} -->`,
     `# ${isBi ? `${plan.titleEn} / ${plan.titleZh}` : isZh ? plan.titleZh : plan.titleEn}`,
     "",
-    `- **Engine**: \`${plan.engine}\` (${plan.engineLabel})`,
+    `- **Engine**: \`${engineTag(plan.engine)}\` (${plan.engineLabel})`,
     `- **Aspect / Duration**: \`${plan.aspect}\` · \`${plan.durationSeconds}s\` (\`${plan.shotCount}\` single-action brickfilm beats)`,
     `- **Cadence**: \`12 fps stop-motion (animated on twos)\``,
     ""
@@ -778,7 +778,7 @@ function parseArgs(argv) {
     else if (arg === "--template" && argv[i + 1]) opts.template = argv[++i];
     else if (arg === "--spec" && argv[i + 1]) opts.spec = argv[++i];
     else if (arg === "--duration" && argv[i + 1]) opts.duration = Number(argv[++i]) || 15;
-    else if (arg === "--engine" && argv[i + 1]) opts.engine = argv[++i].toLowerCase();
+    else if (arg === "--engine" && argv[i + 1]) opts.engine = argv[++i];
     else if (arg === "--rig" && argv[i + 1]) opts.rig = argv[++i].toLowerCase();
     else if (arg === "--lang" && argv[i + 1]) opts.lang = argv[++i].toLowerCase();
     else if (arg === "--out" && argv[i + 1]) opts.out = argv[++i];
