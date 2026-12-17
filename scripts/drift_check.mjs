@@ -41,8 +41,9 @@ import { SHOT_SIZE_ORDER, isCinematicCamera } from "./cinema_rig.mjs";
 import { readingSeconds, resolveQualityProfile, stripEmphasis } from "./edit_pipeline.mjs";
 import { analyzeStoryArc } from "./story_arc.mjs";
 import { measureOpeningMotion } from "./render_preview.mjs";
+import { COMPILER_ENGINE_IDS, DEFAULT_ENGINE, LEGACY_ENGINES, engineHelpList } from "./engines.mjs";
 
-const VALID_ENGINES = new Set(["local3d", "kling", "seedance", "hailuo", "wan", "sora", "runway"]);
+const VALID_ENGINES = new Set(COMPILER_ENGINE_IDS);
 const VALID_INTERACTION_INTENTS = new Set(["clip", "hold", "present", "tap", "slam", "point", "snap", "drop", "receive"]);
 const BUILTIN_STAGE_TARGETS = {
   build_table: {
@@ -428,6 +429,15 @@ export function inspectPrompt(rawOpts = {}) {
   }
 
   // 8. UI & Engine Compatibility Guard
+  const legacyEngine = LEGACY_ENGINES.find((e) => e.id === engine);
+  if (legacyEngine) {
+    checks.push({
+      gate: "UI & Engine Compatibility / 界面防乱码与引擎兼容锁",
+      status: "WARN",
+      reasonEn: legacyEngine.note,
+      reasonZh: `${legacyEngine.nameZh} 已停止服务，该配置只用于重新编译旧提示词包。`
+    });
+  }
   if (!isKnownEngine) {
     checks.push({
       gate: "UI & Engine Compatibility / 界面防乱码与引擎兼容锁",
@@ -960,7 +970,7 @@ export function formatDriftCheckMarkdown(report, lang = "en") {
 }
 
 function parseArgs(argv) {
-  const opts = { prompt: "", pack: "", assetsDir: "", requireActing: false, engine: "local3d", mode: "i2v", issue: "", lang: "en", out: "", json: false, help: false };
+  const opts = { prompt: "", pack: "", assetsDir: "", requireActing: false, engine: DEFAULT_ENGINE, mode: "i2v", issue: "", lang: "en", out: "", json: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") opts.help = true;
@@ -982,7 +992,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help || (!opts.prompt && !opts.pack)) {
-    console.log(`Usage: node scripts/drift_check.mjs [--prompt "<text>" | --pack <spec.json>] [--assets-dir <dir>] [--engine local3d|kling|...] [--lang en|zh] [--json] [--out <file>]`);
+    console.log(`Usage: node scripts/drift_check.mjs [--prompt "<text>" | --pack <spec.json>] [--assets-dir <dir>] [--engine ${engineHelpList()} (default: ${DEFAULT_ENGINE})] [--lang en|zh] [--json] [--out <file>]`);
     process.exit(opts.help ? 0 : 1);
   }
   const report = opts.pack ? inspectPackageFile(opts.pack, opts) : inspectPrompt(opts);

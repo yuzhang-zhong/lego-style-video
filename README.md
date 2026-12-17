@@ -2,7 +2,7 @@
 
 # LEGO Style Video Skill
 
-Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Copilot or Codex. The skill designs consistent minifigures, plans four shots and renders a 9:16 animatic. **Local rendering is free.** Optional prompts work with Kling, Seedance, Hailuo, Wan, Sora and Runway. External services may charge separately.
+Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Copilot or Codex. The skill designs consistent minifigures, plans four shots and renders a 9:16 animatic. **Local rendering is free.** Optional prompts work with Kling, Seedance, Hailuo, Wan, Runway and PixVerse V7 (old Sora packs still recompile as a legacy profile). External services may charge separately.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-18181b?style=flat-square)](skills/lego-style-video/SKILL.md)
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
@@ -71,7 +71,7 @@ Once installed, try prompting your agent:
 ```text
 Use $lego-style-video to generate a 15-second 9:16 brickfilm on a green studded baseplate:
 two stuck 2x4 plates refuse to separate until a Bright Orange Brick Separator descends and snaps them apart.
-Produce the local MP4/GIF animatic, minifigure sheet, 4-shot storyboard, and optional Kling / Sora I2V prompts.
+Produce the local MP4/GIF animatic, minifigure sheet, 4-shot storyboard, and optional Kling I2V prompts.
 ```
 
 ### Every minifig, their own look
@@ -91,7 +91,7 @@ Chaining several movements inside a 4-5 second clip causes video models to softe
 <details>
 <summary>Browse 4-shot contact sheets for all 6 brickfilm stories</summary>
 
-| 01 · Don't Push the Cat (`Kling` · Desk Comedy) | 02 · Rainy Night Umbrella (`Sora` · City Bokeh) |
+| 01 · Don't Push the Cat (`Kling` · Desk Comedy) | 02 · Rainy Night Umbrella (`Sora` legacy profile · City Bokeh) |
 | :---: | :---: |
 | <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.en.png" width="188" alt="Don't Push the Cat 6-shot storyboard" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.en.png" width="410" alt="Rainy Night Shared Umbrella 4-shot storyboard" /></a> |
 | **03 · Moon Flower Astronaut (`Hailuo` · Earth-Rise)** | **04 · Stepping on a 2×4 Brick (`Kling` · Midnight Meme)** |
@@ -130,7 +130,7 @@ Before you run prompts in an external video generator, the skill checks that eve
 
 The local scripts run on Node.js 18+ with zero npm dependencies and no video-model API keys. On Linux, macOS, and Windows, `render_preview.mjs` renders PNG keyframes directly; full storyboard sheet composition and MP4/GIF packaging with synthesized brick-click audio currently use Windows PowerShell and `ffmpeg`.
 
-Local previews are stop-motion animatics meant for checking framing, camera blocking, and timing before paying for external video generation. For final studio CGI, tools like Blender or Mecabricks remain the right choice; for finished AI video clips, paste the compiled prompts into Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway, or Veo.
+Local previews are stop-motion animatics meant for checking framing, camera blocking, and timing before paying for external video generation. For final studio CGI, tools like Blender or Mecabricks remain the right choice; for finished AI video clips, paste the compiled prompts into Kling, Seedance/Jimeng, Hailuo, Wan, Runway, or PixVerse V7.
 
 <a name="skill-workflow-and-quick-start"></a>
 <a name="under-the-hood"></a>
@@ -152,7 +152,7 @@ node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-di
 | [`skills/lego-style-video/SKILL.md`](skills/lego-style-video/SKILL.md) | Skill instructions, 6 production modes, and minifigure geometry rules. |
 | [`scripts/minifig_spec.mjs`](scripts/minifig_spec.mjs) | Generates character specs, 10 unbranded archetypes, multi-minifigure casts, brick companions, and turnaround/acting sheet prompts. |
 | [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | Local 3D stop-motion previewer outputting keyframes, avatar crops, Cast Acting Sheets, and 9:16 GIF/MP4 animatics. |
-| [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | Compiles custom JSON specs or 6 built-in templates into acting-first shot prompts across `local3d`, Kling, Seedance, Hailuo, Wan, Sora, and Runway. |
+| [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | Compiles custom JSON specs or 6 built-in templates into acting-first shot prompts across `local3d`, Kling, Seedance, Hailuo, Wan, and Runway, plus a legacy `sora` profile for old packs. |
 | [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 10-gate prompt and asset checker covering geometry/brand leaks, gaze and C-claw readability, 9:16 safe-zone checks, and `64×64` thumbnail contrast. |
 
 Reference guides: [Cinematic shot-reverse-shot & lighting craft](references/cinematic-brickfilm-craft.md) · [Minifigure geometry & materials](references/minifigure-geometry-and-materials.md) · [Classic brick cast & gear](references/classic-brick-catalog.md) · [Model prompt playbook](references/model-prompt-playbook.md) · [Anti-drift rescue matrix](references/rescue-and-anti-drift.md) · [Pacing & brick-click audio](references/short-video-beats-and-audio.md) · [6 brickfilm templates](references/brickfilm-archetypes-catalog.md)
@@ -174,7 +174,7 @@ See [the discovery evaluation protocol](docs/discovery-evaluation.md) and [32 fi
 
 面向乐高定格动画人仔分镜与 `9:16` 竖屏积木视频的开源 Agent Skill，适配 Claude Code、Codex、GitHub Copilot 与 Cursor（可作 Claude Code 定格动画分镜技能，或从乐高搭建步骤生成逐帧姿势参考）。作为轻量的 Mecabricks 替代动态预演技能，积木短片不装 Blender 本地预览、没装 `Stud.io` 积木本地渲染都能跑通，没装建模软件也能离线做动态预览不用 Blender 和 Mecabricks（`render_preview.mjs` 在三端离线渲染 PNG 预览帧；完整分镜板及 MP4 / GIF 循环使用 Windows PowerShell 与 `ffmpeg`）。
 
-- **手爪纠偏、ABS 高光反射修正与头顶空心凸粒：** 固定人仔 C形手（`3.18mm` 卡扣，人仔手爪变成手指纠偏，生成动画时 C形手握杯避免变成人手）、无商标头顶空心凸粒（可灵乐高空心凸粒特写提示词、人仔脱帽以后露出头顶空心凸粒动作）、积木底板凸点与 Sora 脸部印花固定（保留脸部印花）。专门做塑料积木像橡皮泥修正（可灵侧光高光反射像 ABS 而不是橡皮泥修正）、远景积木底板凸点看不见布光、白色底板远景过曝怎样打光才看得清凸点、Runway 提示词避免砖片拼缝自动消失，以及即梦定格逐帧不要平滑补帧（做十二帧短片避免自动补成流畅视频，不用 `Stud.io` 看人仔两步一停走路姿势参考与 `12fps` 走路动作）。
+- **手爪纠偏、ABS 高光反射修正与头顶空心凸粒：** 固定人仔 C形手（`3.18mm` 卡扣，人仔手爪变成手指纠偏，生成动画时 C形手握杯避免变成人手）、无商标头顶空心凸粒（可灵乐高空心凸粒特写提示词、人仔脱帽以后露出头顶空心凸粒动作）、积木底板凸点与脸部印花固定（保留脸部印花）。专门做塑料积木像橡皮泥修正（可灵侧光高光反射像 ABS 而不是橡皮泥修正）、远景积木底板凸点看不见布光、白色底板远景过曝怎样打光才看得清凸点、Runway 提示词避免砖片拼缝自动消失，以及即梦定格逐帧不要平滑补帧（做十二帧短片避免自动补成流畅视频，不用 `Stud.io` 看人仔两步一停走路姿势参考与 `12fps` 走路动作）。
 - **竖屏构图取景、起砖器拆板笑点及砖片拼合循环：** 覆盖高频取景与构图：起砖器拆板笑点分镜（起砖器撬开两块薄板以后停半拍笑点）、踩积木段子（光脚踩到 `2x4` 积木摔倒动作预演、人仔光脚踩到两块或单块 `2x4` 积木怎样在竖屏表现疼）、砖片拼装与抖音砖片拼合循环短片（每块砖片卡入拼合时间）、小红书乐高搭建竖屏取景与桌面拣砖视频怎样保留底板细节、本地试拍门口人仔低机位穿过矮门，以及抖音人仔追公交竖屏同时拍到车和人。
 - **常见创作问答（离线渲染预览、定格节奏与布光）：**
   - **离线试拍推门、钩爪纠偏与起砖器停帧：** 能在没网没装软件的电脑上先试拍一下人仔推门穿过门口吗，我想确认手爪够得到把手再开始搭布景？运行 `render_preview.mjs` 即可本地渲染 PNG 预览（Windows + `ffmpeg` 下可先导个小动图让我看看接起来卡不卡，测试红砖一块块扣到底板上做成循环）；写个提示词让人仔用钩爪握杯子，生成以后那个爪子总是变成真人的手时，`shot_compiler.mjs` 锁定 C形手纠偏；起砖器撬开薄板之后我想让人仔愣一下再摔倒，按十二帧来拍中间应该停多少帧，分镜给出 `4` 到 `6` 帧停顿。
@@ -188,7 +188,7 @@ See [the discovery evaluation protocol](docs/discovery-evaluation.md) and [32 fi
 ### LEGO brickfilm minifigure stop-motion & LEGO animatic without Blender installed
 
 - **Glossy ABS plastic lighting, head hollow studs, and C-claw hands:** In **LEGO brickfilm minifigure stop-motion**, if glossy ABS looks like clay or painted wood instead of hard plastic even though you asked for ABS, `minifig_spec.mjs` and `shot_compiler.mjs` describe studio lighting, specular highlights, crisp brick seams, clutch connections, and glossy colored ABS instead of soft clay while keeping white brick studs visible and readable in closeups without overexposure. Pick a high three-quarter angle in closeups to keep the hole in the unbranded head hollow stud closeup on top of the head visible without hiding the face, prevent baseplate studs from disappearing in closeups, and make minifigure hands hold a mug with C-claw hands instead of inventing human fingers.
-- **12fps stop-motion walk cycle poses and comedic skits:** Plan **LEGO brickfilm minifigure stop-motion** in Claude Code, Cursor, or this Codex skill to turn a rough idea or build sequence into rigid poses and a shot list that shows which bricks snap in. Lock `12fps` exposure timing at twelve frames per second so Seedance or Sora moves in little increments without motion blur or smearing on a rigid-knees walk cycle or run cycle. Presets cover a brick separator tutorial or delayed reaction gag, a stepping on `2x4` brick skit and pratfall gag where the punchline reads without dialogue, a sidewalk gag, an AFOL desk short sorting spare tiles, and a `9:16` TikTok assembly shot.
+- **12fps stop-motion walk cycle poses and comedic skits:** Plan **LEGO brickfilm minifigure stop-motion** in Claude Code, Cursor, or this Codex skill to turn a rough idea or build sequence into rigid poses and a shot list that shows which bricks snap in. Lock `12fps` exposure timing at twelve frames per second so Seedance or Kling moves in little increments without motion blur or smearing on a rigid-knees walk cycle or run cycle. Presets cover a brick separator tutorial or delayed reaction gag, a stepping on `2x4` brick skit and pratfall gag where the punchline reads without dialogue, a sidewalk gag, an AFOL desk short sorting spare tiles, and a `9:16` TikTok assembly shot.
 
 ### LEGO animatic without Blender installed: Mecabricks & Stud.io Q&A
 

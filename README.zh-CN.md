@@ -2,7 +2,7 @@
 
 # LEGO Style Video Skill（乐高定格短视频 Skill）
 
-面向 Claude Code、Cursor、GitHub Copilot 与 Codex 的 Agent Skill，把一句剧情想法变成 `9:16` 竖屏乐高风格定格短片。它会固定积木人仔造型、拆出四镜定格分镜、在本地直接渲染可播放的 3D 预演，也能按需生成可灵、即梦、海螺、通义万相、Sora 或 Runway 提示词。
+面向 Claude Code、Cursor、GitHub Copilot 与 Codex 的 Agent Skill，把一句剧情想法变成 `9:16` 竖屏乐高风格定格短片。它会固定积木人仔造型、拆出四镜定格分镜、在本地直接渲染可播放的 3D 预演，也能按需生成可灵、即梦、海螺、通义万相或 Runway 提示词（旧版 Sora 提示词包仍可重新编译）。
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-18181b?style=flat-square)](skills/lego-style-video/SKILL.md)
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
@@ -71,7 +71,7 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 ```text
 使用 $lego-style-video 制作一条 15 秒 9:16 乐高定格动画短视频：
 在绿色立体凸粒底板上，经典黄人仔拼命掰不开死锁的蓝黄 2x4 薄片，直到亮橙色起件器天降一撬清脆弹开。
-请直接渲染本地 MP4/GIF 预演、输出人仔设定卡、4 镜分镜与可灵/Sora 提示词。
+请直接渲染本地 MP4/GIF 预演、输出人仔设定卡、4 镜分镜与可灵提示词。
 ```
 
 ### 每个人仔都有自己的造型
@@ -91,7 +91,7 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 <details>
 <summary>展开查看全部 6 套乐高圈经典题材的四格分镜联系表</summary>
 
-| 01 · 别推橘猫（可灵 · 办公桌喜剧） | 02 · 雨夜霓虹共享伞（Sora · 城市散景） |
+| 01 · 别推橘猫（可灵 · 办公桌喜剧） | 02 · 雨夜霓虹共享伞（Sora 旧版配置 · 城市散景） |
 | :---: | :---: |
 | <a href="examples/dont-push-cat/"><img src="examples/dont-push-cat/assets/dontpush_storyboard_sheet.zh.png" width="188" alt="别推橘猫 6 镜分镜联系表" /></a> | <a href="examples/rainy-night-umbrella/"><img src="examples/rainy-night-umbrella/assets/rainy_storyboard_sheet.zh.png" width="410" alt="雨夜霓虹共享积木伞四镜分镜" /></a> |
 | **03 · 月球种花宇航员（Hailuo · 地球升起）** | **04 · 深夜踩到 2×4 红砖（可灵 · 经典乐高名梗）** |
@@ -130,7 +130,7 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 所有脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或任何视频模型 API Key。在 Linux、macOS 和 Windows 上都能直接渲染 PNG 关键帧；完整分镜板拼接和带积木咔嗒音效的 MP4/GIF 打包目前依赖 Windows PowerShell 与 `ffmpeg`。
 
-本地输出的片段属于定格动态预演，适合先确认构图、机位走位和节奏。如果你要做电影级 CG 成品，Blender 或 Mecabricks 更合适；如果要用 AI 视频模型出片，把生成的提示词直接贴进可灵、即梦、海螺、通义万相、Sora、Runway 或 Veo 即可。
+本地输出的片段属于定格动态预演，适合先确认构图、机位走位和节奏。如果你要做电影级 CG 成品，Blender 或 Mecabricks 更合适；如果要用 AI 视频模型出片，把生成的提示词直接贴进可灵、即梦、海螺、通义万相、Runway 或 PixVerse V7 即可。
 
 <a name="工作流与命令行快速上手"></a>
 <a name="深入使用与脚本工具"></a>
