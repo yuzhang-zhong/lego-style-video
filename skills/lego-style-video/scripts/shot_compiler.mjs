@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildMinifigSpec, NEGATIVE_PROMPT_EN, NEGATIVE_PROMPT_ZH } from "./minifig_spec.mjs";
+import { DEFAULT_ENGINE, engineHelpList, resolveEngine } from "./engines.mjs";
 
 export const ACTING_ANCHORS = {
   "punchy-celebration": {
@@ -39,16 +40,6 @@ export const ACTING_ANCHORS = {
 };
 
 export const VALID_INTERACTION_INTENTS = new Set(["clip", "hold", "present", "tap", "slam", "point", "snap", "drop", "receive"]);
-
-const ENGINE_PROFILES = {
-  local3d: { nativeClipSeconds: 4.0, label: "Local 3D Brickfilm Engine (render_preview.mjs)" },
-  kling: { nativeClipSeconds: 5.0, label: "Kling I2V (5s native -> trim to beat)" },
-  seedance: { nativeClipSeconds: 5.0, label: "Seedance / Jimeng First+Last Frame I2V" },
-  hailuo: { nativeClipSeconds: 6.0, label: "Hailuo Director I2V (6s native -> trim to beat)" },
-  wan: { nativeClipSeconds: 5.0, label: "Wan 2.6 I2V (5s native -> trim to beat)" },
-  sora: { nativeClipSeconds: 5.0, label: "Sora Stop-Motion Brickfilm I2V (5s native)" },
-  runway: { nativeClipSeconds: 5.0, label: "Runway Gen-4 I2V (5s native -> trim to beat)" }
-};
 
 export const TEMPLATES = {
   "dont-push-cat": {
@@ -644,8 +635,8 @@ function expandShotsForDuration(baseShots, targetDuration) {
 }
 
 export function compileStoryboard(rawOpts = {}) {
-  const engine = ENGINE_PROFILES[rawOpts.engine] ? rawOpts.engine : "local3d";
-  const engineProfile = ENGINE_PROFILES[engine];
+  const { engine: engineProfile } = resolveEngine(rawOpts.engine);
+  const engine = engineProfile.id;
   const specData = rawOpts.specObject
     ? rawOpts.specObject
     : rawOpts.spec
@@ -779,7 +770,7 @@ export function formatStoryboardMarkdown(plan, lang = "en") {
 }
 
 function parseArgs(argv) {
-  const opts = { template: "stepping-on-a-brick", spec: "", duration: 15, engine: "local3d", rig: "", lang: "en", out: "", json: false, help: false };
+  const opts = { template: "stepping-on-a-brick", spec: "", duration: 15, engine: DEFAULT_ENGINE, rig: "", lang: "en", out: "", json: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") opts.help = true;
@@ -799,10 +790,18 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log(`Usage: node scripts/shot_compiler.mjs [--template <id> | --spec <episode.json>] [--engine local3d|kling|seedance|hailuo|wan|sora|runway] [--duration 15|30] [--lang en|zh|zh-en] [--json] [--out <file>]`);
+    console.log(`Usage: node scripts/shot_compiler.mjs [--template <id> | --spec <episode.json>] [--engine ${engineHelpList()} (default: ${DEFAULT_ENGINE})] [--duration 15|30] [--lang en|zh|zh-en] [--json] [--out <file>]`);
     process.exit(0);
   }
-  const plan = compileStoryboard(opts);
+  let plan;
+  try {
+    const { warning } = resolveEngine(opts.engine);
+    if (warning) console.error(warning);
+    plan = compileStoryboard(opts);
+  } catch (err) {
+    console.error(`ERROR: ${err.message}`);
+    process.exit(1);
+  }
   const output = opts.json ? JSON.stringify(plan, null, 2) : formatStoryboardMarkdown(plan, opts.lang);
   if (opts.out) {
     fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true });

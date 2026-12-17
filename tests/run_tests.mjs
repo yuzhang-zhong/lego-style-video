@@ -163,6 +163,18 @@ test("validate_skill CLI verifies repository files, versions, and synced skill b
   assert.match(out, /lego-style-video v1.4.0 package is valid/);
 });
 
+test("the model list comes from engines.mjs: unknown engines fail, aliases resolve, Sora is legacy", async () => {
+  const { DEFAULT_ENGINE, resolveEngine } = await import("../scripts/engines.mjs");
+  const { compileStoryboard } = await import("../scripts/shot_compiler.mjs");
+  assert.equal(DEFAULT_ENGINE, "local3d");
+  assert.throws(() => resolveEngine("veo"), /Unknown --engine "veo"/);
+  assert.throws(() => compileStoryboard({ template: "stepping-on-a-brick", engine: "veo" }), /Unknown --engine/);
+  assert.equal(resolveEngine("jimeng").engine.id, "seedance");
+  assert.equal(resolveEngine().engine.id, "local3d");
+  assert.match(resolveEngine("sora").warning, /discontinued/);
+  assert.equal(resolveEngine("kling").warning, "");
+});
+
 // ---------- 1.3.0 director engine: camera, acting, edit, finish, story arc ----------
 
 const SCRIPT_FIXTURE = [

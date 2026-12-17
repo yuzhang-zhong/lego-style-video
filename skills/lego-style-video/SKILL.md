@@ -2,7 +2,7 @@
 name: lego-style-video
 description: |
   LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.
-  Use when the user wants a LEGO brickfilm minifigure 12fps stop-motion animatic without Blender or Mecabricks, glossy ABS C-claw hands & studded baseplates, brick separator & stepping on a 2x4 brick skits, Master Builder or Classic Space/Castle shorts, Douyin/Xiaohongshu/TikTok or YouTube Shorts, minifigure turnaround sheets, or prompts for Kling (可灵), Seedance/Jimeng (即梦), Hailuo MiniMax (海螺), Wan (通义万相), Sora, or Runway, or when fixing human fingers, Roblox R6 flat box bodies or studless floors, Minecraft voxels, soft clay plastic, 3D realistic faces, or embossed brand wordmarks.
+  Use when the user wants a LEGO brickfilm minifigure 12fps stop-motion animatic without Blender or Mecabricks, glossy ABS C-claw hands & studded baseplates, brick separator & stepping on a 2x4 brick skits, Master Builder or Classic Space/Castle shorts, Douyin/Xiaohongshu/TikTok or YouTube Shorts, minifigure turnaround sheets, or prompts for Kling (可灵), Seedance/Jimeng (即梦), Hailuo MiniMax (海螺), Wan (通义万相), or Runway, or when fixing human fingers, Roblox R6 flat box bodies or studless floors, Minecraft voxels, soft clay plastic, 3D realistic faces, or embossed brand wordmarks.
   中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、不装 Blender 和 Mecabricks 本地定格预演、C型夹爪手、凸粒底板、起砖器拆板与踩 2x4 积木段子、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
 license: MIT
 metadata:
@@ -13,7 +13,7 @@ metadata:
 
 ## Core Objective / 核心目标
 
-An Agent Skill (`SKILL.md` + references + zero-dependency Node.js 3D brickfilm engine & CLI scripts) that **directly generates complete 9:16 LEGO-style stop-motion minifigure short videos (`.mp4` + `.gif` + 3-view turnaround `.png` + Cast Acting Sheet `.png` + multi-shot storyboard `.png`) offline on the local machine**—with zero external platforms, no Blender/Mecabricks setup, and no API keys required—while also compiling optional I2V/T2V prompt packs for Kling, Seedance/Jimeng, Hailuo, Wan, Sora, or Runway.
+An Agent Skill (`SKILL.md` + references + zero-dependency Node.js 3D brickfilm engine & CLI scripts) that **directly generates complete 9:16 LEGO-style stop-motion minifigure short videos (`.mp4` + `.gif` + 3-view turnaround `.png` + Cast Acting Sheet `.png` + multi-shot storyboard `.png`) offline on the local machine**—with zero external platforms, no Blender/Mecabricks setup, and no API keys required—while also compiling optional I2V/T2V prompt packs for Kling, Seedance/Jimeng, Hailuo, Wan, or Runway.
 
 Respond in the user's language (`en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`). When the user writes in Chinese or targets domestic video models (Kling 可灵, Seedance/Jimeng 即梦, Hailuo 海螺, Wan 通义万相), pair localized explanations with English and Chinese generation prompts.
 
@@ -40,7 +40,7 @@ Generic "LEGO video" prompts drift easily into **Roblox R6 rectangular box bodie
 
 1. **Minifig · 捏人仔设定**: lock two-layer Character DNA (`Visual DNA` + `Performance DNA`), `--cast` multi-minifigure Cast Lock sheets, brick-built companions, and 3-view turnaround prompts (`scripts/minifig_spec.mjs`).
 2. **Storyboard · 黄金分镜**: turn a 15s (4-shot) or 30s (8-shot) 9:16 story into a 0–3.5s hook, escalation beats, concise comic bubbles (`<= 4` words), and a payoff or seamless loop (`references/short-video-beats-and-audio.md`).
-3. **Prompt-Compile · 提示词编译**: compile acting-first positive/negative prompts (`Beat Intent -> Gaze -> C-Claw Clip -> Minifig DNA -> Single Action -> Brickfilm Guard`) for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, or Runway (`scripts/shot_compiler.mjs`).
+3. **Prompt-Compile · 提示词编译**: compile acting-first positive/negative prompts (`Beat Intent -> Gaze -> C-Claw Clip -> Minifig DNA -> Single Action -> Brickfilm Guard`) for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, or Runway, plus a legacy `sora` profile for old packs (`scripts/shot_compiler.mjs`).
 4. **Rescue · 翻车救场**: audit prompts, episode specs, and rendered avatar crops with the **10-gate linter** (`scripts/drift_check.mjs`) to catch human fingers, Roblox box-body fusion, Minecraft voxel drift, rubbery limbs, embossed brand leaks, and lifeless stares.
 5. **Remix · 爆款积木模板二创**: adapt one of six cinematic & AFOL brickfilm templates (`dont-push-cat` 6-shot shot-reverse-shot, `rainy-night-umbrella` rainy bokeh vignette, `moon-flower-astronaut` Earth-rise lunar fable, `stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`).
 6. **Render & Package · 本地3D定格直出**: render 3D turnaround sheets, Cast Acting Sheets, `256×256` avatar crops, 9:16 storyboards, and playable `.gif` / `.mp4` brickfilm animatics with synthesized ABS brick-click audio (`scripts/render_preview.mjs`).
@@ -119,7 +119,7 @@ Apply these five filmmaking patterns (detailed in [`references/cinematic-brickfi
 
 - [`references/minifigure-geometry-and-materials.md`](references/minifigure-geometry-and-materials.md): canonical trapezoid torso, hollow head stud, C-claws, T-hip legs, ABS shaders, and studded baseplate rules.
 - [`references/classic-brick-catalog.md`](references/classic-brick-catalog.md): 10 minifigure archetypes, 8 pad-printed expressions, 3.18mm C-claw gear, and brick-built companions.
-- [`references/model-prompt-playbook.md`](references/model-prompt-playbook.md): Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway stop-motion brickfilm settings.
+- [`references/model-prompt-playbook.md`](references/model-prompt-playbook.md): Kling, Seedance/Jimeng, Hailuo, Wan, Runway, and legacy Sora stop-motion brickfilm settings.
 - [`references/rescue-and-anti-drift.md`](references/rescue-and-anti-drift.md): diagnostic matrix for Roblox fusion, human fingers, Minecraft voxels, rubbery limbs, and brand leaks.
 - [`references/short-video-beats-and-audio.md`](references/short-video-beats-and-audio.md): 9:16 brickfilm pacing, 12fps stop-motion holds, comic bubbles, and tactile ABS sound cues.
 - [`references/brickfilm-archetypes-catalog.md`](references/brickfilm-archetypes-catalog.md): 6 reusable 4-shot brickfilm story formats.

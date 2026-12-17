@@ -1,7 +1,7 @@
 # LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.4.0)
 
 ## 1. Problem Statement & Differentiation
-General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runway, Veo) frequently drift when given vague "LEGO animation" prompts:
+General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Runway, Veo, and the discontinued Sora) frequently drift when given vague "LEGO animation" prompts:
 - Sprouting **five human fingers and 3D noses**
 - Blending into **Roblox R6 `2×2×1` flat box torsos, fingerless block hands, and smooth studless floors**
 - Collapsing into **Minecraft sharp voxel cubes**
@@ -16,7 +16,7 @@ General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Runwa
    - Exact minifigure geometry: trapezoidal torso (`sdTrapezoidTorso`), cylindrical glossy ABS head + recessed unbranded hollow top stud, curved arms + cylindrical wrist pegs + 3D C-shaped claw hands (`sdMinifigCClaw`), T-hip pelvis divider + dual hinged legs with front toe steps (`y = -0.860` sole contact with oriented foot-zone stud occlusion), pitch-compensated `3.18mm` C-claw props (`mug`, `wrench`, `separator`, `cleaver`, `sword`, `shield`, `brick_2x2`, `brick_1x2_cyan`, `brick_duck`, `crystal`, `flag`, `flashlight`, `megaphone`, `croissant`).
    - Studio rendering pipeline: analytical overhead/side studio softbox reflection IBL, dual-lobe ABS clearcoat specular, colored baseplate bounce GI, 2-tap crease AO, soft shadows, exposure-calibrated ACES filmic tone mapping, edge-aware adaptive SSAA, smooth anti-aliased 2D pad-printed decals with `gazeTarget` pupil tracking and asymmetrical eyebrows, and 50mm f/2.8 macro depth-of-field bokeh.
    - Synthesized PCM WAV brick-click audio (`snap`, `click`, `clatter`, `boing`, `chime`, `drop`, `win`).
-3. **`scripts/shot_compiler.mjs`**: Acting-first prompt compiler ordering `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifig DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` across `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, Sora, and Runway.
+3. **`scripts/shot_compiler.mjs`**: Acting-first prompt compiler ordering `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifig DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` across `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, and Runway, plus a legacy `sora` profile for old prompt packs.
 4. **`scripts/drift_check.mjs`**: 10-gate Unicode-safe linter reporting separate **Geometry & Brand Gates (1–8)** and **Acting & Readability Gates (9–10)**, including `64×64` PNG avatar crop contrast checks via `--assets-dir`.
 5. **`scripts/director.mjs` & `scripts/look_kit.mjs` (v1.4.0)**: Plain-text screenplay director (`director.mjs`) and bilingual outfit/skin generator (`look_kit.mjs` supporting `"look"` descriptions in English or Chinese plus `"theme3d": "auto"` and `LOOKSEED:` per-episode cast outfits).
 

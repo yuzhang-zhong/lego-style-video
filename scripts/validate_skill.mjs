@@ -60,6 +60,7 @@ const requiredFiles = [
   "templates/shot_prompt_template.md",
   "templates/custom_story_spec.json",
   "scripts/minifig_spec.mjs",
+  "scripts/engines.mjs",
   "scripts/shot_compiler.mjs",
   "scripts/drift_check.mjs",
   "scripts/render_preview.mjs",
@@ -213,6 +214,52 @@ for (const rel of bundleFiles) {
   if (!fs.existsSync(dst)) fail(`Missing bundled file: skills/lego-style-video/${rel}`);
   if (rel !== "SKILL.md" && !fs.readFileSync(src).equals(fs.readFileSync(dst))) {
     fail(`Installable Skill bundle is stale: run npm run sync:skill (${rel})`);
+  }
+}
+
+
+// Model list drift: every model the docs name has to match scripts/engines.mjs.
+// A doc line that names a retired model must also say it is legacy, and package
+// keywords must not advertise a retired model.
+{
+  const { LEGACY_ENGINES, LEGACY_MARKERS } = await import("./engines.mjs");
+  const tracked = (dir) =>
+    fs.existsSync(path.join(ROOT, dir))
+      ? fs.readdirSync(path.join(ROOT, dir), { recursive: true }).map((p) => path.join(dir, String(p)))
+      : [];
+  const engineDocs = [
+    ...fs.readdirSync(ROOT).filter((f) => /\.(md|txt)$/i.test(f) && f !== "CHANGELOG.md"),
+    ...tracked("docs"),
+    ...tracked("references"),
+    ...tracked("templates"),
+    "skills/lego-style-video/SKILL.md"
+  ].filter((rel) => /\.(md|txt)$/i.test(rel) && fs.statSync(path.join(ROOT, rel)).isFile());
+  const problems = [];
+  for (const rel of engineDocs) {
+    readUtf8(rel)
+      .split(/\r?\n/)
+      .forEach((line, i) => {
+        for (const e of LEGACY_ENGINES) {
+          if (new RegExp(`\\b${e.id}\\b`, "i").test(line) && !LEGACY_MARKERS.test(line)) {
+            problems.push(`${rel}:${i + 1} names ${e.name} without marking it legacy`);
+          }
+        }
+      });
+  }
+  for (const [rel, json] of [
+    ["package.json", pkg],
+    [".claude-plugin/plugin.json", claudePlugin],
+    [".cursor-plugin/plugin.json", cursorPlugin],
+    ["plugin.json", rootPlugin]
+  ]) {
+    for (const e of LEGACY_ENGINES) {
+      if ((json.keywords || []).some((k) => String(k).toLowerCase() === e.id)) {
+        problems.push(`${rel} keywords still advertise ${e.name}`);
+      }
+    }
+  }
+  if (problems.length) {
+    fail(`Model list is out of date with scripts/engines.mjs:\n  ${problems.join("\n  ")}`);
   }
 }
 

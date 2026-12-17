@@ -29,8 +29,8 @@
     {
       "id": "q05-m2_en_symptom",
       "method": "M2_en_symptom",
-      "query": "Sora or Kling gave my LEGO minifigure five human fingers",
-      "requiredTerms": ["five human fingers", "minifigure", "Kling", "Sora"]
+      "query": "Kling gave my LEGO minifigure five human fingers",
+      "requiredTerms": ["five human fingers", "minifigure", "Kling"]
     },
     {
       "id": "q06-m2_en_symptom",
@@ -137,8 +137,8 @@
     {
       "id": "q23-m6_agent_workflow",
       "method": "M6_agent_workflow",
-      "query": "Kling Seedance Jimeng Hailuo Wan Sora Runway Veo LEGO brickfilm prompt pack",
-      "requiredTerms": ["Kling", "Seedance", "Jimeng", "Hailuo", "Wan", "Sora", "Runway", "Veo"]
+      "query": "Kling Seedance Jimeng Hailuo Wan Runway Veo LEGO brickfilm prompt pack",
+      "requiredTerms": ["Kling", "Seedance", "Jimeng", "Hailuo", "Wan", "Runway", "Veo"]
     },
     {
       "id": "q24-m6_agent_workflow",
