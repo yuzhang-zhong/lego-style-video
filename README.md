@@ -64,6 +64,13 @@ Or install from the default branch with the cross-agent Skills CLI (Claude Code,
 npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
 ```
 
+In Claude Code you can also add this repository as a plugin marketplace and install the plugin, which tracks the default branch:
+
+```text
+/plugin marketplace add yuzhang-zhong/lego-style-video
+/plugin install lego-style-video@lego-style-video
+```
+
 If your agent host does not have a CLI installer, copy [`skills/lego-style-video`](skills/lego-style-video/) into its Skills folder, keeping `SKILL.md`, `scripts/`, `references/`, `templates/`, and `assets/` together.
 
 Once installed, try prompting your agent:
@@ -167,19 +174,22 @@ See [the discovery evaluation protocol](docs/discovery-evaluation.md) and [32 fi
 
 </details>
 
-<details>
-<summary>LEGO brickfilm minifigure stop-motion and local animatic</summary>
+## FAQ
 
-### LEGO brickfilm minifigure stop-motion & LEGO animatic without Blender installed
+**Can I preview a brickfilm without Blender, Mecabricks or Stud.io?**
+Yes. `render_preview.mjs` renders PNG keyframes offline on Windows, macOS and Linux. With `ffmpeg` it also exports MP4 and looping GIF animatics, so you can check the motion before building a set.
 
-- **Glossy ABS plastic lighting, head hollow studs, and C-claw hands:** In **LEGO brickfilm minifigure stop-motion**, if glossy ABS looks like clay or painted wood instead of hard plastic even though you asked for ABS, `minifig_spec.mjs` and `shot_compiler.mjs` describe studio lighting, specular highlights, crisp brick seams, clutch connections, and glossy colored ABS instead of soft clay while keeping white brick studs visible and readable in closeups without overexposure. Pick a high three-quarter angle in closeups to keep the hole in the unbranded head hollow stud closeup on top of the head visible without hiding the face, prevent baseplate studs from disappearing in closeups, and make minifigure hands hold a mug with C-claw hands instead of inventing human fingers.
-- **12fps stop-motion walk cycle poses and comedic skits:** Plan **LEGO brickfilm minifigure stop-motion** in Claude Code, Cursor, or this Codex skill to turn a rough idea or build sequence into rigid poses and a shot list that shows which bricks snap in. Lock `12fps` exposure timing at twelve frames per second so Seedance or Kling moves in little increments without motion blur or smearing on a rigid-knees walk cycle or run cycle. Presets cover a brick separator tutorial or delayed reaction gag, a stepping on `2x4` brick skit and pratfall gag where the punchline reads without dialogue, a sidewalk gag, an AFOL desk short sorting spare tiles, and a `9:16` TikTok assembly shot.
+**Why do minifig hands turn into human fingers in generated video?**
+`shot_compiler.mjs` locks the C-claw hands and grip in every shot and adds negative prompts against drift. Run `drift_check.mjs` on the prompts before you generate.
 
-### LEGO animatic without Blender installed: Mecabricks & Stud.io Q&A
+**The bricks look like clay, or the baseplate studs vanish in wide shots. What helps?**
+The compiler writes side lighting, specular highlights and hard ABS materials into each prompt. When a white baseplate blows out in a wide shot, a low side light and lower exposure keep the studs readable.
 
-- **How do I preview a brickfilm offline without Blender or Mecabricks?** Don't have Blender on your machine, want a **LEGO animatic without Blender installed**, need a preview without `Stud.io`, or prefer planning a brickfilm without a Mecabricks account before setting up a camera? `render_preview.mjs` renders a **LEGO animatic without Blender installed** as offline PNG keyframes on Linux, macOS, and Windows so baseplate studs still read and stay visible on mobile portrait framing without leaving much empty headroom, whether testing a minifigure walking in a walk cycle or checking height for crawling under a plate; MP4 and looping GIF previews (bricks snapping onto a baseplate) package on Windows PowerShell with `ffmpeg`.
+**How do I get a 12fps stop-motion feel from Kling or Seedance?**
+Plan the storyboard at `12fps` on twos, and keep prompts from asking the model to smooth in-between frames or hide brick seams. Gags like a brick separator popping two plates apart get a 4 to 6 frame hold.
 
-</details>
+**How do I keep the baseplate studs in a 9:16 frame without too much headroom?**
+Use a low camera and run the `9:16` safe-zone check in `drift_check.mjs`.
 
 ## Languages and license
 

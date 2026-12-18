@@ -64,6 +64,13 @@ gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
 npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
 ```
 
+在 Claude Code 里，也可以把本仓库添加为插件市场，再安装插件（跟随默认分支更新）：
+
+```text
+/plugin marketplace add yuzhang-zhong/lego-style-video
+/plugin install lego-style-video@lego-style-video
+```
+
 如果宿主没有自带安装命令，直接把 [`skills/lego-style-video`](skills/lego-style-video/) 整个目录复制到宿主的 Skills 文件夹即可，注意保持 `SKILL.md`、`scripts/`、`references/`、`templates/` 和 `assets/` 在同一目录。
 
 装好后，可以直接这样向 Agent 提需求：
