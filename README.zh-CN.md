@@ -135,7 +135,7 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 ## 使用前须知
 
-所有脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或任何视频模型 API Key。在 Linux、macOS 和 Windows 上都能直接渲染 PNG 关键帧；完整分镜板拼接和带积木咔嗒音效的 MP4/GIF 打包目前依赖 Windows PowerShell 与 `ffmpeg`。
+所有脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或任何视频模型 API Key。在 Linux、macOS 和 Windows 上，`render_preview.mjs --spec` 都能直接渲染 PNG 关键帧，装了 `ffmpeg` 还能导出带合成配乐的 MP4/GIF 预演。只有带对话气泡的分镜拼板和内置演示片用 Windows PowerShell。
 
 本地输出的片段属于定格动态预演，适合先确认构图、机位走位和节奏。如果你要做电影级 CG 成品，Blender 或 Mecabricks 更合适；如果要用 AI 视频模型出片，把生成的提示词直接贴进可灵、即梦、海螺、通义万相、Runway 或 PixVerse V7 即可。
 
