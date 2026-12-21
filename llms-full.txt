@@ -41,13 +41,13 @@ npm run validate && npm run test:discovery && npm test
 
 ## 5. Trademark & Platform Boundaries
 - Independent MIT-licensed open-source project; unaffiliated with and not endorsed by the LEGO Group. All stud tops and chest emblems are strictly unbranded original geometry.
-- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; full board composition and GIF/MP4 export use Windows PowerShell `System.Drawing` + `ffmpeg`.
+- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; episode GIF/MP4 export adds `ffmpeg` on any OS, and only the captioned storyboard sheets and the built-in demo reel use Windows PowerShell `System.Drawing`.
 
 ## How do you make a brickfilm character look at the right piece?
 
 In the first clip, follow the position of the 2×2 brick. In the second, watch Bob’s pupils, brow and reaching hand before the brick lands on a yellow duck. Pause just before the hand moves. Can you predict which part he wants?
 
-Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging path needs Windows PowerShell and ffmpeg.
+Node.js 18+ can render PNG keyframes locally, and with ffmpeg it also exports MP4 and GIF on Linux, macOS or Windows.
 
 - [Compare the two clips and shot specifications](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/examples/missing-last-piece-ab/README.md)
 - [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
@@ -58,7 +58,7 @@ The plugin.json manifest and the standalone SKILL.md describe the same brickfilm
 
 ## Directing a missing brick
 
-- [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic) The brickfilm skill plans four shots in a 9:16 frame. With Node.js 18 or newer, render local PNG keyframes and compare the first and last poses. Packaging the supplied movie preview also needs Windows PowerShell and ffmpeg.
+- [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic) The brickfilm skill plans four shots in a 9:16 frame. With Node.js 18 or newer, render local PNG keyframes and compare the first and last poses. Exporting the movie preview as MP4 or GIF adds ffmpeg, on Linux, macOS or Windows.
 - [How do I keep a minifigure’s grip consistent across shots?](https://yuzhang-zhong.github.io/lego-style-video/#grip) Replace “pick up the prop” with a visible motion. A rigid C-shaped hand rotates and clips onto a cylindrical handle. In the next shot, compare the opening of the grip with the last frame before the cut. Separate fingers or a solid rectangular fist signal a change of character design.
 - [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling) Run scripts/drift_check.mjs on the story pack. Compare the flagged details with the shape guide before preparing image-to-video prompts. The script checks the plan. You still need to inspect the generated clip.
 - [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard) Ask for the cast sheet and a four-shot board for a missing brick. Name the hand carrying the brick in each shot. If it changes sides, put the transfer on screen or revise the next pose.

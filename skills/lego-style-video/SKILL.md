@@ -99,7 +99,7 @@ node scripts/drift_check.mjs --pack ./my-episode/episode.json --assets-dir ./my-
 
 ## Boundaries & Trademark Notice / 边界与声明
 
-- **Zero external npm dependencies.** All CLI scripts run on Node.js 18+ built-in modules; full MP4/GIF packaging uses Windows PowerShell `System.Drawing` and `ffmpeg` (PNG frames render on Linux/macOS/Windows without `ffmpeg`).
+- **Zero external npm dependencies.** All CLI scripts run on Node.js 18+ built-in modules. PNG frames render on Linux/macOS/Windows without `ffmpeg`, and episode MP4/GIF export adds `ffmpeg` on any of them; Windows PowerShell `System.Drawing` is used only for the captioned storyboard sheets and the built-in demo reel.
 - **Independent open-source project.** "LEGO-style" describes the interlocking plastic brick & minifigure stop-motion aesthetic (`brickfilm`). This Skill is unaffiliated with and not endorsed by the LEGO Group, and keeps all stud tops and chest badges strictly unbranded.
 
 ## Cinematic Brickfilm Construction Rules / 电影感乐高短片构建法则
