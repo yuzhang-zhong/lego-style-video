@@ -135,7 +135,7 @@ Before you run prompts in an external video generator, the skill checks that eve
 
 ## Good to know
 
-The local scripts run on Node.js 18+ with zero npm dependencies and no video-model API keys. On Linux, macOS, and Windows, `render_preview.mjs --spec` renders PNG keyframes directly and, with `ffmpeg` installed, exports MP4/GIF animatics with a synthesized soundtrack. Windows PowerShell is used only for the captioned storyboard sheets and the built-in demo reel.
+The local scripts run on Node.js 18+ with zero npm dependencies and no video-model API keys. On Linux, macOS, and Windows, `render_preview.mjs --spec` renders PNG keyframes directly and, with `ffmpeg` installed, exports an MP4 with a synthesized soundtrack plus a silent GIF. The turnaround, cast acting and storyboard sheets and the built-in demo reel are composed with Windows PowerShell, so other systems skip them.
 
 Local previews are stop-motion animatics meant for checking framing, camera blocking, and timing before paying for external video generation. For final studio CGI, tools like Blender or Mecabricks remain the right choice; for finished AI video clips, paste the compiled prompts into Kling, Seedance/Jimeng, Hailuo, Wan, Runway, or PixVerse V7.
 
@@ -158,7 +158,7 @@ node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-di
 | --- | --- |
 | [`skills/lego-style-video/SKILL.md`](skills/lego-style-video/SKILL.md) | Skill instructions, 6 production modes, and minifigure geometry rules. |
 | [`scripts/minifig_spec.mjs`](scripts/minifig_spec.mjs) | Generates character specs, 10 unbranded archetypes, multi-minifigure casts, brick companions, and turnaround/acting sheet prompts. |
-| [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | Local 3D stop-motion previewer outputting keyframes, avatar crops, Cast Acting Sheets, and 9:16 GIF/MP4 animatics. |
+| [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | Local 3D stop-motion previewer outputting keyframes, avatar crops, 9:16 GIF/MP4 animatics, and (on Windows) turnaround, cast acting and storyboard sheets. |
 | [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | Compiles custom JSON specs or 6 built-in templates into acting-first shot prompts across `local3d`, Kling, Seedance, Hailuo, Wan, and Runway, plus a legacy `sora` profile for old packs. |
 | [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 10-gate prompt and asset checker covering geometry/brand leaks, gaze and C-claw readability, 9:16 safe-zone checks, and `64×64` thumbnail contrast. |
 

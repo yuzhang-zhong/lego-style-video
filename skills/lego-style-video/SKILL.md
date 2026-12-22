@@ -13,7 +13,7 @@ metadata:
 
 ## Core Objective / 核心目标
 
-An Agent Skill (`SKILL.md` + references + zero-dependency Node.js 3D brickfilm engine & CLI scripts) that **directly generates complete 9:16 LEGO-style stop-motion minifigure short videos (`.mp4` + `.gif` + 3-view turnaround `.png` + Cast Acting Sheet `.png` + multi-shot storyboard `.png`) offline on the local machine**—with zero external platforms, no Blender/Mecabricks setup, and no API keys required—while also compiling optional I2V/T2V prompt packs for Kling, Seedance/Jimeng, Hailuo, Wan, or Runway.
+An Agent Skill (`SKILL.md` + references + zero-dependency Node.js 3D brickfilm engine & CLI scripts) that **directly generates complete 9:16 LEGO-style stop-motion minifigure short videos (`.mp4` + `.gif` + keyframe `.png`, plus turnaround, Cast Acting and storyboard sheets on Windows) offline on the local machine**—with zero external platforms, no Blender/Mecabricks setup, and no API keys required—while also compiling optional I2V/T2V prompt packs for Kling, Seedance/Jimeng, Hailuo, Wan, or Runway.
 
 Respond in the user's language (`en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`). When the user writes in Chinese or targets domestic video models (Kling 可灵, Seedance/Jimeng 即梦, Hailuo 海螺, Wan 通义万相), pair localized explanations with English and Chinese generation prompts.
 
@@ -43,12 +43,12 @@ Generic "LEGO video" prompts drift easily into **Roblox R6 rectangular box bodie
 3. **Prompt-Compile · 提示词编译**: compile acting-first positive/negative prompts (`Beat Intent -> Gaze -> C-Claw Clip -> Minifig DNA -> Single Action -> Brickfilm Guard`) for `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, or Runway, plus a legacy `sora` profile for old packs (`scripts/shot_compiler.mjs`).
 4. **Rescue · 翻车救场**: audit prompts, episode specs, and rendered avatar crops with the **10-gate linter** (`scripts/drift_check.mjs`) to catch human fingers, Roblox box-body fusion, Minecraft voxel drift, rubbery limbs, embossed brand leaks, and lifeless stares.
 5. **Remix · 爆款积木模板二创**: adapt one of six cinematic & AFOL brickfilm templates (`dont-push-cat` 6-shot shot-reverse-shot, `rainy-night-umbrella` rainy bokeh vignette, `moon-flower-astronaut` Earth-rise lunar fable, `stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`).
-6. **Render & Package · 本地3D定格直出**: render 3D turnaround sheets, Cast Acting Sheets, `256×256` avatar crops, 9:16 storyboards, and playable `.gif` / `.mp4` brickfilm animatics with synthesized ABS brick-click audio (`scripts/render_preview.mjs`).
+6. **Render & Package · 本地3D定格直出**: render 9:16 keyframes, `256×256` avatar crops, a silent `.gif` and an `.mp4` brickfilm animatic with synthesized ABS brick-click audio, plus turnaround, Cast Acting and storyboard sheets on Windows (`scripts/render_preview.mjs`).
 7. **Direct · 导演成片 (1.3.0)**: write a plain-text screenplay and let `scripts/director.mjs` cover, block and pace it into an `episode.json` plus a shot list and a story-arc chart; the renderer then shoots it with film-grammar cameras, an acting layer, stop motion on twos and a tabletop film finish.
 
 ## End-to-End Direct Brickfilm Workflow / 本地直出成片工作流
 
-- **Primary path (`local3d`)**: Whenever the user asks to generate or test a LEGO-style video, render the playable `.mp4` + `.gif` + PNG storyboard package directly with `node scripts/render_preview.mjs --spec <episode.json> --out-dir <dir> --force`—no external video-model account or API key needed.
+- **Primary path (`local3d`)**: Whenever the user asks to generate or test a LEGO-style video, render the playable `.mp4` + `.gif` + PNG keyframe package directly with `node scripts/render_preview.mjs --spec <episode.json> --out-dir <dir> --force`—no external video-model account or API key needed.
 - **UTF-8 file safety**: Pass `--out <file>` to `minifig_spec.mjs`, `shot_compiler.mjs`, and `drift_check.mjs` instead of PowerShell `>` redirection.
 
 ### Step 0 (recommended): Direct a Screenplay (`director.mjs`)
@@ -99,7 +99,7 @@ node scripts/drift_check.mjs --pack ./my-episode/episode.json --assets-dir ./my-
 
 ## Boundaries & Trademark Notice / 边界与声明
 
-- **Zero external npm dependencies.** All CLI scripts run on Node.js 18+ built-in modules. PNG frames render on Linux/macOS/Windows without `ffmpeg`, and episode MP4/GIF export adds `ffmpeg` on any of them; Windows PowerShell `System.Drawing` is used only for the captioned storyboard sheets and the built-in demo reel.
+- **Zero external npm dependencies.** All CLI scripts run on Node.js 18+ built-in modules. PNG frames render on Linux/macOS/Windows without `ffmpeg`, and episode MP4/GIF export adds `ffmpeg` on any of them (only the MP4 has sound). The turnaround, Cast Acting and storyboard sheets and the built-in demo reel are composed with Windows PowerShell `System.Drawing`, so other systems skip them.
 - **Independent open-source project.** "LEGO-style" describes the interlocking plastic brick & minifigure stop-motion aesthetic (`brickfilm`). This Skill is unaffiliated with and not endorsed by the LEGO Group, and keeps all stud tops and chest badges strictly unbranded.
 
 ## Cinematic Brickfilm Construction Rules / 电影感乐高短片构建法则
