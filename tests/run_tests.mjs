@@ -362,6 +362,13 @@ test("model list check reads every name and ties each legacy marker to one menti
   assert.deepEqual(unmarkedLegacyMentions("Use Sora for physics. Runway is legacy-free."), ["Sora"]);
   assert.deepEqual(unmarkedLegacyMentions("| Sora | best |"), ["Sora"]);
   assert.deepEqual(unmarkedLegacyMentions("Sorano café vlog"), []);
+  // A marker covers its own sentence or cell, not a later mention on the same line.
+  assert.deepEqual(unmarkedLegacyMentions("Sora (legacy). Try Sora today."), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("Try Sora today. Sora is discontinued."), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("Sora 已停止服务。推荐用 Sora 拍。"), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("| Sora (legacy) | best with Sora |"), ["Sora"]);
+  assert.deepEqual(unmarkedLegacyMentions("OpenAI discontinued Sora in 2026; the `sora` profile stays for old packs."), []);
+  assert.deepEqual(unmarkedLegacyMentions("`sora (legacy)` (Sora Stop-Motion I2V)"), []);
   assert.deepEqual(legacyKeywords(["kling", "Sora", "lego"]), ["Sora"]);
   assert.ok(ENGINES.some((e) => e.status === "legacy"));
 });
