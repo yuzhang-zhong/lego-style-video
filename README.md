@@ -17,19 +17,6 @@ Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Co
 
 <p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/#exhibit">Watch the brickfilm comparison</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#start">Try a four-shot prompt</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#grip">Minifigure grip guide</a></p>
 
-<p align="center">
-  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="24%" alt="An orange LEGO-style cat eyes a mug on the desk edge" /></a>
-  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="24%" alt="Two minifigures share a brick umbrella in the rain" /></a>
-  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="24%" alt="An astronaut minifigure grows a flower on the moon" /></a>
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="24%" alt="A sleepy minifigure steps on a red brick at 2 AM" /></a>
-</p>
-
-## Why this exists
-
-Asking an AI video model for "a LEGO stop-motion short" usually drifts in predictable ways. Minifigures sprout five human fingers or a 3D nose, blend into Roblox flat box torsos on smooth studless floors, or collapse into Minecraft pixel cubes. Smooth video motion also ruins the charm of classic brickfilms, and packing too many actions into one clip makes rigid plastic arms bend like rubber.
-
-This skill helps you plan and preview a brickfilm right inside your coding agent, with no Blender, Mecabricks, or BrickLink Studio (`Stud.io`) setup required. Your agent locks the minifigure proportions and studded baseplate look, splits the story into four stop-motion beats, checks prompts for style drift, and renders an offline 3D preview so you can verify staging and timing first.
-
 <a name="brickfilm-examples"></a>
 
 ## 9:16 brickfilm previews
@@ -37,13 +24,19 @@ This skill helps you plan and preview a brickfilm right inside your coding agent
 Six brickfilm and AFOL community stories are built in, from a cat pushing a mug off a desk and a rainy shared umbrella to a moon flower, stepping on a red brick, and brick ramen. Each loop below is an offline 3D animatic rendered locally by `scripts/render_preview.mjs` (click any GIF to play its 9:16 MP4).
 
 <p align="center">
-  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="100" alt="Don't Push: orange LEGO cat vs heart mug 9:16 preview" /></a>
-  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="100" alt="Rainy night shared brick umbrella 9:16 preview" /></a>
-  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="100" alt="Astronaut planting a brick flower under Earth-rise 9:16 preview" /></a>
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="100" alt="Stepping on a 2x4 red brick 9:16 stop-motion preview" /></a>
-  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="100" alt="Bright orange brick separator rescue 9:16 stop-motion preview" /></a>
-  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="100" alt="Stop-motion brick ramen ASMR 9:16 preview" /></a>
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="130" alt="Don't Push: orange LEGO cat vs heart mug 9:16 preview" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="130" alt="Rainy night shared brick umbrella 9:16 preview" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="130" alt="Astronaut planting a brick flower under Earth-rise 9:16 preview" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="130" alt="Stepping on a 2x4 red brick 9:16 stop-motion preview" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="130" alt="Bright orange brick separator rescue 9:16 stop-motion preview" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="130" alt="Stop-motion brick ramen ASMR 9:16 preview" /></a>
 </p>
+
+## Why this exists
+
+Asking an AI video model for "a LEGO stop-motion short" usually drifts in predictable ways. Minifigures sprout five human fingers or a 3D nose, blend into Roblox flat box torsos on smooth studless floors, or collapse into Minecraft pixel cubes. Smooth video motion also ruins the charm of classic brickfilms, and packing too many actions into one clip makes rigid plastic arms bend like rubber.
+
+This skill helps you plan and preview a brickfilm right inside your coding agent, with no Blender, Mecabricks, or BrickLink Studio (`Stud.io`) setup required. Your agent locks the minifigure proportions and studded baseplate look, splits the story into four stop-motion beats, checks prompts for style drift, and renders an offline 3D preview so you can verify staging and timing first.
 
 <a name="afol-acting-comparison"></a>
 

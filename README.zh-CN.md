@@ -17,19 +17,6 @@
 
 <p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/zh/">积木定格短片里，怎样让人看出小人想拿哪块积木？</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/zh/#grip">为什么人仔会长出手指？</a></p>
 
-<p align="center">
-  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="24%" alt="橘色积木猫盯着桌边的马克杯" /></a>
-  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="24%" alt="两个积木人仔在雨里共撑一把伞" /></a>
-  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="24%" alt="宇航员人仔在月球上种出一朵花" /></a>
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="24%" alt="凌晨两点，人仔一脚踩中红积木" /></a>
-</p>
-
-## 这个项目解决什么问题
-
-直接让 AI 视频模型画「乐高定格动画」，很容易在几个地方翻车。人仔经常长出五根人类手指和立体鼻子，混进 Roblox 的直筒方盒身体和光面地板，或者退化成《我的世界》像素方块。除此之外，过于丝滑的补帧会毁掉定格动画的味道，单个镜头里动作太多也会让刚性塑料手臂变软穿模。
-
-这个 Skill 让你不用装 Blender、Mecabricks 或 BrickLink Studio（Stud.io），在 AI 编程助手里就能先规划和预演整支积木短片。它会帮你固定人仔比例和立体凸粒底板、按定格节奏拆好四个镜头、提前拦住跑偏描述，并在本地渲染出可预览的 3D 片段，确认走位和笑点后再决定要不要拿去生成成片。
-
 <a name="六套乐高圈经典定格示例"></a>
 
 ## 9:16 乐高定格预览
@@ -37,13 +24,19 @@
 项目内置 6 套乐高玩家与定格动画（AFOL / Brickfilm）圈高频短片题材，包括别推橘猫推杯、雨夜霓虹共享伞、宇航员月球种花、深夜踩到 2×4 红砖、亮橙色起件器救场和积木拉面 ASMR。下面每段动图均由 `scripts/render_preview.mjs` 在本地离线渲染（点击动图可播放完整 9:16 MP4）。
 
 <p align="center">
-  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="100" alt="别推：橙色乐高猫与爱心马克杯 9:16 预览" /></a>
-  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="100" alt="雨夜霓虹共享积木伞 9:16 预览" /></a>
-  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="100" alt="宇航员月球种花与地球升起 9:16 预览" /></a>
-  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="100" alt="深夜踩 2x4 红砖 9:16 定格动画预览" /></a>
-  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="100" alt="亮橙色起件器救场 9:16 定格动画预览" /></a>
-  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="100" alt="乐高定格做拉面 ASMR 9:16 预览" /></a>
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="130" alt="别推：橙色乐高猫与爱心马克杯 9:16 预览" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="130" alt="雨夜霓虹共享积木伞 9:16 预览" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="130" alt="宇航员月球种花与地球升起 9:16 预览" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="130" alt="深夜踩 2x4 红砖 9:16 定格动画预览" /></a>
+  <a href="examples/brick-separator-rescue/assets/brick_separator_rescue.mp4"><img src="examples/brick-separator-rescue/assets/brick_separator_rescue.gif" width="130" alt="亮橙色起件器救场 9:16 定格动画预览" /></a>
+  <a href="examples/brick-ramen-cooking/assets/brick_ramen_cooking.mp4"><img src="examples/brick-ramen-cooking/assets/brick_ramen_cooking.gif" width="130" alt="乐高定格做拉面 ASMR 9:16 预览" /></a>
 </p>
+
+## 这个项目解决什么问题
+
+直接让 AI 视频模型画「乐高定格动画」，很容易在几个地方翻车。人仔经常长出五根人类手指和立体鼻子，混进 Roblox 的直筒方盒身体和光面地板，或者退化成《我的世界》像素方块。除此之外，过于丝滑的补帧会毁掉定格动画的味道，单个镜头里动作太多也会让刚性塑料手臂变软穿模。
+
+这个 Skill 让你不用装 Blender、Mecabricks 或 BrickLink Studio（Stud.io），在 AI 编程助手里就能先规划和预演整支积木短片。它会帮你固定人仔比例和立体凸粒底板、按定格节奏拆好四个镜头、提前拦住跑偏描述，并在本地渲染出可预览的 3D 片段，确认走位和笑点后再决定要不要拿去生成成片。
 
 <a name="单变量-ab-表演对照实验"></a>
 
