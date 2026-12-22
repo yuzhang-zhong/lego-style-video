@@ -135,7 +135,7 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 ## 使用前须知
 
-所有脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或任何视频模型 API Key。在 Linux、macOS 和 Windows 上，`render_preview.mjs --spec` 都能直接渲染 PNG 关键帧，装了 `ffmpeg` 还能导出带合成配乐的 MP4/GIF 预演。只有带对话气泡的分镜拼板和内置演示片用 Windows PowerShell。
+所有脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或任何视频模型 API Key。在 Linux、macOS 和 Windows 上，`render_preview.mjs --spec` 都能直接渲染 PNG 关键帧，装了 `ffmpeg` 还能导出带合成配乐的 MP4 和无声 GIF 预演。三视图、群像表演卡、分镜拼板和内置演示片由 Windows PowerShell 合成，其他系统会跳过这几项。
 
 本地输出的片段属于定格动态预演，适合先确认构图、机位走位和节奏。如果你要做电影级 CG 成品，Blender 或 Mecabricks 更合适；如果要用 AI 视频模型出片，把生成的提示词直接贴进可灵、即梦、海螺、通义万相、Runway 或 PixVerse V7 即可。
 
@@ -158,7 +158,7 @@ node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-di
 | --- | --- |
 | [`skills/lego-style-video/SKILL.md`](skills/lego-style-video/SKILL.md) | Skill 主说明，定义 6 种工作模式与人仔造型规则。 |
 | [`scripts/minifig_spec.mjs`](scripts/minifig_spec.mjs) | 生成人仔外观与表演设定、10 款无品牌原型、群像设定与三视图提示词。 |
-| [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | 本地 3D 定格预演引擎，输出关键帧、头像裁切、群像表演卡与 9:16 GIF/MP4。 |
+| [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | 本地 3D 定格预演引擎，输出关键帧、头像裁切与 9:16 GIF/MP4，在 Windows 上还会拼出三视图、群像表演卡和分镜拼板。 |
 | [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | 把自定义 JSON 或 6 套模板编译成按表演优先排序的分镜提示词。 |
 | [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 10 项中英防串味检查，覆盖几何/商标跑偏、视线与夹爪可读性及缩略图对比度。 |
 
