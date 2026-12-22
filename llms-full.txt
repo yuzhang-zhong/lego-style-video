@@ -41,7 +41,7 @@ npm run validate && npm run test:discovery && npm test
 
 ## 5. Trademark & Platform Boundaries
 - Independent MIT-licensed open-source project; unaffiliated with and not endorsed by the LEGO Group. All stud tops and chest emblems are strictly unbranded original geometry.
-- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; episode GIF/MP4 export adds `ffmpeg` on any OS, and only the captioned storyboard sheets and the built-in demo reel use Windows PowerShell `System.Drawing`.
+- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; episode export adds `ffmpeg` on any OS and writes an MP4 with a synthesized soundtrack plus a silent GIF. The turnaround, cast acting and storyboard sheets and the built-in demo reel are composed with Windows PowerShell `System.Drawing`, so other systems skip them.
 
 ## How do you make a brickfilm character look at the right piece?
 
