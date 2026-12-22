@@ -4,9 +4,6 @@
 
 Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Copilot or Codex. The skill designs consistent minifigures, plans four shots and renders a 9:16 animatic. **Local rendering is free.** Optional prompts work with Kling, Seedance, Hailuo, Wan, Runway and PixVerse V7 (old Sora packs still recompile as a legacy profile). External services may charge separately.
 
-<p align="center"><a href="#brickfilm-examples"><img src="docs/brickfilm-reel.webp" width="100%" alt="Five LEGO-style brickfilms playing side by side: a cat pushes a mug, two minifigures share an umbrella in the rain, an astronaut grows a flower, someone steps on a brick at 2 AM, a chef cooks brick ramen"></a></p>
-<p align="center"><sub>Five of the bundled stories, rendered locally with the skill.</sub></p>
-
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-18181b?style=flat-square)](skills/lego-style-video/SKILL.md)
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
 [![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#under-the-hood)
@@ -19,6 +16,13 @@ Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Co
 </div>
 
 <p align="center"><a href="https://yuzhang-zhong.github.io/lego-style-video/#exhibit">Watch the brickfilm comparison</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#start">Try a four-shot prompt</a> · <a href="https://yuzhang-zhong.github.io/lego-style-video/#grip">Minifigure grip guide</a></p>
+
+<p align="center">
+  <a href="examples/dont-push-cat/assets/dont_push_cat.mp4"><img src="examples/dont-push-cat/assets/dont_push_cat.gif" width="24%" alt="An orange LEGO-style cat eyes a mug on the desk edge" /></a>
+  <a href="examples/rainy-night-umbrella/assets/rainy_night_umbrella.mp4"><img src="examples/rainy-night-umbrella/assets/rainy_night_umbrella.gif" width="24%" alt="Two minifigures share a brick umbrella in the rain" /></a>
+  <a href="examples/moon-flower-astronaut/assets/moon_flower_astronaut.mp4"><img src="examples/moon-flower-astronaut/assets/moon_flower_astronaut.gif" width="24%" alt="An astronaut minifigure grows a flower on the moon" /></a>
+  <a href="examples/stepping-on-a-brick/assets/stepping_on_a_brick.mp4"><img src="examples/stepping-on-a-brick/assets/stepping_on_a_brick.gif" width="24%" alt="A sleepy minifigure steps on a red brick at 2 AM" /></a>
+</p>
 
 ## Why this exists
 
