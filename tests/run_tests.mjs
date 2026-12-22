@@ -13,6 +13,7 @@ import { computeEpisodeTimingPlan, buildEpisodeWavBuffer } from "../scripts/rend
 import { auditLocalDiscovery } from "../scripts/discovery_audit.mjs";
 import { normalizeRelativePath } from "../scripts/sync_skill_bundle.mjs";
 import { ENGINES, engineTag, legacyKeywords, lookupEngine, resolveEngine, unmarkedLegacyMentions } from "../scripts/engines.mjs";
+import { cjkProse } from "../scripts/readme_language.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -363,4 +364,36 @@ test("model list check reads every name and ties each legacy marker to one menti
   assert.deepEqual(unmarkedLegacyMentions("Sorano café vlog"), []);
   assert.deepEqual(legacyKeywords(["kling", "Sora", "lego"]), ["Sora"]);
   assert.ok(ENGINES.some((e) => e.status === "legacy"));
+});
+
+test("README language check: code, links and tags may hold Chinese, prose may not", () => {
+  const F = "`".repeat(3);
+  const lines = (...page) => cjkProse(page.join("\n")).map((p) => p.line);
+  // Code in any form Markdown allows.
+  assert.deepEqual(lines("Say `你好` or ``他说 `你好` 吧`` now"), []);
+  assert.deepEqual(lines("Use `动态", "提示词` here"), []);
+  assert.deepEqual(lines(`${F}\`md`, F, "中文示例", F, "中文", `${F}\``), []);
+  assert.deepEqual(lines(`- ${F}text`, "  中文示例", `  ${F}`), []);
+  assert.deepEqual(lines("[简体中文](README.zh-CN.md) · <img src=\"a.png\"", "alt=\"中文\">"), []);
+  // Prose is caught on its own line, right after code too.
+  assert.deepEqual(lines("Hello", "", "这是正文"), [3]);
+  assert.deepEqual(lines(F, "~~~", F, "这是正文"), [4]);
+  assert.deepEqual(lines(`${F}js`, "code", F, "``代码`` 这是正文"), [4]);
+  // An unmatched or escaped backtick opens nothing, and a span never reaches the next list item or paragraph.
+  assert.deepEqual(lines("a ` 这是正文"), [1]);
+  assert.deepEqual(lines("\\`这是正文\\`"), [1]);
+  assert.deepEqual(lines("- a ` b", "- 这是正文 ` c"), [2]);
+  assert.deepEqual(lines("a ` b", "", "这是正文 ` c"), [3]);
+  assert.deepEqual(lines("if a < b 这是正文 and c > d"), [1]);
+});
+
+test("storyboards for a retired engine mark it legacy in every language", () => {
+  for (const { id } of ENGINES.filter((e) => e.status === "legacy")) {
+    const plan = compileStoryboard({ engine: id, loop: true });
+    for (const lang of ["en", "zh", "zh-en", "zh-tw", "ja", "ko", "es", "fr", "de", "pt", "ru"]) {
+      const md = formatStoryboardMarkdown(plan, lang);
+      assert.ok(md.includes(engineTag(id)));
+      assert.deepEqual(md.split("\n").filter((line) => unmarkedLegacyMentions(line).length), [], `${id} ${lang}`);
+    }
+  }
 });
