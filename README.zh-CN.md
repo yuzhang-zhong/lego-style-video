@@ -5,6 +5,7 @@
 面向 Claude Code、Cursor、GitHub Copilot 与 Codex 的 Agent Skill，把一句剧情想法变成 `9:16` 竖屏乐高风格定格短片。它会固定积木人仔造型、拆出四镜定格分镜、在本地直接渲染可播放的 3D 预演，也能按需生成可灵、即梦、海螺、通义万相或 Runway 提示词（旧版 Sora 提示词包仍可重新编译）。
 
 <p align="center"><a href="#六套乐高圈经典定格示例"><img src="docs/brickfilm-reel.webp" width="100%" alt="五段乐高风格定格短片同时播放：橘猫推杯子、雨夜共伞、宇航员在月球种花、凌晨两点踩到积木、积木拉面"></a></p>
+<p align="center"><sub>自带的五个故事，都是用这个 Skill 在本地渲染的。</sub></p>
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-18181b?style=flat-square)](skills/lego-style-video/SKILL.md)
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
