@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildMinifigSpec, NEGATIVE_PROMPT_EN, NEGATIVE_PROMPT_ZH } from "./minifig_spec.mjs";
-import { DEFAULT_ENGINE, engineHelpList, engineTag, resolveEngine } from "./engines.mjs";
+import { DEFAULT_ENGINE, engineHelpList, engineTag, onePassMarkdown, onePassPrompt, resolveEngine } from "./engines.mjs";
 
 export const ACTING_ANCHORS = {
   "punchy-celebration": {
@@ -734,7 +734,18 @@ export function compileStoryboard(rawOpts = {}) {
     };
   });
 
-  return { titleEn, titleZh, engine, engineLabel: engineProfile.label, rig, aspect: "9:16", durationSeconds: duration, shotCount: shots.length, cast, shots };
+  const onePass = onePassPrompt(
+    engine,
+    shots.map((s) => ({
+      seconds: s.durationSec,
+      en: `Camera: ${s.cameraEn}. Action: ${s.actionEn}. Face: ${s.faceEn}.`,
+      zh: `镜头：${s.cameraZh}。动作：${s.actionZh}。表情：${s.faceZh}。`,
+      sfx: s.sfx
+    })),
+    { en: `9:16 vertical video. Cast: ${subjectEn}. ${geoGuardEn}`, zh: `9:16竖屏视频。角色：${subjectZh}。${geoGuardZh}` }
+  );
+
+  return { titleEn, titleZh, engine, engineLabel: engineProfile.label, rig, aspect: "9:16", durationSeconds: duration, shotCount: shots.length, cast, shots, ...(onePass && { onePass }) };
 }
 
 export function formatStoryboardMarkdown(plan, lang = "en") {
@@ -766,6 +777,7 @@ export function formatStoryboardMarkdown(plan, lang = "en") {
       ""
     );
   }
+  lines.push(...onePassMarkdown(plan.onePass, { en: !isZh, zh: isZh || isBi }));
   return lines.filter((l) => l !== null).join("\n");
 }
 
