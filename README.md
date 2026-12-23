@@ -8,7 +8,7 @@ Make a vertical LEGO-style stop-motion short with Claude Code, Cursor, GitHub Co
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
 [![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#under-the-hood)
 [![MIT license](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
-[![Open Source in this Town: Resident](https://opensource-inthistown.com/badge/resident.svg)](https://opensource-inthistown.com/#lego-style-video)
+[![Open Source in this Town](https://opensource-inthistown.com/badge/in-this-town.svg)](https://opensource-inthistown.com/#lego-style-video)
 
 **[9:16 brickfilm previews](#brickfilm-examples)** · [A/B acting study](#afol-acting-comparison) · [Install v1.4.0](#install-as-an-agent-skill) · [Skill guide](skills/lego-style-video/SKILL.md)
 
