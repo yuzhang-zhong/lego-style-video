@@ -8,6 +8,7 @@
 [![Skill validation](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/yuzhang-zhong/lego-style-video/actions/workflows/skill-validation.yml)
 [![命令行需要 Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square)](#深入使用与脚本工具)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
+[![Open Source in this Town: Resident](https://opensource-inthistown.com/badge/resident.svg)](https://opensource-inthistown.com/#lego-style-video)
 
 **[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.4.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
 
