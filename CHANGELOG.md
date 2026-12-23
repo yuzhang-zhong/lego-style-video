@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Seedance 2.6** (`scripts/engines.mjs`): the `seedance` entry now carries what the model does in one generation (4 to 30 seconds, cuts between shots, sound with the picture). `onePassPrompt` turns any story that fits into one timed prompt, and the storyboard prints it after the single-shot prompts (`onePass` in `--json`). Other engines and longer stories are unchanged.
+
 ## 1.4.0
 
 - **Character looks** (`scripts/look_kit.mjs`, new; see `references/character-looks.md`): every cast member can look different and the look can be written in words. `"theme3d": "auto"` (or `CAST: ava=auto:Ava`) generates a coherent outfit: top, bottoms, shoes, hair colour and style, skin, sometimes a hat or a face detail. Generated looks change per episode (seeded by `lookSeed`, else the title), stay the same on every re-render, and are kept apart (no two near-identical tops, no repeated hair).

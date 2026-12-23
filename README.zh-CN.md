@@ -137,7 +137,7 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 所有脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或任何视频模型 API Key。在 Linux、macOS 和 Windows 上，`render_preview.mjs --spec` 都能直接渲染 PNG 关键帧，装了 `ffmpeg` 还能导出带合成配乐的 MP4 和无声 GIF 预演。三视图、群像表演卡、分镜拼板和内置演示片由 Windows PowerShell 合成，其他系统会跳过这几项。
 
-本地输出的片段属于定格动态预演，适合先确认构图、机位走位和节奏。如果你要做电影级 CG 成品，Blender 或 Mecabricks 更合适；如果要用 AI 视频模型出片，把生成的提示词直接贴进可灵、即梦、海螺、通义万相、Runway 或 PixVerse V7 即可。
+本地输出的片段属于定格动态预演，适合先确认构图、机位走位和节奏。如果你要做电影级 CG 成品，Blender 或 Mecabricks 更合适；如果要用 AI 视频模型出片，把生成的提示词直接贴进可灵、即梦、海螺、通义万相、Runway 或 PixVerse V7 即可。Seedance 2.6（2026 年 12 月）一次最长能生成 30 秒，还自带声音，所以 `--engine seedance` 会多写[一条覆盖整个故事的提示词](references/model-prompt-playbook.md#seedance-26-the-whole-story-in-one-generation--一次生成整条)。
 
 <a name="工作流与命令行快速上手"></a>
 <a name="深入使用与脚本工具"></a>

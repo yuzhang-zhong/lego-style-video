@@ -137,7 +137,7 @@ Before you run prompts in an external video generator, the skill checks that eve
 
 The local scripts run on Node.js 18+ with zero npm dependencies and no video-model API keys. On Linux, macOS, and Windows, `render_preview.mjs --spec` renders PNG keyframes directly and, with `ffmpeg` installed, exports an MP4 with a synthesized soundtrack plus a silent GIF. The turnaround, cast acting and storyboard sheets and the built-in demo reel are composed with Windows PowerShell, so other systems skip them.
 
-Local previews are stop-motion animatics meant for checking framing, camera blocking, and timing before paying for external video generation. For final studio CGI, tools like Blender or Mecabricks remain the right choice; for finished AI video clips, paste the compiled prompts into Kling, Seedance/Jimeng, Hailuo, Wan, Runway, or PixVerse V7.
+Local previews are stop-motion animatics meant for checking framing, camera blocking, and timing before paying for external video generation. For final studio CGI, tools like Blender or Mecabricks remain the right choice; for finished AI video clips, paste the compiled prompts into Kling, Seedance/Jimeng, Hailuo, Wan, Runway, or PixVerse V7. Seedance 2.6 (Dec 2026) makes up to 30 seconds with sound in one go, so `--engine seedance` also writes [one prompt for the whole story](references/model-prompt-playbook.md#seedance-26-the-whole-story-in-one-generation--一次生成整条).
 
 <a name="skill-workflow-and-quick-start"></a>
 <a name="under-the-hood"></a>
