@@ -128,7 +128,7 @@ test("CLI formatters support 10 languages plus zh-en", () => {
   }
 });
 
-test("discovery audit passes all fixed bilingual queries", () => {
+test("discovery audit checks the skill path and the install commands in the README", () => {
   const report = auditLocalDiscovery(ROOT);
   assert.equal(report.expectedSkill, "lego-style-video");
   assert.equal(report.passed, true, JSON.stringify(report.checks.filter((c) => !c.passed)));

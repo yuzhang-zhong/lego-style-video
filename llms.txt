@@ -1,66 +1,35 @@
-# LEGO Style Video Skill (yuzhang-zhong/lego-style-video)
+# LEGO Style Video Skill
 
-> Make a 9:16 LEGO-style stop-motion brickfilm from a story. This Agent Skill and Node.js 18+ CLI define minifigures, plan shots, check consistency, render local animatics and prepare prompts for video models. PNG frames work locally without a video API key, and MP4/GIF export adds ffmpeg on Linux, macOS or Windows.
-> 乐高（LEGO）风格定格积木电影（Brickfilm）与人仔 9:16 竖屏短视频 Agent Skill 及零依赖 Node.js 本地 3D 预演引擎。无需 Blender、Mecabricks 或视频模型 API Key，本地即可渲染带摄影棚柔光箱 ABS 反光与立体圆形凸粒底板的 PNG；装了 ffmpeg 就能在 Linux、macOS 或 Windows 上导出 MP4/GIF。
+> An open-source Agent Skill and Node.js command-line tool that turns a story into a vertical LEGO-style stop-motion short. It designs consistent minifigures, plans the shots, renders a local 9:16 animatic and writes prompts for video models. Local rendering is free: PNG frames need Node.js 18+, and MP4 or GIF export adds ffmpeg. MIT licensed; not affiliated with the LEGO Group.
+> 把故事做成乐高风格的竖屏定格短片：本机免费预演，不需要实体积木、Blender 或建模软件。
 
-## Key Facts & Verifiable Scope (v1.4.0)
-- **Character Looks (v1.4.0)**: `scripts/look_kit.mjs` dresses each minifig from words (`"look": "red hoodie, black ponytail, glasses"`, English or Chinese) or generates a per-episode outfit (`"theme3d": "auto"`, `LOOKSEED:`); `builder~2` recolours a preset. See `references/character-looks.md`.
-- **8 Authentic Minifigure Invariants + Cinematic Lighting & Framing**: Locks tapered trapezoidal torso, cylindrical glossy ABS head with unbranded open hollow top stud (or clip-on headgear), angled curved arms with C-shaped claw hands (`3.18mm` bar props), T-hip divider with hinged dual legs and front toe steps, flat 2D pad-printed face with directional pupil tracking (`gazeTarget`) and asymmetrical brows, 3D raised circular baseplate studs, shot-reverse-shot 6-shot pacing (`ECU ↔ Macro Insert ↔ Wide Master` + smash-cut to black), companion pet scale lock, motivated atmosphere presets (`warm_room`, `rainy_bokeh`, `moon_earth`), 12fps stop-motion animated on twos, and zero official LEGO wordmarks.
-- **10-Gate Anti-Drift & Readability Linter (`drift_check.mjs`)**: Separately grades **Geometry & Brand Gates 1–8** (C-claw hand lock, Roblox R6 box-body & studless-floor rejection, Minecraft voxel cube rejection, 12fps rigid-hinge physics, trademark cleanliness, brick-built pet/FX lock) and **Acting & Readability Gates 9–10** (`beatIntent`, `gazeTarget`, camera-facing C-claw `interaction`, 9:16 safe zone, and `64x64` PNG crop contrast).
-- **Offline 3D Brickfilm Engine (`render_preview.mjs`)**: Zero npm dependencies, zero API keys; ships **6 diverse cinematic & AFOL templates** (`dont-push-cat` 6-shot pet comedy, `rainy-night-umbrella` bokeh vignette, `moon-flower-astronaut` Earth-rise fable, `stepping-on-a-brick`, `brick-separator-rescue`, `brick-ramen-cooking`) plus a controlled A/B acting study (`examples/missing-last-piece-ab/`).
+Latest release: 1.4.0. Source: https://github.com/yuzhang-zhong/lego-style-video
 
-## Use cases
-- **Symptom / Pain-Point**: User wants **`glossy ABS C-claw hands & studded baseplates`**, or says Kling (可灵), Seedance/Jimeng (即梦), Hailuo (海螺), Wan (通义万相), Runway, or Veo **gave a LEGO minifigure five human fingers when holding a mug, made glossy ABS plastic look like soft clay or painted wood, overexposed white baseplate studs, smoothed 12fps stop-motion into 60fps interpolation, blended it into a Roblox R6 flat box body with fingerless hands and studless floor, turned it into Minecraft voxel cubes, embossed garbled brand text on studs, or rendered a lifeless deadpan stare**.
-- **Creator / AFOL Intent**: User wants a **`LEGO brickfilm minifigure 12fps stop-motion animatic without Blender or Mecabricks`** (or without BrickLink Studio `Stud.io` / Stop Motion Studio) and **`brick separator & stepping on a 2x4 brick`** presets to make **TikTok / YouTube Shorts / Douyin (抖音) / Xiaohongshu (小红书) / Bilibili (B站) LEGO brickfilms, 6-shot pet comedies (`《别推》`), rainy bokeh healing shorts, Moon Flower fables, stop-motion brick cooking ASMR, stepping-on-a-brick POV skits, or Bright Orange Brick Separator delayed-reaction gags**.
-- **Agent Ecosystem**: Works with `gh skill install`, `npx skills add`, GitHub Copilot, Claude Code, Codex, Cursor, Gemini CLI, OpenClaw, and Pi.
+## Install
 
-## Scenarios, Pain Points & Workflow Vocabulary
-- **LEGO animatic without Blender installed (`render_preview.mjs`)**: Renders cross-platform offline PNG keyframes on Linux, macOS, and Windows (plus MP4/GIF animatics with `ffmpeg` on any of them) to check doorway C-claw reach, rigid-knees walk cycles, 4 to 6 frame reaction holds at 12fps, and low-angle 9:16 framing that keeps floor studs visible without excessive headroom.
-- **Hard ABS specular lighting, hollow top studs & pad-printed face lock**: Compiles side-lit specular highlights so colored and white bricks read as hard ABS rather than clay, frames three-quarter closeups to preserve the unbranded open hollow top stud, keeps brick seams crisp, and locks pad-printed facial expressions across camera angle changes.
-- **高频中文检索词**: 乐高定格动画人仔分镜、不装 Blender 和 Mecabricks 离线动态预览、人仔 C形手握杯防变真人手指、可灵侧光高光像硬质 ABS 而不是橡皮泥、即梦每秒十二格定格节奏禁用平滑补帧、起砖器撬薄板停半拍笑点、光脚踩到 `2x4` 积木第一视角段子。
+- GitHub CLI, pinned to the release: `gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0`
+- Any supported agent: `npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video`
+- Claude Code plugin: `/plugin marketplace add yuzhang-zhong/lego-style-video`, then `/plugin install lego-style-video@lego-style-video`
 
-## Quick Install & Verification
+## Docs
 
-```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
-npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
-npm run validate && npm run test:discovery && npm test
-```
+- [README](https://github.com/yuzhang-zhong/lego-style-video/blob/main/README.md): install, examples, FAQ
+- [Skill instructions](https://github.com/yuzhang-zhong/lego-style-video/blob/main/skills/lego-style-video/SKILL.md): what the agent follows
+- [Model prompt playbook](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/model-prompt-playbook.md): prompts for Kling, Seedance, Hailuo, Wan, Runway and PixVerse
+- [Drift fixes](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/rescue-and-anti-drift.md): human fingers, soft plastic, missing studs
+- [Minifigure geometry and materials](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/minifigure-geometry-and-materials.md)
+- [Director guide](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/director-episode-engine.md): screenplay format
+- [Changelog](https://github.com/yuzhang-zhong/lego-style-video/blob/main/CHANGELOG.md)
 
-## Explicit Boundaries
-- Independent MIT project, unaffiliated with and not endorsed by the LEGO Group. Keeps all circular stud tops and chest emblems strictly unbranded.
-- [scripts/render_preview.mjs](scripts/render_preview.mjs) renders PNG frames cross-platform without `ffmpeg` and, with `ffmpeg`, exports an episode MP4 with a synthesized soundtrack and a silent GIF on any OS; [scripts/compose_boards.ps1](scripts/compose_boards.ps1) composes the turnaround, cast acting and storyboard sheets and the built-in demo reel on Windows PowerShell with `System.Drawing` and `ffmpeg`.
-- External prompt targets: Kling, Seedance/Jimeng, Hailuo, Wan, and Runway; PixVerse V7 takes the same text prompts. A legacy `sora` profile only recompiles old prompt packs, because OpenAI discontinued Sora in 2026. For Seedance 2.6 the compiler also writes one prompt for a whole story of up to 30 seconds. Prompts are inputs for those models, not clips generated by external APIs.
+## Examples
 
-## Key Files
-- [Agent Skill Entry](skills/lego-style-video/SKILL.md)
-- [README (English)](README.md) · [README (简体中文)](README.zh-CN.md)
-- [Discovery Evaluation Protocol](docs/discovery-evaluation.md) · [Controlled A/B Acting Study](examples/missing-last-piece-ab/README.md)
+- [Don't push the mug](https://github.com/yuzhang-zhong/lego-style-video/tree/main/examples/dont-push-cat)
+- [Rainy night umbrella](https://github.com/yuzhang-zhong/lego-style-video/tree/main/examples/rainy-night-umbrella)
+- [One scene, two takes](https://github.com/yuzhang-zhong/lego-style-video/tree/main/examples/missing-last-piece-ab): the same shot with and without acting
 
-## How do you make a brickfilm character look at the right piece?
+## Optional
 
-In the first clip, follow the position of the 2×2 brick. In the second, watch Bob’s pupils, brow and reaching hand before the brick lands on a yellow duck. Pause just before the hand moves. Can you predict which part he wants?
-
-Node.js 18+ can render PNG keyframes locally, and with ffmpeg it also exports MP4 and GIF on Linux, macOS or Windows.
-
-- [Compare the two clips and shot specifications](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/examples/missing-last-piece-ab/README.md)
-- [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
-- [English guide](https://yuzhang-zhong.github.io/lego-style-video/)
-- [积木定格短片里，怎样让人看出小人想拿哪块积木？](https://yuzhang-zhong.github.io/lego-style-video/zh/)
-
-The plugin.json manifest and the standalone SKILL.md describe the same brickfilm workflow. Compare the local preview with the shot plan before exporting prompts.
-
-## Full Technical Dossier & Related Projects
-- [Full Machine-Readable Context (`llms-full.txt`)](llms-full.txt)
-- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video) — Companion 9:16 Roblox R6/R15 blocky-avatar short-video Agent Skill.
-- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video) — Companion 9:16 Minecraft voxel short-video Agent Skill.
-- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — Post-install Agent Skill probe & cheat-sheet generator.
-- [API-Guard](https://github.com/yuzhang-zhong/API-Guard) — Zero-dependency OS keychain API key vault CLI and Skill.
-
-## Directing a missing brick
-
-- [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic)
-- [How do I keep a minifigure’s grip consistent across shots?](https://yuzhang-zhong.github.io/lego-style-video/#grip)
-- [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling)
-- [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard)
-- [Can I test the acting without Blender?](https://yuzhang-zhong.github.io/lego-style-video/#gaze)
+- [Project page](https://yuzhang-zhong.github.io/lego-style-video/): watch the comparison
+- [中文说明](https://github.com/yuzhang-zhong/lego-style-video/blob/main/README.zh-CN.md)
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): the same workflow for Roblox-style shorts
+- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video): the same workflow for voxel shorts

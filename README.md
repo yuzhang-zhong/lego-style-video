@@ -177,6 +177,9 @@ See [the discovery evaluation protocol](docs/discovery-evaluation.md) and [32 fi
 
 ## FAQ
 
+**Is it free, and do I need real LEGO bricks?**
+Local rendering is free and no physical bricks are needed: the renderer builds the minifigures and baseplates itself. Your coding agent or an external video service may charge for their own use.
+
 **Can I preview a brickfilm without Blender, Mecabricks or Stud.io?**
 Yes. `render_preview.mjs` renders PNG keyframes offline on Windows, macOS and Linux. With `ffmpeg` it also exports MP4 and looping GIF animatics, so you can check the motion before building a set.
 

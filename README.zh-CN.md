@@ -177,6 +177,9 @@ npm run validate && npm run test:discovery && npm test
 
 ## 常见问题
 
+**要花钱吗？需要实体乐高积木吗？**
+本地渲染免费，也不需要实体积木：人仔和底板都由渲染器生成。你用的编程助手或外部视频服务可能按它们自己的规则收费。
+
 **不装 Blender、Mecabricks 或 Stud.io，能先看预演吗？**
 能。`render_preview.mjs` 在 Windows、macOS 和 Linux 上离线渲染 PNG 关键帧；装了 `ffmpeg` 还能导出 MP4 和循环 GIF，先看动作接得顺不顺再搭布景。
 
