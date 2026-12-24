@@ -1,65 +1,116 @@
-# LEGO Style Video Skill — Full Machine-Readable Dossier (`yuzhang-zhong/lego-style-video` v1.4.0)
+# LEGO Style Video Skill
 
-## 1. Problem Statement & Differentiation
-General video diffusion models (Kling, Seedance/Jimeng, Hailuo, Wan, Runway, Veo, and the discontinued Sora) frequently drift when given vague "LEGO animation" prompts:
-- Sprouting **five human fingers and 3D noses**
-- Blending into **Roblox R6 `2×2×1` flat box torsos, fingerless block hands, and smooth studless floors**
-- Collapsing into **Minecraft sharp voxel cubes**
-- Generating **rubbery soft-body limbs** instead of crisp `12fps` stop-motion rigid ABS hinges
-- Embossing garbled official **LEGO wordmarks** on circular studs
+> An open-source Agent Skill and Node.js command-line tool that turns a story into a vertical LEGO-style stop-motion short. It designs consistent minifigures, plans the shots, renders a local 9:16 animatic and writes prompts for video models. Local rendering is free: PNG frames need Node.js 18+, and MP4 or GIF export adds ffmpeg. MIT licensed; not affiliated with the LEGO Group.
+> 把故事做成乐高风格的竖屏定格短片：本机免费预演，不需要实体积木、Blender 或建模软件。
 
-`lego-style-video` prevents all five failure modes through deterministic CLI tooling and an offline 3D brickfilm raymarcher with zero npm dependencies and zero API keys.
+Latest release: 1.4.0. Source: https://github.com/yuzhang-zhong/lego-style-video
 
-## 2. Architecture & Modules
-1. **`scripts/minifig_spec.mjs`**: Two-layer Minifigure DNA (`Visual DNA` + `Performance DNA`), 10 unbranded minifigure archetypes (`classic-smiley`, `classic-builder`, `retro-spaceman`, `city-commuter`, `brick-chef`, `city-officer`, `street-skater`, `castle-knight`, `fire-rescue`, `brick-zombie`), 3 rigs (`classic-minifig`, `short-legs`, `brick-built-mech`), 4 ABS shaders (`glossy-abs`, `stopmotion-studio`, `trans-neon-brick`, `vintage-matte`), 4 brick-built companions (`brick-dragon`, `brick-dog`, `brick-cat`, `micro-drone`), and shared **Cast Acting Sheet** prompts. Supports 10 languages (`en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`) plus `zh-en`.
-2. **`scripts/render_preview.mjs`**: Pure Node.js 18+ SDF 3D engine rendering:
-   - Exact minifigure geometry: trapezoidal torso (`sdTrapezoidTorso`), cylindrical glossy ABS head + recessed unbranded hollow top stud, curved arms + cylindrical wrist pegs + 3D C-shaped claw hands (`sdMinifigCClaw`), T-hip pelvis divider + dual hinged legs with front toe steps (`y = -0.860` sole contact with oriented foot-zone stud occlusion), pitch-compensated `3.18mm` C-claw props (`mug`, `wrench`, `separator`, `cleaver`, `sword`, `shield`, `brick_2x2`, `brick_1x2_cyan`, `brick_duck`, `crystal`, `flag`, `flashlight`, `megaphone`, `croissant`).
-   - Studio rendering pipeline: analytical overhead/side studio softbox reflection IBL, dual-lobe ABS clearcoat specular, colored baseplate bounce GI, 2-tap crease AO, soft shadows, exposure-calibrated ACES filmic tone mapping, edge-aware adaptive SSAA, smooth anti-aliased 2D pad-printed decals with `gazeTarget` pupil tracking and asymmetrical eyebrows, and 50mm f/2.8 macro depth-of-field bokeh.
-   - Synthesized PCM WAV brick-click audio (`snap`, `click`, `clatter`, `boing`, `chime`, `drop`, `win`).
-3. **`scripts/shot_compiler.mjs`**: Acting-first prompt compiler ordering `Beat Intent -> Gaze -> Camera-Facing C-Claw Clip -> Minifig DNA -> Single 12fps Stop-Motion Action -> Brickfilm Geometry Guard` across `local3d`, Kling, Seedance/Jimeng, Hailuo, Wan, and Runway, plus a legacy `sora` profile for old prompt packs.
-4. **`scripts/drift_check.mjs`**: 10-gate Unicode-safe linter reporting separate **Geometry & Brand Gates (1–8)** and **Acting & Readability Gates (9–10)**, including `64×64` PNG avatar crop contrast checks via `--assets-dir`.
-5. **`scripts/director.mjs` & `scripts/look_kit.mjs` (v1.4.0)**: Plain-text screenplay director (`director.mjs`) and bilingual outfit/skin generator (`look_kit.mjs` supporting `"look"` descriptions in English or Chinese plus `"theme3d": "auto"` and `LOOKSEED:` per-episode cast outfits).
+## Why this exists
 
-## 3. Built-In Cinematic & AFOL Brickfilm Examples (7 Packages)
-1. `examples/dont-push-cat/` — Flagship 6-shot shot-reverse-shot pet comedy (`《别推》` orange LEGO cat pushing heart mug & crashing laptop after smash-cut to black)
-2. `examples/rainy-night-umbrella/` — Rainy night warm bokeh city lights vignette with falling rain streaks & shared striped brick umbrella
-3. `examples/moon-flower-astronaut/` — Poetic Earth-rise lunar space fable: white astronaut planting a magenta brick flower under a glowing blue-and-green Earth
-4. `examples/stepping-on-a-brick/` — Midnight bedroom walk onto a lone glowing `2×4` red brick
-5. `examples/brick-separator-rescue/` — Bright Orange Brick Separator rescuing two impossibly stuck `2×4` plates
-6. `examples/brick-ramen-cooking/` — Stop-motion brick food ASMR (chopping orange brick carrot into `1×1` studs & cooking brick ramen)
-7. `examples/missing-last-piece-ab/` — Controlled AFOL workbench A/B acting study (Master Bob + Classic Smiley competing for the last cyan `2×2` nose brick, which Smiley clips onto a classic 6-brick yellow duck)
+Asking an AI video model for "a LEGO stop-motion short" usually drifts in predictable ways. Minifigures sprout five human fingers or a 3D nose, blend into Roblox flat box torsos on smooth studless floors, or collapse into Minecraft pixel cubes. Smooth video motion also ruins the charm of classic brickfilms, and packing too many actions into one clip makes rigid plastic arms bend like rubber.
 
-## 4. CLI Quick Reference & Verification
+This skill helps you plan and preview a brickfilm right inside your coding agent, with no Blender, Mecabricks, or BrickLink Studio (`Stud.io`) setup required. Your agent locks the minifigure proportions and studded baseplate look, splits the story into four stop-motion beats, checks prompts for style drift, and renders an offline 3D preview so you can verify staging and timing first.
+
+## Install as an Agent Skill
+
+Pin the [v1.4.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.4.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
+
 ```bash
 gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
+```
+
+Or install from the default branch with the cross-agent Skills CLI (Claude Code, GitHub Copilot, Codex, Cursor, Gemini CLI, OpenClaw, and Pi):
+
+```bash
 npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video
+```
+
+In Claude Code you can also add this repository as a plugin marketplace and install the plugin, which tracks the default branch:
+
+```text
+/plugin marketplace add yuzhang-zhong/lego-style-video
+/plugin install lego-style-video@lego-style-video
+```
+
+If your agent host does not have a CLI installer, copy [`skills/lego-style-video`](https://github.com/yuzhang-zhong/lego-style-video/blob/main/skills/lego-style-video/) into its Skills folder, keeping `SKILL.md`, `scripts/`, `references/`, `templates/`, and `assets/` together.
+
+Once installed, try prompting your agent:
+
+```text
+Use $lego-style-video to generate a 15-second 9:16 brickfilm on a green studded baseplate:
+two stuck 2x4 plates refuse to separate until a Bright Orange Brick Separator descends and snaps them apart.
+Produce the local MP4/GIF animatic, minifigure sheet, 4-shot storyboard, and optional Kling I2V prompts.
+```
+
+### Every minifig, their own look
+
+`"theme3d": "auto"` gives a cast member a generated minifig outfit that changes per episode, and `"look": "red hoodie, blue jeans, black ponytail, glasses"` (or `红色卫衣、牛仔裤、黑色马尾、戴眼镜`) dresses anyone in words: 12 hairpieces, 8 hats, 11 torso prints with stripes or plaid, printed shorts and skirts, yellow or nougat skin, glasses, beards and freckles. In a screenplay: `look=` on a CAST entry, `LOOK <id>:` and `LOOKSEED:`. See [character looks](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/character-looks.md).
+
+## How a brickfilm short comes together
+
+### Four single-action stop-motion beats
+
+Chaining several movements inside a 4-5 second clip causes video models to soften rigid plastic limbs. Each 15-second short breaks the gag into four clean `12fps` stop-motion beats: an opening hook (`0-3.5s`), two escalations (`3.5-11.5s`), and a punchline or loop return (`11.5-15s`).
+
+**Browse 4-shot contact sheets for all 6 brickfilm stories**
+
+### Keeping the brick silhouette unmistakable
+
+Before you run prompts in an external video generator, the skill checks that every shot keeps classic interlocking-brick proportions (tapered torso, unbranded hollow top stud, C-shaped claws, and raised circular studs underfoot) instead of sliding into human hands, Roblox box bodies, or Minecraft cubes.
+
+**Preview the 3-view turnaround, 6 built-in minifigures, 8 face decals, and workflow diagram**
+
+## Good to know
+
+The local scripts run on Node.js 18+ with zero npm dependencies and no video-model API keys. On Linux, macOS, and Windows, `render_preview.mjs --spec` renders PNG keyframes directly and, with `ffmpeg` installed, exports an MP4 with a synthesized soundtrack plus a silent GIF. The turnaround, cast acting and storyboard sheets and the built-in demo reel are composed with Windows PowerShell, so other systems skip them.
+
+Local previews are stop-motion animatics meant for checking framing, camera blocking, and timing before paying for external video generation. For final studio CGI, tools like Blender or Mecabricks remain the right choice; for finished AI video clips, paste the compiled prompts into Kling, Seedance/Jimeng, Hailuo, Wan, Runway, or PixVerse V7. Seedance 2.6 (Dec 2026) makes up to 30 seconds with sound in one go, so `--engine seedance` also writes [one prompt for the whole story](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/model-prompt-playbook.md#seedance-26-the-whole-story-in-one-generation--一次生成整条).
+
+**Under the hood: CLI commands, scripts, references, and verification**
+
+Every script runs standalone from the repository root on Node.js 18+:
+
+```bash
+node scripts/minifig_spec.mjs --archetype classic-builder --name "Master Bob" --lang en
 node scripts/render_preview.mjs --spec templates/custom_story_spec.json --out-dir out/brick-demo --force
 node scripts/shot_compiler.mjs --spec templates/custom_story_spec.json --engine local3d --lang en
 node scripts/drift_check.mjs --pack templates/custom_story_spec.json --assets-dir out/brick-demo --engine local3d
+```
+
+| Component | Role |
+| --- | --- |
+| [`skills/lego-style-video/SKILL.md`](https://github.com/yuzhang-zhong/lego-style-video/blob/main/skills/lego-style-video/SKILL.md) | Skill instructions, 6 production modes, and minifigure geometry rules. |
+| [`scripts/minifig_spec.mjs`](https://github.com/yuzhang-zhong/lego-style-video/blob/main/scripts/minifig_spec.mjs) | Generates character specs, 10 unbranded archetypes, multi-minifigure casts, brick companions, and turnaround/acting sheet prompts. |
+| [`scripts/render_preview.mjs`](https://github.com/yuzhang-zhong/lego-style-video/blob/main/scripts/render_preview.mjs) | Local 3D stop-motion previewer outputting keyframes, avatar crops, 9:16 GIF/MP4 animatics, and (on Windows) turnaround, cast acting and storyboard sheets. |
+| [`scripts/shot_compiler.mjs`](https://github.com/yuzhang-zhong/lego-style-video/blob/main/scripts/shot_compiler.mjs) | Compiles custom JSON specs or 6 built-in templates into acting-first shot prompts across `local3d`, Kling, Seedance, Hailuo, Wan, and Runway, plus a legacy `sora` profile for old packs. |
+| [`scripts/drift_check.mjs`](https://github.com/yuzhang-zhong/lego-style-video/blob/main/scripts/drift_check.mjs) | 10-gate prompt and asset checker covering geometry/brand leaks, gaze and C-claw readability, 9:16 safe-zone checks, and `64×64` thumbnail contrast. |
+
+Reference guides: [Cinematic shot-reverse-shot & lighting craft](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/cinematic-brickfilm-craft.md) · [Minifigure geometry & materials](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/minifigure-geometry-and-materials.md) · [Classic brick cast & gear](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/classic-brick-catalog.md) · [Model prompt playbook](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/model-prompt-playbook.md) · [Anti-drift rescue matrix](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/rescue-and-anti-drift.md) · [Pacing & brick-click audio](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/short-video-beats-and-audio.md) · [6 brickfilm templates](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/brickfilm-archetypes-catalog.md)
+
+Local verification:
+
+```bash
 npm run validate && npm run test:discovery && npm test
 ```
 
-## 5. Trademark & Platform Boundaries
-- Independent MIT-licensed open-source project; unaffiliated with and not endorsed by the LEGO Group. All stud tops and chest emblems are strictly unbranded original geometry.
-- PNG frames render cross-platform on Node.js 18+ without `ffmpeg`; episode export adds `ffmpeg` on any OS and writes an MP4 with a synthesized soundtrack plus a silent GIF. The turnaround, cast acting and storyboard sheets and the built-in demo reel are composed with Windows PowerShell `System.Drawing`, so other systems skip them.
+See [the discovery evaluation protocol](https://github.com/yuzhang-zhong/lego-style-video/blob/main/docs/discovery-evaluation.md) and [32 fixed test queries](https://github.com/yuzhang-zhong/lego-style-video/blob/main/tests/discovery_queries.json).
 
-## How do you make a brickfilm character look at the right piece?
+## FAQ
 
-In the first clip, follow the position of the 2×2 brick. In the second, watch Bob’s pupils, brow and reaching hand before the brick lands on a yellow duck. Pause just before the hand moves. Can you predict which part he wants?
+**Is it free, and do I need real LEGO bricks?**
+Local rendering is free and no physical bricks are needed: the renderer builds the minifigures and baseplates itself. Your coding agent or an external video service may charge for their own use.
 
-Node.js 18+ can render PNG keyframes locally, and with ffmpeg it also exports MP4 and GIF on Linux, macOS or Windows.
+**Can I preview a brickfilm without Blender, Mecabricks or Stud.io?**
+Yes. `render_preview.mjs` renders PNG keyframes offline on Windows, macOS and Linux. With `ffmpeg` it also exports MP4 and looping GIF animatics, so you can check the motion before building a set.
 
-- [Compare the two clips and shot specifications](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/examples/missing-last-piece-ab/README.md)
-- [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
-- [English guide](https://yuzhang-zhong.github.io/lego-style-video/)
-- [积木定格短片里，怎样让人看出小人想拿哪块积木？](https://yuzhang-zhong.github.io/lego-style-video/zh/)
+**Why do minifig hands turn into human fingers in generated video?**
+`shot_compiler.mjs` locks the C-claw hands and grip in every shot and adds negative prompts against drift. Run `drift_check.mjs` on the prompts before you generate.
 
-The plugin.json manifest and the standalone SKILL.md describe the same brickfilm workflow. Compare the local preview with the shot plan before exporting prompts.
+**The bricks look like clay, or the baseplate studs vanish in wide shots. What helps?**
+The compiler writes side lighting, specular highlights and hard ABS materials into each prompt. When a white baseplate blows out in a wide shot, a low side light and lower exposure keep the studs readable.
 
-## Directing a missing brick
+**How do I get a 12fps stop-motion feel from Kling or Seedance?**
+Plan the storyboard at `12fps` on twos, and keep prompts from asking the model to smooth in-between frames or hide brick seams. Gags like a brick separator popping two plates apart get a 4 to 6 frame hold.
 
-- [What can I preview offline?](https://yuzhang-zhong.github.io/lego-style-video/#animatic) The brickfilm skill plans four shots in a 9:16 frame. With Node.js 18 or newer, render local PNG keyframes and compare the first and last poses. Exporting the movie preview as MP4 or GIF adds ffmpeg, on Linux, macOS or Windows.
-- [How do I keep a minifigure’s grip consistent across shots?](https://yuzhang-zhong.github.io/lego-style-video/#grip) Replace “pick up the prop” with a visible motion. A rigid C-shaped hand rotates and clips onto a cylindrical handle. In the next shot, compare the opening of the grip with the last frame before the cut. Separate fingers or a solid rectangular fist signal a change of character design.
-- [What should I check before sending a Kling prompt?](https://yuzhang-zhong.github.io/lego-style-video/#kling) Run scripts/drift_check.mjs on the story pack. Compare the flagged details with the shape guide before preparing image-to-video prompts. The script checks the plan. You still need to inspect the generated clip.
-- [What should I ask Claude Code for first?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard) Ask for the cast sheet and a four-shot board for a missing brick. Name the hand carrying the brick in each shot. If it changes sides, put the transfer on screen or revise the next pose.
-- [Can I test the acting without Blender?](https://yuzhang-zhong.github.io/lego-style-video/#gaze) Open the two missing-piece previews and mute them. Stop one beat before Bob reaches out. Point to the piece you expect him to touch. Repeat with the other take and compare where his eyes led you.
+**How do I keep the baseplate studs in a 9:16 frame without too much headroom?**
+Use a low camera and run the `9:16` safe-zone check in `drift_check.mjs`.
