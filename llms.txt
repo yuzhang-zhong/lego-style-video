@@ -1,40 +1,35 @@
 # LEGO Style Video Skill
 
-> Make a LEGO-style stop-motion short with consistent minifigures. Try a four-shot brickfilm prompt, then render a local MP4 animatic for free or export video prompts.
-> 把故事做成乐高风格的竖屏定格短片。设定人仔、编排镜头，在本地输出动画或使用外部视频模型的分镜提示词。
+> An open-source Agent Skill and Node.js command-line tool that turns a story into a vertical LEGO-style stop-motion short. It designs consistent minifigures, plans the shots, renders a local 9:16 animatic and writes prompts for video models. Local rendering is free: PNG frames need Node.js 18+, and MP4 or GIF export adds ffmpeg. MIT licensed; not affiliated with the LEGO Group.
+> 把故事做成乐高风格的竖屏定格短片：本机免费预演，不需要实体积木、Blender 或建模软件。
 
-## Getting started
+Latest release: 1.4.0. Source: https://github.com/yuzhang-zhong/lego-style-video
 
-- [Make a four-shot brickfilm](https://yuzhang-zhong.github.io/lego-style-video/#start)
-- [Install the skill](https://github.com/yuzhang-zhong/lego-style-video#install-as-an-agent-skill)
+## Install
 
-After installing the skill, give your agent a single action with a clear payoff. Try this short scene.
+- GitHub CLI, pinned to the release: `gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0`
+- Any supported agent: `npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-style-video`
+- Claude Code plugin: `/plugin marketplace add yuzhang-zhong/lego-style-video`, then `/plugin install lego-style-video@lego-style-video`
 
-The local MP4 workflow uses Windows PowerShell and ffmpeg. A coding assistant or an external video service may charge separately.
+## Docs
 
-## Guides
+- [README](https://github.com/yuzhang-zhong/lego-style-video/blob/main/README.md): install, examples, FAQ
+- [Skill instructions](https://github.com/yuzhang-zhong/lego-style-video/blob/main/skills/lego-style-video/SKILL.md): what the agent follows
+- [Model prompt playbook](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/model-prompt-playbook.md): prompts for Kling, Seedance, Hailuo, Wan, Runway and PixVerse
+- [Drift fixes](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/rescue-and-anti-drift.md): human fingers, soft plastic, missing studs
+- [Minifigure geometry and materials](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/minifigure-geometry-and-materials.md)
+- [Director guide](https://github.com/yuzhang-zhong/lego-style-video/blob/main/references/director-episode-engine.md): screenplay format
+- [Changelog](https://github.com/yuzhang-zhong/lego-style-video/blob/main/CHANGELOG.md)
 
-- [How do I make a LEGO-style stop-motion short?](https://yuzhang-zhong.github.io/lego-style-video/)
-- [Installation and first video](https://github.com/yuzhang-zhong/lego-style-video#install-as-an-agent-skill)
-- [积木定格短片里，怎样让人看出小人想拿哪块积木？](https://yuzhang-zhong.github.io/lego-style-video/zh/)
-- [GitHub README](https://github.com/yuzhang-zhong/lego-style-video#readme)
+## Examples
 
-## Sources
+- [Don't push the mug](https://github.com/yuzhang-zhong/lego-style-video/tree/main/examples/dont-push-cat)
+- [Rainy night umbrella](https://github.com/yuzhang-zhong/lego-style-video/tree/main/examples/rainy-night-umbrella)
+- [One scene, two takes](https://github.com/yuzhang-zhong/lego-style-video/tree/main/examples/missing-last-piece-ab): the same shot with and without acting
 
-- [Compare the two clips and shot specifications](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/examples/missing-last-piece-ab/README.md)
-- [Check the minifigure geometry guide](https://github.com/yuzhang-zhong/lego-style-video/blob/0a95bb33a0cc50325df3eff415b07334896200d0/references/minifigure-geometry-and-materials.md)
+## Optional
 
-Node.js 18+ can render PNG keyframes locally. The bundled MP4 and GIF packaging path needs Windows PowerShell and ffmpeg.
-
-## Directing a missing brick
-
-- [Can I block out a brickfilm before buying video credits?](https://yuzhang-zhong.github.io/lego-style-video/#animatic)
-- [How do I stop a minifigure grip turning into five fingers?](https://yuzhang-zhong.github.io/lego-style-video/#grip)
-- [What can I check from the command line before rendering?](https://yuzhang-zhong.github.io/lego-style-video/#kling)
-- [How can a tiny prop carry a silent scene?](https://yuzhang-zhong.github.io/lego-style-video/#storyboard)
-- [Can I isolate a change in gaze between two takes?](https://yuzhang-zhong.github.io/lego-style-video/#gaze)
-
-## Interactive example
-
-- [The same shot, twice.](https://yuzhang-zhong.github.io/lego-style-video/#exhibit) Play both takes of The Missing Last Piece. Keep an eye on the face just before the hands move. Then open the turnaround sheet to check the silhouette.
-- [Source for the example](https://github.com/yuzhang-zhong/lego-style-video/blob/164b7515196cf243a3083760a5b804495a864aba/examples/missing-last-piece-ab/assets/acting_rich/missing_last_piece.mp4)
+- [Project page](https://yuzhang-zhong.github.io/lego-style-video/): watch the comparison
+- [中文说明](https://github.com/yuzhang-zhong/lego-style-video/blob/main/README.zh-CN.md)
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): the same workflow for Roblox-style shorts
+- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video): the same workflow for voxel shorts
