@@ -86,6 +86,13 @@ Produce the local MP4/GIF animatic, minifigure sheet, 4-shot storyboard, and opt
 
 `"theme3d": "auto"` gives a cast member a generated minifig outfit that changes per episode, and `"look": "red hoodie, blue jeans, black ponytail, glasses"` (or `红色卫衣、牛仔裤、黑色马尾、戴眼镜`) dresses anyone in words: 12 hairpieces, 8 hats, 11 torso prints with stripes or plaid, printed shorts and skirts, yellow or nougat skin, glasses, beards and freckles. In a screenplay: `look=` on a CAST entry, `LOOK <id>:` and `LOOKSEED:`. See [character looks](references/character-looks.md).
 
+## The same workflow in two other styles
+
+Two sister skills make 9:16 shorts the same way, and local rendering is free there too:
+
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): blocky Roblox-style characters. A built-in director turns a script into a 1 to 2 minute short with sound and captions.
+- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video): voxel characters, mobs and blocks, from creeper ambushes to redstone loops.
+
 ## How a brickfilm short comes together
 
 ### Four single-action stop-motion beats
@@ -205,7 +212,5 @@ Agent replies and CLI `--lang` output support `en`, `zh`, `zh-tw`, `ja`, `ko`, `
 
 More AI video and Agent Skill projects by [Yuzhang Zhong](https://github.com/yuzhang-zhong):
 
-- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): 9:16 Roblox R6/R15 blocky-avatar short-video Agent Skill and local 3D previewer.
-- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video): 9:16 Minecraft voxel character, mob, and block short-video Agent Skill and local 3D animatic CLI.
 - [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding): Post-install read-only Agent Skill probe that builds a one-page cheat sheet of commands and prompts.
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard): Zero-dependency OS keychain API key vault CLI and Skill to keep `.env` secrets away from coding agents.
