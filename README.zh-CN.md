@@ -86,6 +86,13 @@ npx skills add https://github.com/yuzhang-zhong/lego-style-video --skill lego-st
 
 `"theme3d": "auto"` 自动生成一套每集不同的人仔造型；`"look": "红色卫衣、牛仔裤、黑色马尾、戴眼镜"`（中英文都行）用文字给任何人仔换装：12 种发件、8 种帽子、11 种躯干印花（可加条纹、格子）、印花短裤短裙、经典黄或肉色皮肤、眼镜、胡子、雀斑。剧本里用 CAST 的 `look=`、`LOOK <id>:` 和 `LOOKSEED:`。详见 [角色造型](references/character-looks.md)。
 
+## 同样的做法，另外两种画风
+
+还有两个姊妹 Skill，也是做 9:16 竖屏短片，本地渲染同样免费：
+
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video)：Roblox 方块人，能把剧本导演成 1 到 2 分钟、带声音和字幕的短片。
+- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video)：Minecraft 体素画风，有角色、生物和方块，能拍苦力怕偷袭，也能做红石机关的循环动画。
+
 ## 一支积木定格短片是怎么拆出来的
 
 ### 四个单动作定格节拍
@@ -205,7 +212,5 @@ Agent Skill 回复与命令行 `--lang` 支持 `en`、`zh`、`zh-tw`、`ja`、`k
 
 来自 [Yuzhang Zhong](https://github.com/yuzhang-zhong) 的其他 AI 视频与 Agent Skill 项目：
 
-- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video)：9:16 Roblox R6/R15 方块人短视频 Agent Skill 与本地 3D 预演引擎。
-- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video)：9:16 Minecraft 体素短视频 Agent Skill 与本地 3D 预演工具。
 - [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding)：新装 Agent Skill 安全只读探测与一页式速查卡生成工具。
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard)：零依赖系统钥匙串 API Key 隔离 CLI 与 Skill，防止 `.env` 密钥暴露给 Agent。
