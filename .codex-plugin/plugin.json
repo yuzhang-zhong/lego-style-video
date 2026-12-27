@@ -1,0 +1,45 @@
+{
+  "name": "lego-style-video",
+  "version": "1.4.0",
+  "description": "LEGO-style brickfilm and minifigure video generation: create 9:16 stop-motion shorts, storyboards, offline MP4/GIF animatics, I2V/T2V prompts, and anti-drift checks.",
+  "author": {
+    "name": "Yuzhang Zhong",
+    "url": "https://github.com/yuzhang-zhong"
+  },
+  "homepage": "https://github.com/yuzhang-zhong/lego-style-video",
+  "repository": "https://github.com/yuzhang-zhong/lego-style-video",
+  "license": "MIT",
+  "keywords": [
+    "codex-plugin",
+    "lego",
+    "brickfilm",
+    "stop-motion",
+    "video-generation",
+    "storyboard"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "LEGO Style Video",
+    "shortDescription": "Brickfilm and minifigure shorts with offline MP4/GIF animatics",
+    "longDescription": "Make 9:16 LEGO-style brickfilm shorts: a minifigure spec that keeps C-hands and studs consistent, a storyboard, an offline MP4/GIF stop-motion animatic rendered on your machine with Node.js and ffmpeg, and optional prompts for external video models, plus a checker for drift such as human fingers or morphing faces.",
+    "developerName": "Yuzhang Zhong",
+    "category": "Creative",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use $lego-style-video to generate an offline 9:16 LEGO-style brickfilm MP4/GIF from my story, plus the storyboard, minifigure DNA lock, and optional I2V/T2V prompts."
+    ],
+    "brandColor": "#EAB308",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "screenshots": [
+      "./examples/dont-push-cat/assets/dont_push_cat.gif"
+    ],
+    "websiteURL": "https://github.com/yuzhang-zhong/lego-style-video",
+    "privacyPolicyURL": "https://github.com/yuzhang-zhong/lego-style-video/blob/main/SECURITY.md",
+    "termsOfServiceURL": "https://github.com/yuzhang-zhong/lego-style-video/blob/main/LICENSE"
+  }
+}
