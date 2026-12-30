@@ -161,13 +161,14 @@ const skillVersion = verMatch[1];
 const pkg = JSON.parse(readUtf8("package.json"));
 const rootPlugin = JSON.parse(readUtf8("plugin.json"));
 const claudePlugin = JSON.parse(readUtf8(".claude-plugin/plugin.json"));
+const codexPlugin = JSON.parse(readUtf8(".codex-plugin/plugin.json"));
 const cursorPlugin = JSON.parse(readUtf8(".cursor-plugin/plugin.json"));
 const marketplace = JSON.parse(readUtf8(".claude-plugin/marketplace.json"));
 const changelog = readUtf8("CHANGELOG.md");
 const changelogMatch = changelog.match(/^## ([0-9]+\.[0-9]+\.[0-9]+)\s*$/m);
 if (!changelogMatch) fail("CHANGELOG.md must include a ## x.y.z version heading");
 
-const versions = new Set([skillVersion, pkg.version, rootPlugin.version, claudePlugin.version, cursorPlugin.version, changelogMatch[1]]);
+const versions = new Set([skillVersion, pkg.version, rootPlugin.version, claudePlugin.version, codexPlugin.version, cursorPlugin.version, changelogMatch[1]]);
 if (versions.size !== 1) fail(`Version mismatch across files: ${Array.from(versions).join(", ")}`);
 
 const firstSentence =

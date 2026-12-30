@@ -6,7 +6,7 @@ description: |
   中文触发词包括 乐高视频生成、乐高定格动画、乐高人仔短视频、积木电影（Brickfilm）、不装 Blender 和 Mecabricks 本地定格预演、C型夹爪手、凸粒底板、起砖器拆板与踩 2x4 积木段子、防长五根人类手指、防串味成Roblox方块人或MC像素体素。
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # LEGO Style Video Skill

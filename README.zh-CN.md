@@ -10,7 +10,7 @@
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-ca8a04?style=flat-square)](LICENSE)
 [![Open Source in this Town](https://opensource-inthistown.com/badge/in-this-town.svg)](https://opensource-inthistown.com/#lego-style-video)
 
-**[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.4.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
+**[9:16 乐高定格预览](#六套乐高圈经典定格示例)** · [A/B 表演对比](#单变量-ab-表演对照实验) · [安装 v1.5.0](#作为-agent-skill-安装调用) · [Skill 指南](skills/lego-style-video/SKILL.md)
 
 [English](README.md) · **简体中文**
 
@@ -53,10 +53,10 @@
 
 ## 作为 Agent Skill 安装调用
 
-固定安装 [v1.4.0 Git 标签](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.4.0)即可获得正反打电影节奏、雨夜散景 / 地球升起光照、橙色模制猫与六套定格模板：
+固定安装 [v1.5.0 Git 标签](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.5.0)即可获得正反打电影节奏、雨夜散景 / 地球升起光照、橙色模制猫与六套定格模板：
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.5.0
 ```
 
 也可以通过跨 Agent 的 Skills CLI 从默认分支安装（支持 Claude Code、GitHub Copilot、Codex、Cursor、Gemini CLI、OpenClaw 与 Pi）：
