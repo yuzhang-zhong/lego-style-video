@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
+
+- **One Seedance 2.6 prompt for the whole story.** `--engine seedance` now ends the storyboard with a single timed prompt that covers every shot, for stories up to 30 seconds. The prompts for single shots are still there.
+- **Clearer `--engine` errors.** A name the compiler doesn't know used to fall back to the local renderer without a word. Now it stops and lists the names you can use. `jimeng` works as another name for `seedance`.
+- **Sora is marked legacy.** OpenAI shut it down in 2026. Old prompt packs still compile, with a warning.
+- **Corrected render requirements.** Frames, GIF and MP4 export work on Windows, macOS and Linux. The turnaround, acting and storyboard sheets still need Windows, and the docs now say so.
+- **Installs as a Codex plugin**, and `SECURITY.md` lists what the skill reads, writes and runs.
+
+If you have scripts that pass a misspelled engine name, they will now exit with an error instead of compiling for `local3d`. Rendering has not changed since 1.4.0.
+
+### Details
 
 - **Shorter `llms.txt`, generated `llms-full.txt`**: `llms.txt` is now a plain summary with links, and `llms-full.txt` is built from it and the README by `scripts/build_llms.mjs`; `npm run validate` fails when it is stale. The local discovery check no longer requires query phrases to appear in the docs, which is what had filled them with keyword lists.
 - **Seedance 2.6** (`scripts/engines.mjs`): the `seedance` entry now carries what the model does in one generation (4 to 30 seconds, cuts between shots, sound with the picture). `onePassPrompt` turns any story that fits into one timed prompt, and the storyboard prints it after the single-shot prompts (`onePass` in `--json`). Other engines and longer stories are unchanged.

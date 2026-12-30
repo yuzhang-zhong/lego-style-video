@@ -3,7 +3,7 @@
 > An open-source Agent Skill and Node.js command-line tool that turns a story into a vertical LEGO-style stop-motion short. It designs consistent minifigures, plans the shots, renders a local 9:16 animatic and writes prompts for video models. Local rendering is free: PNG frames need Node.js 18+, and MP4 or GIF export adds ffmpeg. MIT licensed; not affiliated with the LEGO Group.
 > 把故事做成乐高风格的竖屏定格短片：本机免费预演，不需要实体积木、Blender 或建模软件。
 
-Latest release: 1.4.0. Source: https://github.com/yuzhang-zhong/lego-style-video
+Latest release: 1.5.0. Source: https://github.com/yuzhang-zhong/lego-style-video
 
 ## Why this exists
 
@@ -13,10 +13,10 @@ This skill helps you plan and preview a brickfilm right inside your coding agent
 
 ## Install as an Agent Skill
 
-Pin the [v1.4.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.4.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
+Pin the [v1.5.0 Git tag](https://github.com/yuzhang-zhong/lego-style-video/tree/v1.5.0) to get shot-reverse-shot cinema pacing, rainy bokeh / Earth-rise lighting, the molded orange LEGO cat, and the six brickfilm templates:
 
 ```bash
-gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.4.0
+gh skill install yuzhang-zhong/lego-style-video lego-style-video@v1.5.0
 ```
 
 Or install from the default branch with the cross-agent Skills CLI (Claude Code, GitHub Copilot, Codex, Cursor, Gemini CLI, OpenClaw, and Pi):

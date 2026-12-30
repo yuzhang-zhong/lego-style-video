@@ -162,7 +162,8 @@ test("render_preview smoke-renders a valid PNG from custom_story_spec.json witho
 
 test("validate_skill CLI verifies repository files, versions, and synced skill bundle", () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, "scripts", "validate_skill.mjs")], { cwd: ROOT, encoding: "utf8" });
-  assert.match(out, /lego-style-video v1.4.0 package is valid/);
+  const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.ok(out.includes(`lego-style-video v${version} package is valid`), out);
 });
 
 test("the model list comes from engines.mjs: unknown engines fail, aliases resolve, Sora is legacy", async () => {
